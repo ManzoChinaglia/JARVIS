@@ -225,7 +225,15 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   clubs.forEach(c => uniformi[c] = { attuale: { casa: [2, 2, 2, 1], fuori: [2, 2, 2, 1] },
                                      precedente: { casa: [19, 19, 19, 5], fuori: [19, 19, 19, 5] } });
   const sq2 = { ...sq, squadre: uniformi };
-  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'titolari.json': null, 'infortuni.json': null, 'squadre.json': sq2 } }));
+  // statistiche finte (01/12/2026): con quelle vere del giorno la rosa può non avere nessuno a 3 partite
+  const stat10 = {};
+  base.p.forEach(a => { stat10[a[0]] = [a[7], a[8], a[9], a[6]]; });
+  for (let k = 0; k < 400; k++) stat10[900000 + k] = [0, 0, 0, 1];
+  const mieiMovimento = base.p.filter(a => a[4] === base.me && a[3] !== 'P');
+  stat10[mieiMovimento[0][0]] = [3, 6, 6.5, mieiMovimento[0][6]];
+  stat10[mieiMovimento[1][0]] = [0, 0, 0, mieiMovimento[1][6]];
+  const st10 = { aggiornato: '2026-09-17T08:00:00+00:00', giocatori: stat10 };
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'titolari.json': null, 'infortuni.json': null, 'squadre.json': sq2, 'statistiche.json': st10 } }));
   g = t.prossima();
   const reg = t.mia.find(p => p.pgv === 3), zero = t.mia.find(p => p.pgv === 0 && p.ruolo !== 'P');
   x = t.titolarita(reg, g);
@@ -258,7 +266,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('la rosa lo dice', el.rosa.innerHTML.includes('ultime probabili 90%'));
   // una giornata non ancora giocata non conta, e una squadra mai pubblicata resta sulle presenze
   const storicoFuturo = { giornate: { 5: storicoFinto.giornate[3], 6: { squadre: [], t: {}, p: {} } } };
-  ({ t } = await avvia({ adesso: giovedi, dati: { 'titolari.json': null, 'infortuni.json': null, 'squadre.json': sq2, 'titolari-storico.json': storicoFuturo } }));
+  ({ t } = await avvia({ adesso: giovedi, dati: { 'titolari.json': null, 'infortuni.json': null, 'squadre.json': sq2, 'titolari-storico.json': storicoFuturo, 'statistiche.json': st10 } }));
   x = t.titolarita(t.mia.find(p => p.pgv === 3), g);
   verifica('storico della giornata stessa o dopo: si resta sulle presenze', x && x.storico === undefined && x.perc === 75, JSON.stringify(x));
   // ballottaggi: tre attaccanti della stessa squadra al 100% e il 4-3-3 abituale (3 posti) → 300 su 3 posti, nessun tetto

@@ -8,6 +8,9 @@ name: Prova Jarvis
 
 on:
   push:
+    # il ramo claude/sveglia è solo il campanello del giro leggero (commit vuoti ogni ora):
+    # niente prove lì, altrimenti GitHub manda una mail a ogni giro (01/12/2026)
+    branches-ignore: ['claude/sveglia']
   pull_request:
 
 jobs:
