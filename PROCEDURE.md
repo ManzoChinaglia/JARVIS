@@ -62,7 +62,7 @@ Spostate da `CLAUDE.md` il 23/09/2026 (testo invariato). Si leggono quando l'ute
   legge dal Chrome le pagine di tutte quelle giornate (una scheda, poi la chiude), le salva in file
   temporanei e lancia `python scripts/schiera.py 2=g2.txt 3=g3.txt ...` (prima con `--prova`):
   `apri` → import di ogni giornata → `chiudi` (anche se una fallisce) → `prove/formazioni.py` e
-  `prove/privacy.py`. Non fa commit: il commit (e il push) lo fa Claude dopo, coi totali delle prove.
+  `prove/privacy.py`. Non fa commit: il commit lo fa Claude dopo, coi totali delle prove; il push col sì dell'utente (CLAUDE.md globale §2).
 
 ## Dubbio sulla formazione (skill `dubbio`)
 
