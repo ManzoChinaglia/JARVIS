@@ -38,13 +38,48 @@ pubblico.
 5. **Tutto in italiano**: interfaccia, commenti, messaggi di commit.
 6. **Provare prima di consegnare** (le prove sotto, e l'anteprima per ciò che si vede).
 7. **Privacy**: nei file pubblici **mai il nome di un'altra squadra** (si scrive «una
-   squadra»; le prove ricavano i nomi dai dati, `base['g']`). Lo controlla `prove/privacy.py`.
+   squadra»; le prove ricavano i nomi dai dati, `base['g']`). Lo controlla `prove/privacy.py`. Lo stesso per i nomi di
+   persone (manager, vecchi nomi di squadra): mai nel repository fuori dai file chiusi.
 8. **Grafica**: prima un mockup, poi il codice; l'utente vuole vedere e decidere.
    **Niente tutorial** né scritte di spiegazione: solo scritte con uno scopo (date dei dati,
    errori, dati che mancano).
 9. **Leghe e account**: Claude non fa accessi con la password dell'utente (nemmeno via
    script, token o cookie). Su Leghe solo lettura, dal Chrome dove l'utente è già collegato;
    ogni download lo conferma l'utente.
+
+## Indicazioni dell'utente (dalla memoria di Claude, spostate qui il 04/12/2026)
+
+- **Socio cinico, non sì-signore** (18/10; vale anche per la chat «Ragiona con Jarvis» e la skill `.claude/skills/dubbio`):
+  l'utente è emotivo nel calcio e vuole brainstorming vero. Dico «qui ragioni da tifoso» col perché in una riga, senza
+  compiacerlo né contraddirlo per sport; se resta della sua idea decide lui.
+  - **A 360 gradi** (23/10): prima di consigliare passo un elenco fisso (coppe e minuti nei giorni prima, forma con le
+    coppe comprese, incastro tra le due leghe e mai due giocatori affondati dalla stessa partita, avversario e campo,
+    notizie dell'ultima ora) e dico quali voci NON ho controllato. L'incastro lo usa davvero: tiene un giocatore in
+    dubbio pur di non avere due giocatori dello stesso reparto nella stessa partita difficile, se il primo cambio del
+    ruolo copre il rischio. Le sue osservazioni contano come dati.
+  - **Scambi** (21/11): si giudicano sul giocatore, non sulle statistiche scaricate: ruolo e posizione nel modulo della
+    sua squadra, livello della squadra, rigori e piazzati, titolarità fissa o a rotazione, età e infortuni, calendario;
+    pavimento (gioca sempre) contro tetto (bonus). Si pesano sul resto della stagione: prossime 6-8 giornate, chi copre i
+    buchi del modulo, confronto rifatto sulle giornate giocate con la miglior formazione possibile. Prima chiedo se la
+    lega è annuale o pluriennale (età e costi d'asta contano solo nella seconda). Dico quali trasferimenti dell'anno
+    conosco solo dai dati e non a memoria. L'incastro lo usa davvero: tiene un giocatore in dubbio pur di non avere due
+    centrocampisti della stessa partita difficile.
+- **Quote football-data** (13/10): ogni file scaricato si conserva con data e ora nel nome in `archivio/football-data/`
+  e nel repo privato `JARVIS-conoscenza` (sul PC `conoscenza\football-data\`); i vecchi **non si cancellano mai**, né da
+  `quote.py` né da nessuna pulizia (potatore compreso). In app sempre la differenza «senza quote → con quote»; le quote si
+  agganciano a `dati/orari.json`. Download automatico su GitHub Actions 72 ore prima delle partite (ok dell'utente).
+- **Routine di Leghe dal Chrome dell'utente** (14/09; procedura completa in `PROCEDURE.md`): strumenti
+  `mcp__claude-in-chrome__tabs_context_mcp, navigate, computer, find, tabs_create_mcp, tabs_close_mcp` caricati insieme,
+  schede create chiuse alla fine; se la sessione è scaduta accede lui. File in `%USERPROFILE%\Downloads`; ordine
+  `lucchetto.js apri` → import → `lucchetto.js chiudi` prima del commit; dopo un `git pull` sempre `apri` PRIMA di
+  `chiudi` (il 07/10 `chiudi` ricifrò un consigli vecchio sopra quello del bot). Formazione da schierare (21/11):
+  dashboard della lega → «Inserisci formazione» → `.../view/competition/<id>/lineup` (BF 748699, QI 886465, che si apre
+  come `lineup/new`; `/formazione` e `/inserisci-formazione` danno 404); `get_page_text` dà rosa e percentuali, per il
+  modulo serve uno screenshot; il conto alla rovescia della pagina dice quanto manca alla chiusura. «Scarica ora» del calendario non scarica: si legge la pagina (QI: `dati/qi/lega.json` a mano).
+- **Prove e dati veri**: le prove sui file in `~/Downloads` falliscono se ci restano export dell'altra lega (spostarli in
+  `archivio/qi`); se `lucchetto stato` segnala file cambiati che non hai toccato dopo un pull, `apri --forza`.
+- **Anteprime**: l'utente le vuole sempre nell'app locale (server `.claude/server.js`, porta 8766, tema chiaro,
+  viewport 390x844).
 
 ## Decisioni chiuse (non riaprire senza un motivo nuovo; il perché in STORIA.md)
 
@@ -92,7 +127,7 @@ restano in chiaro. Cifratura AES-GCM con chiave da password (dettagli in `STORIA
   verificato e cosa no). Prova che le patch entrino pulite su un clone fresco.
 - **Claude Code sul PC, a ogni inizio sessione, guarda `remoto/patch/`**: se ci sono
   patch, si applicano *prima* di tutto (`git am remoto/patch/*.patch`, in ordine), si
-  confrontano i totali, push, poi si svuota la cartella. Su conflitto `git am --abort` e si
+  confrontano i totali, push (col sì dell'utente, CLAUDE.md globale §2), poi si svuota la cartella. Su conflitto `git am --abort` e si
   riferisce, senza risolvere a naso.
 - **Un solo cantiere per volta sugli stessi file**; in parallelo solo su file diversi.
 - **Chi fa cosa lo decide la rete**: dal cloud fantacalcio.it, i feed degli orari e Leghe
@@ -162,7 +197,7 @@ Norton intercetta HTTPS: gli script che scaricano si lanciano con `truststore`:
 python -c "import truststore, runpy; truststore.inject_into_ssl(); runpy.run_path('scripts/aggiorna.py', run_name='__main__')"
 ```
 
-## Collaudo MANZO (regola 12 globale, 24/10/2026)
+## Collaudo MANZO (CLAUDE.md globale §5, 24/10/2026)
 - Pilota: `python -I ~/.claude/manzo/pilota_web.py <copione.json> <uscita> <cartella del progetto>` (istruzioni in testa al file). Serve la cartella su 127.0.0.1 e blocca la rete esterna.
 - Dati: prima `node scripts/lucchetto.js apri`, poi nel copione `{"nascondi": ["dati/lucchetto.json"]}` prima di `apri`: la pagina usa le copie in chiaro, senza password. Alla fine `lucchetto.js chiudi` (lezione apri→chiudi).
 - Misura: telefono 375x812 (default del pilota) e una grande (1280x800).
