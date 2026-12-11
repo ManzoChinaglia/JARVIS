@@ -1,5 +1,7 @@
 # Stato dei lavori — JARVIS
 
+**AGGIORNAMENTO 11/12:** dati di lega Serie A G14 importati a testo (classifica + partite dalle pagine `round/<N>?i=0..4`, aggiunte al calendario archiviato), formazioni comprese: BF G10 vinta 2-0 in casa (74 contro 65,5), ancora ultima a 10 punti; QI G9 pari 1-1 (68,5 contro 70,5), BOCA quarta. Rose no. Il Chrome dell'utente si è ricollegato solo dopo vari tentativi (estensione scollegata dall'account). Prove: app 388/388, lega 47/47, formazioni 12/12, privacy 8/8, le altre verdi. Pushato col sì dell'utente («aggiornami l'applicazione»).
+
 **AGGIORNAMENTO 01/12:** mail «Run failed» ogni ora (dal 29/11) fermate: «Prova Jarvis» girava anche sui commit vuoti della sveglia (`claude/sveglia`) e falliva; ora `prova.yml` ignora quel ramo (`branches-ignore`). Causa del rosso: la prova 10bis cercava nella rosa vera un giocatore a 3 partite e con le statistiche del giorno non c'era più; ora usa statistiche finte (`st10`). Dati di lega G13 importati a testo (calendario scorso a passi), formazioni comprese: BF G9 persa 1-3 fuori (66,5 contro 76), ultima; QI G8 pari 1-1 (69 contro 68,5), BOCA quarta. Rose no. Prove: app 388/388, lega 47/47, formazioni 12/12, privacy 8/8.
 
 **AGGIORNAMENTO 26/11:** dati di lega G12 importati a testo (classifica + giornata letta dalle pagine `round/<N>?i=0..4`, aggiunta al calendario archiviato), formazioni comprese: BF G8 persa 2-3 fuori casa (73 contro 80), ultima; QI G7 persa 4-5 (81,5 contro 85), BOCA quarta. Rose no. Prove: app 387/387, lega 47/47, formazioni 12/12, privacy 8/8.
