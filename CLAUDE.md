@@ -202,3 +202,7 @@ python -c "import truststore, runpy; truststore.inject_into_ssl(); runpy.run_pat
 - Dati: prima `node scripts/lucchetto.js apri`, poi nel copione `{"nascondi": ["dati/lucchetto.json"]}` prima di `apri`: la pagina usa le copie in chiaro, senza password. Alla fine `lucchetto.js chiudi` (lezione apri→chiudi).
 - Misura: telefono 375x812 (default del pilota) e una grande (1280x800).
 - Mai la password in un campo, in chat o nel codice; copioni e catture solo nella cartella temporanea (repo pubblico: niente percorsi con il nome utente).
+
+## Anteprima (dal PC dell'utente)
+- `.claude/launch.json` (fuori da Git) con «jarvis» (col lucchetto), «jarvis-chiaro» (lucchetto nascosto: legge le copie in chiaro del PC) e «jarvis-lento» (80 ms per file, come la rete del telefono); il server è `JARVIS/.claude/server.js`.
+- Gli screenshot del pannello a volte vengono neri o in timeout: verificare dal DOM.
