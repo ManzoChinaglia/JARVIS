@@ -19,6 +19,9 @@
 ## Prossimo
 <!-- pannello «Punti aperti»: max 3 punti, una riga ciascuno; si aggiorna a fine sessione -->
 Stato: attivo
+1. **Dati di lega della G15** (partite del 14/12): risultati e formazioni di entrambe le leghe da importare
+2. **Ricalibrazione dei PESI** con B2-B3 e misura delle news, rimandata dal 07/12
+3. **Poi i ritocchi**: QI senza stemma, 3 avversari senza modello, difetti grafici minori
 Scadenza: 14/12 fine G15 (ultima partita 19:45 UTC): dati di lega e formazioni schierate di entrambe le leghe
 **Google AI Pro (approvato dall'utente il 13/12, voce per voce; 0 € extra, niente dati sensibili a Google; studio in `claude-global/studio-google-progetti.md`)**: agente browser di agy per importare le formazioni (mai aggirare login, anti-bot, CAPTCHA); Deep Research e NotebookLM a mano prima delle giornate; Apps Script come cron nel cloud (gratis, a PC spento) per i feed pubblici.
 Scadenza: 07/12 (o la settimana dopo, scelta dell'utente 26/11): ricalibrazione dei PESI con B2-B3 e misura delle news, poi QI senza stemma e 3 avversari senza modello, poi difetti grafici minori; in quest'ordine di priorità
