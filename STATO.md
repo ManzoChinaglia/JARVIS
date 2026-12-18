@@ -1,5 +1,7 @@
 # Stato dei lavori — JARVIS
 
+**AGGIORNAMENTO 18/12:** dati di lega Serie A G15 importati a testo (classifiche + pagine `round/<N>?i=0..4`, aggiunte al calendario archiviato dell'11/12), formazioni comprese: BF G11 pari 0-0 fuori (64,5 contro 56), ancora ultima a 11 punti; QI G10 vinta 5-0 fuori (85 contro 65), BOCA terza. Rose no. Lezione: dopo `importa_lega.py` serve `lucchetto.js chiudi` prima di `schiera.py`, che altrimenti si ferma. Prove: app 388/388, lega 47/47, formazioni 12/12, privacy 8/8, le altre verdi. Pushato col sì dell'utente («aggiornamento dell'app perché oggi devo schierare»).
+
 **AGGIORNAMENTO 11/12:** dati di lega Serie A G14 importati a testo (classifica + partite dalle pagine `round/<N>?i=0..4`, aggiunte al calendario archiviato), formazioni comprese: BF G10 vinta 2-0 in casa (74 contro 65,5), ancora ultima a 10 punti; QI G9 pari 1-1 (68,5 contro 70,5), BOCA quarta. Rose no. Il Chrome dell'utente si è ricollegato solo dopo vari tentativi (estensione scollegata dall'account). Prove: app 388/388, lega 47/47, formazioni 12/12, privacy 8/8, le altre verdi. Pushato col sì dell'utente («aggiornami l'applicazione»).
 
 **AGGIORNAMENTO 01/12:** mail «Run failed» ogni ora (dal 29/11) fermate: «Prova Jarvis» girava anche sui commit vuoti della sveglia (`claude/sveglia`) e falliva; ora `prova.yml` ignora quel ramo (`branches-ignore`). Causa del rosso: la prova 10bis cercava nella rosa vera un giocatore a 3 partite e con le statistiche del giorno non c'era più; ora usa statistiche finte (`st10`). Dati di lega G13 importati a testo (calendario scorso a passi), formazioni comprese: BF G9 persa 1-3 fuori (66,5 contro 76), ultima; QI G8 pari 1-1 (69 contro 68,5), BOCA quarta. Rose no. Prove: app 388/388, lega 47/47, formazioni 12/12, privacy 8/8.
@@ -19,7 +21,7 @@
 ## Prossimo
 <!-- pannello «Punti aperti»: max 3 punti, una riga ciascuno; si aggiorna a fine sessione -->
 Stato: attivo
-1. **Dati di lega della G15** (partite del 14/12): risultati e formazioni di entrambe le leghe da importare
+1. **Dati di lega della G16** (partite del 18-20/12): risultati e formazioni di entrambe le leghe da importare
 2. **Ricalibrazione dei PESI** con B2-B3 e misura delle news, rimandata dal 07/12
 3. **Poi i ritocchi**: QI senza stemma, 3 avversari senza modello, difetti grafici minori
 Scadenza: 14/12 fine G15 (ultima partita 19:45 UTC): dati di lega e formazioni schierate di entrambe le leghe
