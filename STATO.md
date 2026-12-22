@@ -20,6 +20,12 @@
 
 **AGGIORNAMENTO 26/10 notte:** grafica direzione A (Apple Sports) applicata a Duello (sfumatura colori squadre, % a 40px) e Sfida (totali 44px, perdente al 50%) in index.html (+ righe Sfida in stile A, pallini forma e tasti Rosa a norma). MANZO bocciato 2 volte per precollaudo falso (criteri mai giudicati); commit voluto dall'utente senza MANZO, decide dalle catture. Push da fare con ok.
 
+## Per il CEO
+<!-- le legge il cruscotto: «- quando | cosa | spiegazione», parole semplici, la più vicina per prima; una cosa fatta si toglie -->
+- Rimandato, dal 7 dicembre | Ricalcolo dei pesi | Importante, non urgente: da fare prossimamente.
+- Da fare, quando si gioca | Dati di lega della prossima giornata | Risultati e formazioni delle due leghe.
+- Più avanti | Ritocchi grafici | Tre avversari senza modello e uno stemma mancante.
+
 ## Prossimo
 <!-- pannello «Punti aperti»: max 3 punti, una riga ciascuno; si aggiorna a fine sessione -->
 Stato: attivo
