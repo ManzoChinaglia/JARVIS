@@ -100,5 +100,12 @@ base_rotta = {**base, 'p': [p for p in base['p'] if not (p[4] == base['me'] and 
 ok, msg = fallisce(lambda: mod.importa(testo, base_rotta), 'invece di')
 verifica('la tua rosa in base.json non è di 25: si ferma prima ancora di leggere la pagina', ok, msg)
 
+print('\n5. Fantavoto negativo (portiere che prende tanti gol)')
+negativa = testo
+for p, valore in ((tit[0], '-1'), (tit[1], '-0.5')):
+    negativa = negativa.replace(f'{p[1]}\n6\n6\n', f'{p[1]}\n6\n{valore}\n', 1)
+ok, msg = fallisce(lambda: mod.importa(negativa, base))
+verifica('«-1» e «-0.5» sono voti, non nomi: la formazione si importa', not ok and mod.importa(negativa, base) == riga, msg)
+
 print(f'\n{esiti - falliti}/{esiti} verifiche superate')
 sys.exit(1 if falliti else 0)
