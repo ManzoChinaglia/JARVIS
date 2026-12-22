@@ -37,7 +37,7 @@ MODULI_VALIDI = {'4-3-3', '4-4-2', '4-5-1', '3-5-2', '3-4-3', '5-3-2', '5-4-1'}
 N_TITOLARI = 11
 N_PANCHINA = 14                       # una rosa è sempre 25 (3 P, 8 D, 8 C, 6 A): 25 - 11
 RE_MODULO = re.compile(r'^\d-\d-\d$')
-RE_VALORE = re.compile(r'^\d+(\.\d+)?$|^s\.v\.$|^[-–]$')   # «-» = voto non ancora uscito (partita da giocare)
+RE_VALORE = re.compile(r'^-?\d+(\.\d+)?$|^s\.v\.$|^[-–]$')   # «-» = voto non ancora uscito (partita da giocare)
 
 
 def norm(s):
