@@ -193,9 +193,9 @@ l'iPhone le riprende solo togliendo e rimettendo l'app sulla Home.
 
 ## Totali attesi delle prove (al 25/12/2026)
 
-`prove/app.js` 388/388; `prove/lega.py` 47/47 sul PC (con `archivio/`), meno su un clone pulito o nella CI (saltano le
-prove sui file veri di Leghe: non è un guasto); `prove/script.py` 122/122, `prove/modello.py` 51/51, `prove/rose.py` 28/28,
-`prove/notifiche.js` 26/26, `prove/lucchetto.js` 22/22, `prove/orari.py` 15/15, `prove/formazioni.py` 13/13,
+`prove/app.js` 419/419; `prove/lega.py` 47/47 sul PC (con `archivio/`), meno su un clone pulito o nella CI (saltano le
+prove sui file veri di Leghe: non è un guasto); `prove/script.py` 163/163, `prove/modello.py` 51/51, `prove/rose.py` 33/33,
+`prove/notifiche.js` 49/49, `prove/lucchetto.js` 22/22, `prove/orari.py` 15/15, `prove/formazioni.py` 39/39,
 `prove/privacy.py` 8/8. Le fallite si vedono come `NO`.
 
 **Misure, non prove** (solo dal PC, con numpy; l'uso è nell'intestazione di ogni file; `--prova` le controlla su dati finti):

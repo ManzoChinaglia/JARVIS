@@ -4190,6 +4190,7 @@ function avvisi(g){
     const per = scelti.find(q=>String(q.id)===String(e.per));
     cambi.push({id:'salta-'+p.id+'-'+g[1]+'-'+volte(e), livello, titolo:p.nome+' salta'+(per ? ', dentro '+per.nome : ''), testo:c.motivo});
   });
+  out.push(...cambi);   // prima dei «non gioca»: a ogni giro ne partono pochi
   mia.filter(p=>!disponibile(p, g[2]) && !detti.has(p)).forEach(p=>
     out.push({id:'fuori-'+p.id+'-'+g[1], livello:'attenzione', titolo:p.nome+' non gioca', testo:perche(p, g[2])+'.'}));
   const pr = D.prob;
@@ -4205,7 +4206,6 @@ function avvisi(g){
       if(c.s!=='ok') out.push(inForse(p, c));
     });
   }
-  out.push(...cambi);
   /* com'è andata: quando escono i voti di una giornata di lega */
   const ca = comeAndata();
   if(ca && ca.g)

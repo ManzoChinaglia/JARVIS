@@ -40,9 +40,11 @@ consigliate alle 20 squadre delle due leghe in 12 giornate (230 casi). n.d. = no
 ## Migliorie approvate dal CEO (25/12/2026)
 1. **Cambi di club a gennaio**: fatta. `aggiorna.py` registra in `listone.json` il cambio (`prima`) e chi lascia la Serie A (`via`);
    l'app usa il club di oggi per la prossima partita e quello di allora per le giornate passate; chi è andato via non viene proposto.
-2. **Probabili fresche nell'ultima ora**: in lavorazione. Il giro leggero si rilancia da solo ogni 10 minuti negli ultimi 70 prima
-   della scadenza. Senza Apps Script (nessuna autorizzazione): dalla sveglia oraria del 04/11 i ritardi sono già scesi a 2-38 minuti.
-3. **Avviso quando un titolare salta**: in lavorazione.
+2. **Probabili fresche nell'ultima ora**: fatta. Negli ultimi 70 minuti prima della scadenza il giro leggero si rilancia da solo ogni 10
+   minuti (job «ancora» di `probabili.yml`, ultimo controllo a 6 minuti). Senza Apps Script, nessuna autorizzazione. **Da guardare su
+   GitHub alla prima giornata dopo il push** (G17): la catena vera non si può provare dal PC.
+3. **Avviso quando un titolare salta**: fatta. «Carnesecchi salta, dentro Sportiello» col motivo, anche se l'undici è già cambiato, e di
+   nuovo a ogni ricaduta; gli stati stanno in `consigli.json` (`modulo`, `stati`), tenuti da `notifiche.js` solo fino alla scadenza.
 4. **Chiusura di giornata in un giro solo**: fatta, `schiera.py --cosa-serve` e `--tutto` (PROCEDURE.md); primo uso vero con la G17.
 
 Scartata dal CEO (25/12): elenco degli svincolati di gennaio; li vede già su Leghe, sarebbe una funzione temporanea.
