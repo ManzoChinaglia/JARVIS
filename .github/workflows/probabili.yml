@@ -52,7 +52,9 @@ jobs:
                      for g in (0, 1) for h, m in orari]
           atteso = max(t for t in passati if t <= limite)
           giri = json.loads(subprocess.check_output(
-              ["gh", "run", "list", "--workflow", "aggiorna.yml", "-L", "1", "--json", "createdAt"]))
+              ["gh", "run", "list", "--workflow", "aggiorna.yml", "-L", "5", "--json", "createdAt,conclusion"]))
+          # un giro annullato in coda (ne arriva uno più nuovo) non è partito davvero
+          giri = [g for g in giri if g["conclusion"] != "cancelled"]
           ultimo = dt.datetime.fromisoformat(giri[0]["createdAt"].replace("Z", "+00:00")) if giri else None
           if ultimo is None or ultimo < atteso:
               print(f"Giro completo delle {atteso:%H:%M} UTC saltato (ultimo: {ultimo}): lo lancio.")
