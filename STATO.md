@@ -48,8 +48,9 @@ consigliate alle 20 squadre delle due leghe in 12 giornate (230 casi). n.d. = no
 4. **Chiusura di giornata in un giro solo**: fatta, `schiera.py --cosa-serve` e `--tutto` (PROCEDURE.md); primo uso vero con la G17.
 
 Scartata dal CEO (25/12): elenco degli svincolati di gennaio; li vede già su Leghe, sarebbe una funzione temporanea.
-**Come l'app presenta i consigli** (CEO: conta «quale giocatore mi propone e per quale motivo», non il fantavoto atteso): tre disegni
-pronti (A campo, B lista, C scelte in bilico), Opus e Neon consigliano A col tasto «Lista». Aspetta la scelta; niente codice prima.
+**Come l'app presenta i consigli** (CEO: conta «quale giocatore mi propone e per quale motivo», non il fantavoto atteso): scelto dal
+CEO (25/12) il Campo, con dentro una sezione «Testa a testa» sui dubbi; panchina «Chi entra, e per chi» rifinita, stessa struttura.
+Disegni rifiniti pronti: li guarda il CEO, il codice parte dopo. Col codice nuovo: testi di fantacalcio.it con l'escape in `renderAvvisi` e nella scheda.
 Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
 
 ## Aperto
