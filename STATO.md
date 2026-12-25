@@ -60,7 +60,9 @@ dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codic
 - Il motivo decisivo si vede subito. Bastoni-Kamara e Baturina-Bernardeschi verificati: il consiglio regge, modello non toccato. Se il titolare
   non gioca entra comunque la riserva, quindi conta chi rende di più quando gioca (su 8 giornate +1,02 punti [+0,37, +1,67] a scambio, n=370).
 - Campo **approvato dal CEO il 26/12**: «si jarvis così va bene» (vale per la grafica, non per il push). Il campo è il metro delle altre schermate.
-- Fatti (locale): Campo con maglie di stoffa e motivi (`motivoCampo`); filtro dei testi delle fonti (`pulito`, dove i dati entrano).
+- Fatti (locale): Campo col vetro leggero e i motivi (`motivoCampo`, `pareggiaTarghe`); filtro dei testi delle fonti (`pulito`, dove i dati
+  entrano); conti e frasi del testa a testa (`cambiDi`, `confronto`, `chiEntra`), non ancora mostrati. **Prossimo**: la schermata (barra
+  Campo/Lista/Panchina, testa a testa, panchina, scheda, avviso), nel worktree `_worktree/JARVIS-campo`, ramo `grafica-campo`.
 - Ordine: Campo e foto dall'app vera; poi testa a testa, panchina, scheda, avviso; seconda lettura, prove, giudice visivo, MANZO; push solo col
   sì, dicendo come si torna alla grafica di prima (ultimo commit con la vecchia: `7f489f5`).
 Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
