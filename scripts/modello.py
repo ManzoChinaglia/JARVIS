@@ -157,7 +157,8 @@ def mediana(v):
 def righe_e_storie(stagioni, quote=None):
     """Una riga per ogni presenza con voto in una partita abbinata al calendario:
     (stagione, ruolo, fantavoto, voto, voci fv, voci voto, parti per il calcolo di prima, voci fv
-    con quote, voci voto con quote: queste ultime due None se la partita non ha quote).
+    con quote, voci voto con quote: queste due None se la partita non ha quote, giornata, id del
+    giocatore: queste ultime due servono a prove/pesi.py).
     Le storie dei giocatori si aggiornano DOPO ogni giornata, mai prima."""
     storie, righe, quote = {}, [], quote or {}
     for k, st in enumerate(stagioni):
@@ -192,7 +193,7 @@ def righe_e_storie(stagioni, quote=None):
                                   voci(h, 'voto', qi, casa, d_avv, att, dif),
                                   (ns, sf / ns if ns else 0.0, sv / ns if ns else 0.0, qi, d_avv),
                                   voci(h, 'fv', qi, casa, 0.0, qa, qd) if lq else None,
-                                  voci(h, 'voto', qi, casa, 0.0, qa, qd) if lq else None))
+                                  voci(h, 'voto', qi, casa, 0.0, qa, qd) if lq else None, n, i))
             for i, r in g.items():
                 if r[2] not in RUOLI:
                     continue
