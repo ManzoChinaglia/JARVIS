@@ -4,7 +4,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 
 ## Per il CEO
 <!-- le legge il cruscotto: «- quando | cosa | spiegazione», parole semplici, la più vicina per prima; una cosa fatta si toglie -->
-- Adesso | Come Jarvis mostra i consigli | Guardare i disegni rifiniti: campo con testa a testa, panchina e scheda.
+- Tra poco | La nuova schermata Giornata | Provarla sul telefono: campo, testa a testa, panchina e scheda.
 - 4 gennaio, dopo le partite | Dati di lega della prossima giornata | Risultati e formazioni delle due leghe.
 - Più avanti | Ritocchi grafici | Uno stemma mancante e piccoli difetti.
 
@@ -48,9 +48,18 @@ consigliate alle 20 squadre delle due leghe in 12 giornate (230 casi). n.d. = no
 4. **Chiusura di giornata in un giro solo**: fatta, `schiera.py --cosa-serve` e `--tutto` (PROCEDURE.md); primo uso vero con la G17.
 
 Scartata dal CEO (25/12): elenco degli svincolati di gennaio; li vede già su Leghe, sarebbe una funzione temporanea.
-**Come l'app presenta i consigli** (CEO: conta «quale giocatore mi propone e per quale motivo», non il fantavoto atteso): scelto dal
-CEO (25/12) il Campo, con dentro una sezione «Testa a testa» sui dubbi; panchina «Chi entra, e per chi» rifinita, stessa struttura.
-Disegni rifiniti pronti: li guarda il CEO, il codice parte dopo. Col codice nuovo: testi di fantacalcio.it con l'escape in `renderAvvisi` e nella scheda.
+**Come l'app presenta i consigli** (CEO: conta «quale giocatore mi propone e per quale motivo», non il fantavoto atteso). Scelto il Campo con
+dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codice il 25/12 sera, giudizio definitivo provandola. Indicazioni del CEO:
+- «nel campo metterei un font diverso e forse un colore diverso per staccare meglio tra il nome del giocatore e la scritta sotto»; «vorrei il
+  campo un po' più figo da vedere anche con le magliette»; «le altre sezioni come base non mi sembrano male»; «ricordiamoci sempre di seguire
+  lo stile che c'è attualmente nell'app». Tasto «Panchina» accanto a Campo e Lista: sì.
+- Caratteri già nell'app; giallo e verde solo per gli stati; prato, luce, stoffa e ombre curati senza appesantire lo scorrimento (375x812).
+- Avversario sul campo con la sigla. Motivi che si capiscono da soli: «tre voti sopra il 9», non «10, 9,5 e 10,5».
+- Bastoni-Kamara e Baturina-Bernardeschi: verificare col modello se il titolare regge; il motivo decisivo si vede subito. Se il consiglio è
+  sbagliato si dice alla madre prima di toccare il modello.
+- Nello stesso lavoro: filtro sui testi di fantacalcio.it (`renderAvvisi`, scheda), con prova che un testo con codice dentro resta testo.
+- Ordine: Campo e foto dall'app vera; poi testa a testa, panchina, scheda, avviso; seconda lettura, prove, giudice visivo, MANZO; push solo col
+  sì, dicendo come si torna alla grafica di prima (ultimo commit con la vecchia: `7f489f5`).
 Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
 
 ## Aperto
