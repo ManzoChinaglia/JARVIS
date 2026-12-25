@@ -426,14 +426,13 @@ def aggiorna_listone(adesso=None):
                 v['prima'] = [list(x) for x in v['prima']]
             if p['id'] in parsed:
                 _, squadra, via = parsed[p['id']]
-                if squadra:
-                    if squadra != v['squadra']:
-                        v['prima'] = v.get('prima', []) + [[v['squadra'], oggi]]
-                        v['squadra'] = squadra
-                    if via:
-                        v['via'] = True
-                    else:
-                        v.pop('via', None)
+                if squadra and squadra != v['squadra']:
+                    v['prima'] = v.get('prima', []) + [[v['squadra'], oggi]]
+                    v['squadra'] = squadra
+                if via:   # anche con un club sconosciuto: chi va all'estero
+                    v['via'] = True
+                else:
+                    v.pop('via', None)
             aggiornato.append(v)
 
     finale = aggiornato + nuovi
@@ -442,7 +441,13 @@ def aggiorna_listone(adesso=None):
         return False
     with open(percorso, 'w', encoding='utf-8') as f:
         json.dump(finale, f, ensure_ascii=False, separators=(',', ':'))   # come il file originale: diff minimo
-    print(f'[listone] aggiornato: {len(nuovi)} nuovi, {cambi} cambi club.')
+    prima = {p['id']: p for p in listone}
+    mossi = [f"{v['nome']}: {prima[v['id']]['squadra']} → {v['squadra']}" for v in aggiornato if v['squadra'] != prima[v['id']]['squadra']]
+    usciti = [v['nome'] for v in aggiornato if v.get('via') and not prima[v['id']].get('via')]
+    testo = (f"[listone] aggiornato: {len(nuovi)} nuovi ({', '.join(p['nome'] for p in nuovi) or '-'}); "
+             f"{len(mossi)} cambi club ({', '.join(mossi) or '-'}); lasciano la Serie A: {', '.join(usciti) or '-'}.")
+    codifica = getattr(sys.stdout, 'encoding', None) or 'utf-8'   # la console di Windows non ha tutti i caratteri
+    print(testo.encode(codifica, 'replace').decode(codifica))
     return True
 
 

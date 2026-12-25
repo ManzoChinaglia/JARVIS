@@ -493,6 +493,25 @@ _, dv2, _, _, _ = gira_listone(dv1, righe_ritorno, adesso=giorno1)
 sv_rit = next(p for p in dv2 if p['id'] == 1)
 verifica('asterisco che sparisce: chiave via assente (non false)', 'via' not in sv_rit and sv_rit['squadra'] == 'Roma', sv_rit)
 
+# asterisco e club del link sconosciuto (chi va all'estero): via si mette e si toglie da solo
+righe_estero = [(1, 'Svilar *', 'squadra-che-non-esiste'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + base_500()
+_, de, _, _, _ = gira_listone(BASE_LISTONE, righe_estero, adesso=giorno1)
+sv_e = next(p for p in de if p['id'] == 1)
+verifica('asterisco con club sconosciuto: via: true, club invariato', sv_e == {'id': 1, 'nome': 'Svilar', 'squadra': 'Roma', 'via': True}, sv_e)
+_, de2, _, _, _ = gira_listone(de, [(1, 'Svilar', 'squadra-che-non-esiste')] + righe_estero[1:], adesso=giorno1)
+sv_e2 = next(p for p in de2 if p['id'] == 1)
+verifica('asterisco tolto con club sconosciuto: via sparisce', sv_e2 == {'id': 1, 'nome': 'Svilar', 'squadra': 'Roma'}, sv_e2)
+
+# la stampa dice i nomi (su Windows la console non ha la freccia: non deve cadere)
+righe_nomi = [(1, 'Svilar *', 'roma'), (2, 'Darmian', 'udinese'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan'), (3, 'Alaba', 'udinese')] + base_500()
+import contextlib, io
+detto = io.StringIO()
+with contextlib.redirect_stdout(detto):
+    gira_listone(BASE_LISTONE, righe_nomi, adesso=giorno1)
+detto = detto.getvalue()
+verifica('la stampa nomina nuovi, cambi di club e uscite',
+         'Alaba' in detto and 'Darmian: Inter → Udinese' in detto and 'Svilar' in detto.split('lasciano la Serie A')[-1], ascii(detto))
+
 # Caso 4: 64 asterischi passano; soglie al limite da ambo i lati
 righe_64 = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + [
     (i, f'{n} *' if k < 64 else n, sq) for k, (i, n, sq) in enumerate(base_500(604))
@@ -544,7 +563,7 @@ verifica('pagina corta: nuovi entrano come oggi, cambi e asterischi ignorati',
          and any(p['id'] == 3 and p['squadra'] == 'Udinese' for p in dcorta), dcorta)
 
 # Caso 7: link con club sconosciuto o giocatore noto assente/senza link -> resta com'e'
-righe_c7 = [(1, 'Svilar *', 'club-inesistente'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan'),
+righe_c7 = [(1, 'Svilar', 'club-inesistente'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan'),
             (2, 'Darmian', None)] + base_500()
 s7, d7, _, _, _ = gira_listone(BASE_LISTONE, righe_c7, adesso=giorno1)
 verifica('link sconosciuto o senza link per giocatore noto: resta com\'e\'',
