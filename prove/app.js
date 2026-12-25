@@ -84,7 +84,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'get players(){return players},get STIME(){return STIME},get CALCOLO_VECCHIO(){return CALCOLO_VECCHIO},' +
     'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,apriNonDisponibili,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
-    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA}};', ctx);
+    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA}};', ctx);
   await new Promise(r => setTimeout(r, 50));
   if (attendi && el['cd'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
   return { t: ctx.__t, el };
@@ -1745,6 +1745,54 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('senza orari: nessuna eccezione; data di lega, altrimenti club di oggi',
            s7.join() === [sa6 < '2026-10-12' ? vecchio : nuovo, nuovo, nuovo].join(), s7.join(' '));
   }
+
+  console.log('\n43. I testi delle fonti non diventano mai markup');
+  {
+  const HTML = '<img src=x onerror=alert(1)>', VISTO = '‹img src=x onerror=alert(1)›';
+  // il tag dell'attacco (<img src=x); la «Ragiona» ha la sua icona <img src="img/icona-180.png">, che è dell'app
+  const nessunImg = () => Object.values(el).every(n => !String(n.innerHTML).includes('<img src=x'));
+  const fermo = { 'titolari.json': null, 'infortuni.json': null, 'squadre.json': null, 'titolari-storico.json': null, 'voti.json': null };
+  // 1. motivo di un infortunio
+  const inf43 = { aggiornato: '2026-09-17T09:30:00+00:00', voci: { [d1]: { rientro: '30/11/2026', motivo: HTML } } };
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { ...fermo, 'infortuni.json': inf43 } }));
+  g = t.prossima();
+  t.apriGiocatore(d1);
+  verifica('infortunio con <img>: in rosa e nella scheda si legge il testo, nessun <img', el.rosa.innerHTML.includes(VISTO)
+           && el['foglio-corpo'].innerHTML.includes(VISTO) && nessunImg());
+  verifica('infortunio con <img>: negli avvisi il testo, non il tag', t.avvisi(g).some(a => String(a.testo).includes(VISTO))
+           && !t.avvisi(g).some(a => String(a.testo).includes('<img src=x')),JSON.stringify(t.avvisi(g).map(a => a.testo)).slice(0, 120));
+  // 2. dubbi e indisponibili in titolari.json
+  const prob43 = { ...prob5, dubbi: { [d2]: HTML }, indisponibili: { [d3]: { motivo: HTML } } };
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { ...fermo, 'titolari.json': prob43 } }));
+  t.apriGiocatore(d2);
+  const scheda2 = el['foglio-corpo'].innerHTML;
+  verifica('dubbio con <img> nella scheda: testo leggibile', scheda2.includes('In dubbio: ' + VISTO) && !scheda2.includes('<img src=x'),scheda2.includes(VISTO));
+  verifica('indisponibile con <img>: motivo in rosa come testo', el.rosa.innerHTML.includes(VISTO) && nessunImg());
+  // 3. nome con " e <b>: la scheda e gli attributi restano interi
+  const baseNome = JSON.parse(JSON.stringify(base));
+  baseNome.p.find(a => a[0] === d1)[1] = 'Mario "Bo" <b>Rossi</b>';
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { ...fermo, 'base.json': baseNome } }));
+  t.apriGiocatore(d1);
+  const tuttoHtml = () => Object.values(el).map(n => String(n.innerHTML)).join('\n');
+  verifica('nome con " e <b>: la scheda lo mostra intero', el['foglio-corpo'].innerHTML.includes('Mario ”Bo” ‹b›Rossi‹/b›'), el['foglio-corpo'].innerHTML.slice(0, 80));
+  verifica('nome con " e <b>: nessun " né <b> crudo in nessun elemento', !tuttoHtml().includes('"Bo"') && !tuttoHtml().includes('<b>Rossi'));
+  // 4. lo stesso arrivato con «Aggiorna i dati»
+  const cinque = base.p.filter(a => a[4] === base.me).slice(0, 5).map(a => a[0]);
+  const inf43b = { aggiornato: '2026-09-17T09:30:00+00:00', voci: Object.fromEntries(cinque.map(id => [id, { rientro: '30/11/2026', motivo: 'Lesione' }])) };
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { ...fermo, 'infortuni.json': inf43b } }));
+  inf43b.voci[d1] = { rientro: '30/11/2026', motivo: HTML };
+  await t.aggiorna(true);
+  verifica('Aggiorna i dati con <img>: in rosa il testo, nessun <img', el.rosa.innerHTML.includes(VISTO) && nessunImg());
+  // 5. unità: valori veri e assenti passano uguali, e i caratteri pericolosi diventano simili
+  const annidato = { a: [1, 'due', null, [true, { b: -3 }]], c: { d: 'e' }, n: 0.5 };
+  verifica('pulito: null, numeri e booleani passano uguali', t.pulito(null) === null && t.pulito(0) === 0 && t.pulito(5.5) === 5.5 && t.pulito(false) === false);
+  verifica('pulito: elenchi annidati senza caratteri pericolosi restano uguali',
+           JSON.stringify(t.pulito(JSON.parse(JSON.stringify(annidato)))) === JSON.stringify(annidato));
+  verifica('pulito: < > " diventano ‹ › ”, la & resta com\'è', t.pulito('<a "x">&amp;') === '‹a ”x”›&amp;', t.pulito('<a "x">&amp;'));
+  verifica('pulito: anche dentro elenchi e oggetti annidati', t.pulito({ x: [{ y: '<i>' }] }).x[0].y === '‹i›');
+  verifica('pulito: anche i nomi usati come chiavi', Object.keys(t.pulito({ '<b>Rossi': 1 }))[0] === '‹b›Rossi');
+  }
+
   console.log('\n' + (esiti - falliti) + '/' + esiti + ' verifiche superate');
   process.exit(falliti ? 1 : 0);
 })().catch(e => { console.error('ERRORE', e); process.exit(2); });

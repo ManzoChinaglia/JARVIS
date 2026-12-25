@@ -401,8 +401,6 @@
   .ko-scheda{margin-top:10px; padding:8px 12px; border-radius:12px; font:inherit; font-size:13px; color:var(--oro-chiaro);
              background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); cursor:pointer;}
   .ko-conta{font-size:22px; color:#FF8A8A;}
-  .gioc .ora{max-width:100%; font-size:9px; line-height:1.15; color:var(--oro-chiaro);
-             white-space:nowrap; text-shadow:0 1px 3px rgba(0,0,0,.9);}
 
   /* ---- apertura: come l'immagine d'avvio dell'iPhone, poi sfuma ---- */
   .avvio{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
@@ -1593,6 +1591,15 @@ async function bitsDaPassword(password, lk){
   return new Uint8Array(await crypto.subtle.deriveBits(
     {name:'PBKDF2', hash:'SHA-256', salt: byteDa64(lk.sale), iterations: lk.iterazioni}, k, 512));
 }
+/* i testi che vengono dai file di dati/ (fantacalcio.it e altre fonti) non diventano mai markup: < > e " si scrivono con
+   caratteri che si leggono uguali (‹ › ”), così restano testo in innerHTML, negli attributi e in textContent.
+   Si applica una volta sola, dove i dati entrano (leggi, leghe.json, aggiorna, rileggiFormazioni). */
+function pulito(x){
+  if(typeof x === 'string') return x.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”');
+  if(Array.isArray(x)) return x.map(pulito);
+  if(x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k,v])=>[pulito(k),pulito(v)]));
+  return x;
+}
 async function apriBusta(nome, b, ch){
   const t = await crypto.subtle.decrypt({name:'AES-GCM', iv: byteDa64(b.iv), additionalData: new TextEncoder().encode(nome)},
                                         (ch || CHIAVE).aes, byteDa64(b.dati));
@@ -1771,7 +1778,7 @@ async function carica(){
       const r = await fetch('dati/'+(chiuso ? chiusoDi(f) : f)+'?cb='+Date.now(), {cache:'no-store'});
       if(!r.ok) throw new Error(r.status);
       const j = await r.json();
-      return chiuso ? JSON.parse(await apriBusta(f, j)) : j;
+      return pulito(chiuso ? JSON.parse(await apriBusta(f, j)) : j);
     }catch(e){
       if(obbligatorio) throw new Error('Non riesco a leggere dati/'+f);
       return null;
@@ -1780,7 +1787,7 @@ async function carica(){
   /* i file si leggono tutti insieme, non uno dopo l'altro (17/09/2026): misurato con 80 ms
      di rete per file, come sul telefono, gli 11 file in fila costavano ~1 secondo, insieme
      ~0,2. Quelli pubblici partono subito; quelli chiusi appena c'è la chiave. */
-  try{ const rl = await fetch('dati/leghe.json?cb='+Date.now(), {cache:'no-store'}); LEGHE = rl.ok ? await rl.json() : null; }
+  try{ const rl = await fetch('dati/leghe.json?cb='+Date.now(), {cache:'no-store'}); LEGHE = rl.ok ? pulito(await rl.json()) : null; }
   catch(e){ LEGHE = null; }
   applicaLega(sceltaLega());
   montaSelettoreLega();
@@ -4491,13 +4498,13 @@ async function aggiorna(silenzioso){
   b.classList.remove('fatto'); b.classList.add('attivo'); bt.textContent = 'Cerco dati nuovi…';
   let cambiato = false;
   try{
-    const [i,t,o,s,st] = await Promise.all([
+    const [i,t,o,s,st] = (await Promise.all([
       fetch('dati/infortuni.json?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch('dati/titolari.json?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch('dati/orari.json?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch('dati/squadre.json?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch('dati/statistiche.json?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-    ]);
+    ])).map(pulito);
     if(applicaStatistiche(st)){ stimaQuotazioni(); stimaVoti(); }
     if(o && o.giornate && Object.keys(o.giornate).length>=38){ D.orari = o.giornate; D.orari_v = o.aggiornato || D.orari_v; }
     if(s && s.squadre && Object.keys(s.squadre).length>=20) D.sq = s;
@@ -4528,7 +4535,7 @@ async function rileggiFormazioni(){
     const f = ((LEGA && LEGA.cartella) || '')+'formazioni.json', chiuso = !!LUCCHETTO && eProtetto(f);
     const r = await fetch('dati/'+(chiuso ? chiusoDi(f) : f)+'?cb='+Date.now(), {cache:'no-store'});
     if(!r.ok) return;
-    const j = await r.json(), fz = chiuso ? JSON.parse(await apriBusta(f, j)) : j;
+    const j = await r.json(), fz = pulito(chiuso ? JSON.parse(await apriBusta(f, j)) : j);
     if(!fz || !fz.giornate || fz.aggiornato === formazioniVista) return;
     formazioniVista = fz.aggiornato;
     D.formazioni = fz.giornate; SFIDE = {}; sfidaDisegnata = '';
