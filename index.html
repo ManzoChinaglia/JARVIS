@@ -49,6 +49,7 @@
     --oro:#E4B451; --oro-chiaro:#F7D98B;
     --rosso:#E0605C;
     --verde:#71C295;
+    --motivo:#A9D3EA;             /* azzurro ghiaccio: il perché sotto il nome, in campo */
     /* vetro: le schede lasciano intravedere lo stemma dietro */
     --vetro:rgba(16,20,18,.64); --bordo:rgba(255,255,255,.09);
     --r:18px;
@@ -280,14 +281,9 @@
         box-shadow:0 2px 6px rgba(0,0,0,.5);}
   .pallino{position:absolute; left:-3px; top:3px; width:12px; height:12px; border-radius:50%; border:2px solid #0D130F;}
   .pallino.si{background:#2BD67B;} .pallino.forse{background:var(--bf-stella);} .pallino.no{background:var(--bf-rosso);}
-  /* chi rischia di non giocare ha un anello rosso che pulsa */
-  .gioc.rischio .sagoma::after{content:''; position:absolute; inset:-6px; border-radius:50%;
-                               border:2px solid rgba(239,43,45,.8); animation:allarme 1.8s ease-out infinite;}
   .gioc .nm{max-width:100%; margin-top:6px; padding:2px 7px; border-radius:7px; background:rgba(5,8,6,.74);
             font-size:11.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
             box-shadow:0 2px 6px rgba(0,0,0,.35);}
-  .gioc .av{max-width:100%; margin-top:2px; font-size:9.5px; color:rgba(255,255,255,.8);
-            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,.9);}
 
   /* ---- la sfida, sulla carta ---- */
   /* fondo pieno come il Duello (28/10/2026, MANZO): con le trasparenze lo stemma del fondo passava sotto i totali */
@@ -1056,7 +1052,6 @@
   @keyframes cresce{from{transform:scaleX(0);}}
   @keyframes salta{from{transform:scale(.55);} to{transform:none;}}
   @keyframes pulsa{0%,100%{opacity:1;} 50%{opacity:.3;}}
-  @keyframes allarme{from{transform:scale(.8); opacity:.9;} to{transform:scale(1.35); opacity:0;}}
   @keyframes brilla{0%,100%{transform:scale(1); filter:none;} 50%{transform:scale(1.15) rotate(8deg); filter:drop-shadow(0 0 6px rgba(252,209,22,.9));}}
   @keyframes suona{0%,100%{transform:rotate(0);} 15%{transform:rotate(16deg);} 30%{transform:rotate(-14deg);}
                    45%{transform:rotate(10deg);} 60%{transform:rotate(-6deg);} 75%{transform:rotate(3deg);}}
@@ -1083,7 +1078,7 @@
   @keyframes g-onda{0%{transform:scale(1); opacity:.9;}100%{transform:scale(2.1); opacity:0;}}
   @keyframes g-riempi{from{stroke-dashoffset:var(--tot);}}
   @keyframes g-passa{0%{transform:translateX(-120%);}60%,100%{transform:translateX(220%);}}
-  @keyframes g-cade{from{opacity:0; transform:translate(-50%,-50%) translateY(-26px) scale(calc(var(--sc,1)*.8));}}
+  @keyframes g-cade{from{opacity:0; transform:translate(-50%,-50%) translateY(-26px) scale(.8);}}
 
   /* filo di luce sul bordo alto delle carte */
   .carta{position:relative;}
@@ -1160,23 +1155,53 @@
   .moduli button.on::after{content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(100deg,transparent 30%,rgba(255,240,200,.22) 50%,transparent 70%) no-repeat; background-size:60% 100%;
                            animation:g-passa 5s ease-in-out infinite;}
 
-  /* campo in prospettiva: fasce che si allargano verso il basso, linee nel colore della lega */
-  #campo{aspect-ratio:358/580; background:#0a170e; border:0;
-         box-shadow:inset 0 0 80px #000, 0 24px 50px -20px #000;}
-  #campo::before{content:''; position:absolute; inset:0; pointer-events:none; z-index:2;
-                 background:radial-gradient(90% 70% at 50% 50%,transparent 50%,rgba(0,0,0,.6));}
-  #campo::after{background:none;}
+  /* campo in prospettiva sotto i riflettori (25/12/2026): erba a fasce, linee bianche, maglie di stoffa;
+     sotto ogni maglia una sola targhetta con chi è e perché gioca */
+  #campo{aspect-ratio:358/580; background:#07140c; border:0;
+         box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 24px 50px -20px #000;}
+  #campo::before{content:''; position:absolute; inset:0; pointer-events:none; z-index:2; border-radius:inherit;
+                 background:radial-gradient(105% 78% at 50% 44%,transparent 55%,rgba(0,0,0,.62));
+                 box-shadow:inset 0 0 42px rgba(0,0,0,.7);}
+  /* filo di luce sul bordo alto */
+  #campo::after{inset:0 12% auto; height:1px; z-index:3;
+                background:linear-gradient(90deg,transparent,rgba(255,250,228,.75),transparent);}
   #campo .piano{position:absolute; inset:0; width:100%; height:100%;}
-  #campo .gioc{transform:translate(-50%,-50%) scale(var(--sc,1)); transform-origin:50% 50%;}
+  #campo .gioc{transform:translate(-50%,-50%);}
   #campo.entra .gioc{animation:g-cade .7s var(--molla) both; animation-delay:calc(.3s + var(--i) * .06s);}
-  #campo .sagoma{filter:none;}
-  #campo .ombra{position:absolute; left:50%; bottom:-4px; width:78%; height:16%; margin-left:-39%; border-radius:50%;
-                background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);}
-  #campo .maglia{position:relative; filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));}
-  #campo .nm{margin-top:7px; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:13px; letter-spacing:.2px;}
-  #campo .vl{display:flex; align-items:center; justify-content:center; gap:4px; margin-top:1px;
-             font:300 18px/1 "Big Shoulders Display",sans-serif; letter-spacing:.5px; color:var(--ink); text-shadow:0 1px 4px #000;}
-  #campo .vl i{font-style:normal; font-size:11px; color:var(--oro-chiaro); filter:drop-shadow(0 0 5px var(--oro));}
+  /* la prospettiva rimpicciolisce la maglia, non le scritte */
+  #campo .sagoma{width:calc(58px * var(--sc,1)); height:calc(58px * var(--sc,1)); filter:none;}
+  #campo .gioc.stretta .sagoma{width:calc(53px * var(--sc,1)); height:calc(53px * var(--sc,1));}
+  #campo .ombra{position:absolute; left:2%; right:2%; bottom:-5px; height:13px; border-radius:50%;
+                background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,.3) 60%,transparent);}
+  #campo .maglia.grande{position:relative; overflow:visible; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));}
+  #campo .targa{display:flex; flex-direction:column; align-items:center; gap:1px; box-sizing:border-box; min-width:80%; max-width:100%;
+                margin-top:5px; padding:2px 4px 3px; border-radius:8px; background:rgba(4,9,7,.86);
+                border:1px solid rgba(255,255,255,.1); box-shadow:0 3px 8px rgba(0,0,0,.4); text-align:center;}
+  #campo .nm{max-width:100%; margin:0; padding:0; background:none; box-shadow:none; white-space:normal; overflow:visible; overflow-wrap:anywhere;
+             font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:16.5px; line-height:1.05; letter-spacing:.2px; color:#fff;}
+  #campo .mo{font:500 11px/1.15 "Space Grotesk",sans-serif; color:var(--motivo); text-wrap:balance;}
+  #campo .st{padding:1px 6px; border-radius:99px; background:#FFC145; color:#1D1604; white-space:nowrap;
+             font:700 10.5px/1.3 "Space Grotesk",sans-serif;}
+  #campo .nm.lungo{font-size:14.5px;}
+  /* in una fila da cinque ogni posto è più stretto: scritte più piccole, a capo invece di toccarsi */
+  #campo .gioc.stretta .targa{max-width:calc(100% + 4px); padding:2px 1px 3px;}
+  #campo .gioc.stretta .nm{font-size:13.5px; letter-spacing:0;}
+  #campo .gioc.stretta .nm.lungo{font-size:11px;}
+  #campo .gioc.stretta .mo{font-size:10px; letter-spacing:-.1px;}
+  #campo .gioc.stretta .st{padding:1px 4px; font-size:9.5px;}
+  #campo .av{position:absolute; right:-17px; bottom:-3px; display:flex; flex-direction:column; align-items:center; gap:1px;
+             padding:2px 3px; border-radius:7px; background:rgba(4,9,7,.88); border:1px solid rgba(255,255,255,.14);}
+  #campo .gioc.stretta .av{right:-10px; padding:2px;}
+  #campo .av .maglia{width:16px; height:16px;}
+  #campo .av b{font:700 10px/1 "Space Grotesk",sans-serif; letter-spacing:.02em; color:#fff;}
+  /* sugli iPhone più stretti */
+  @media (max-width:340px){
+    #campo .sagoma, #campo .gioc.stretta .sagoma{width:calc(46px * var(--sc,1)); height:calc(46px * var(--sc,1));}
+    #campo .nm{font-size:13px;} #campo .nm.lungo{font-size:11.5px;} #campo .mo{font-size:10px;}
+    #campo .gioc.stretta .nm{font-size:11px;} #campo .gioc.stretta .nm.lungo{font-size:9.5px;}
+    #campo .gioc.stretta .mo{font-size:9px;} #campo .gioc.stretta .st{font-size:8.5px; padding:1px 3px;}
+    #campo .av{right:-13px;} #campo .gioc.stretta .av{right:-9px;} #campo .av .maglia{width:13px; height:13px;}
+  }
 
   /* barra in basso: icone e testo oro sulla scheda attiva, lente più luminosa */
   nav button{font-family:"Barlow Condensed",sans-serif; font-size:11px; letter-spacing:.14em; text-transform:uppercase;}
@@ -1227,20 +1252,6 @@
   .avvio.dest.fermo{animation:none;}
   .avvio.dest.fermo .tl-nome span, .avvio.dest.fermo .tl-stm img{animation-duration:.01s; animation-delay:0s;}
   .avvio.dest.fermo .tl-bar i{animation-duration:2.4s; animation-delay:0s;}
-
-  /* campo (18/10): nome e voto in pastiglie scure ben leggibili, sotto l'avversario con la sua maglia */
-  #campo .gioc{overflow:visible;}
-  #campo .nm{max-width:none; padding:1px 8px; font-size:14px; background:rgba(5,8,6,.84);}
-  /* in una fila da cinque i nomi hanno meno spazio: si stringono per non toccarsi */
-  #campo .gioc.stretta .nm{max-width:calc(100% + 6px); padding:1px 3px; font-size:11px; letter-spacing:0;}
-  #campo .gioc.stretta .nm.lungo{font-size:10px;}
-  #campo .vl{margin-top:3px; padding:1px 9px 0; border-radius:9px; font:800 18px/1.15 "Big Shoulders Display",sans-serif; letter-spacing:.3px;
-             text-shadow:none; background:rgba(5,8,6,.86); border:1px solid rgba(255,255,255,.16);}
-  #campo .av{display:flex; align-items:center; gap:3px; margin-top:3px; padding:1px 7px 1px 4px; border-radius:99px; background:rgba(5,8,6,.66);
-             font:600 9.5px "Space Grotesk",sans-serif; color:rgba(255,255,255,.88); text-shadow:none; overflow:visible; max-width:none;}
-  #campo .av em{font-style:normal; font-size:8.5px; text-transform:uppercase; opacity:.62;}
-  #campo .av .maglia{width:13px; height:13px; filter:none;}
-  #campo .av b{font-weight:700; letter-spacing:.05em;}
 
   /* --- Focus sezioni non viste nei mockup (17/10): stesso linguaggio di gala --- */
   /* vetro scuro e sfocato: lo stemma dietro non deve passare sotto le righe secondarie */
@@ -1375,6 +1386,18 @@
   <linearGradient id="luce" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
     <stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+<!-- maglie grandi del campo: taglio, luce da in alto a sinistra, pieghe e colpi di luce della stoffa -->
+  <clipPath id="taglio"><path d="M23 5.5C19 7 16 8 13 9.5C9 12 5.5 16 3 21L10 29.5 15.5 25C16 34 15 44 15.2 54Q30 58.5 44.8 54C45 44 44 34 44.5 25L50 29.5 57 21C54.5 16 51 12 47 9.5C44 8 41 7 37 5.5Q30 12.5 23 5.5Z"/></clipPath>
+  <linearGradient id="gStoffa" x1="0" y1="0" x2="1" y2=".65">
+    <stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".62" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".52"/></linearGradient>
+  <radialGradient id="gPiega"><stop offset="0" stop-color="#000" stop-opacity=".36"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gColpo"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <!-- luci dei riflettori sul prato -->
+  <radialGradient id="gFaro" cx=".5" cy="0" r=".85"><stop offset="0" stop-color="#F4FFD9" stop-opacity=".3"/>
+    <stop offset=".55" stop-color="#E6FFC8" stop-opacity=".08"/><stop offset="1" stop-color="#E6FFC8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gFondo" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
 <linearGradient id="gOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4B451"/><stop offset="1" stop-color="#FFF1C8"/></linearGradient>
 </defs></svg>
 <div class="toast" id="toast"></div>
@@ -2592,12 +2615,11 @@ function disegnaCampo(g){
   const u = undici(g);
   const campo = document.getElementById('campo');
   let i = 0;                       // ordine di entrata: dal portiere all'attacco
-  const migliore = Math.max(...[].concat(u.P,u.D,u.C,u.A).map(p=>p.pgv ? atteso(p, g) : -1));
   const q = Object.assign({P:1}, MODULI[modulo]);
   const html = pianoCampo() + ['P','D','C','A'].map(r=>
     Array.from({length:q[r]}, (_, k)=>{
       const pos = prospettiva(posizione(r, k, q[r]));
-      return u[r][k] ? cella(u[r][k], g, pos, i++, migliore) : postoVuoto(r, pos, i++);
+      return u[r][k] ? cella(u[r][k], g, pos, i++) : postoVuoto(r, pos, i++);
     }).join('')
   ).join('');
   /* si ridisegna solo se qualcosa è cambiato; le maglie entrano solo quando cambia
@@ -2661,43 +2683,82 @@ function statoTit(t){
    si allarga; una sola proiezione per fasce, linee e maglie, così restano allineate */
 const PROSP = (x, y) => { const k = .66 + .34*y/100; return [50 + (x-50)*k, y]; };
 function prospettiva(pos){
-  const y = pos.y - 3, k = .66 + .34*y/100;
-  return {x: PROSP(pos.x, y)[0], y, w: pos.w*k, sc: .82 + .22*y/100};
+  /* i giocatori si stringono meno delle linee, altrimenti in alto le scritte non ci stanno */
+  const y = pos.y - 3, k = .9 + .1*y/100;
+  return {x: 50 + (pos.x-50)*k, y, w: pos.w*k, sc: .9 + .12*y/100};
 }
 function pianoCampo(){
   const pt = (x,y) => PROSP(x,y).map(v=>v.toFixed(2)).join(','),
         poli = (a,f) => '<polygon points="'+a.map(q=>pt(q[0],q[1])).join(' ')+'" '+f+'/>',
-        ln = 'fill="none" stroke="var(--tema-b)" stroke-opacity=".6" stroke-width="1.2" vector-effect="non-scaling-stroke"';
+        tratto = 'fill="none" stroke="#F2FFF4" stroke-opacity=".5" stroke-width="1.1" vector-effect="non-scaling-stroke"',
+        linea = a => '<polyline points="'+a.map(q=>pt(q[0],q[1])).join(' ')+'" '+tratto+'/>',
+        /* un arco di ellisse tra due angoli in radianti, nelle misure del campo */
+        arco = (x, y, rx, ry, da, a) => Array.from({length:33}, (_, i)=>{ const t = da + (a-da)*i/32; return [x+rx*Math.cos(t), y+ry*Math.sin(t)]; }),
+        punto = y => '<ellipse cx="50" cy="'+y+'" rx=".8" ry=".48" fill="#F2FFF4" fill-opacity=".6"/>',
+        tutto = f => '<rect width="100" height="100" fill="'+f+'"/>';
   let o = '';
   for(let k=0;k<10;k++){
-    const y0 = 3 + 94*Math.pow(k/10,1.3), y1 = 3 + 94*Math.pow((k+1)/10,1.3);
-    o += poli([[-40,y0],[140,y0],[140,y1],[-40,y1]], 'fill="'+(k%2 ? '#123019' : '#0d2314')+'"');
+    const y0 = 100*Math.pow(k/10,1.25), y1 = 100*Math.pow((k+1)/10,1.25);
+    o += poli([[-40,y0],[140,y0],[140,y1],[-40,y1]], 'fill="'+(k%2 ? '#1F6A36' : '#19592E')+'"');
   }
-  o += poli([[4,3],[96,3],[96,97],[4,97]], ln)+'<polyline points="'+pt(4,50)+' '+pt(96,50)+'" '+ln+'/>'+
-       poli([[28,3],[72,3],[72,19],[28,19]], ln)+poli([[28,97],[72,97],[72,81],[28,81]], ln)+
-       poli([[40,3],[60,3],[60,9],[40,9]], ln)+poli([[40,97],[60,97],[60,91],[40,91]], ln);
-  const c = [];
-  for(let a=0;a<64;a++){ const t = a/64*6.2832; c.push(pt(50+13*Math.sin(t), 50+9*Math.cos(t))); }
-  o += '<polygon points="'+c.join(' ')+'" '+ln+'/>';
+  /* il taglio incrociato, appena accennato; poi la luce: dall'alto, e i due fari negli angoli */
+  for(let k=1;k<8;k+=2) o += poli([[4+k*11.5,0],[15.5+k*11.5,0],[15.5+k*11.5,100],[4+k*11.5,100]], 'fill="#fff" fill-opacity=".022"');
+  o += tutto('url(#gFaro)') + tutto('url(#gFondo)') +
+       [6, 94].map(x=>'<ellipse cx="'+x+'" cy="0" rx="34" ry="30" fill="url(#gColpo)"/>').join('');
+  o += linea([[4,3],[96,3],[96,97],[4,97],[4,3]]) + linea([[4,50],[96,50]]) + linea(arco(50,50,13,9,0,6.2832)) + punto(50);
+  /* le due aree, con area piccola, dischetto, lunetta e angoli */
+  for(const [y, v] of [[3,1],[97,-1]]){
+    const q = Math.asin(6/9);
+    o += linea([[28,y],[28,y+16*v],[72,y+16*v],[72,y]]) + linea([[40,y],[40,y+6*v],[60,y+6*v],[60,y]]) + punto(y+10*v) +
+         linea(arco(50, y+10*v, 13, 9*v, q, Math.PI-q)) +
+         linea(arco(4, y, 3.4, 2.2*v, 0, Math.PI/2)) + linea(arco(96, y, 3.4, 2.2*v, Math.PI/2, Math.PI));
+  }
   return '<svg class="piano" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>';
 }
-/* il numero che si legge sul campo è lo stesso dei reparti della sfida: fantavoto atteso, o fantamedia stimata senza modello */
-function atteso(p, g){ const a = attesoModello('fantavoto', p, g); return a ? a.media : fmStimata(p); }
+/* l'articolo davanti al nome del club: «l'Inter», «la Roma», «il Genoa» */
+const conArticolo = club => (/^[AEIOU]/.test(club) ? "l'" : ['Roma','Juventus','Lazio','Fiorentina'].includes(club) ? 'la ' : 'il ')+club;
+/* perché gioca, in poche parole (al massimo 22 caratteri): vale la prima regola vera, solo su dati che ci sono.
+   stato = è a rischio: sul campo diventa la pillola gialla */
+function motivoCampo(p, g){
+  const dico = (t, stato=false) => ({t, stato});
+  const fin = finalePartita(p.club, g[1]);
+  if(fin) return dico('finita '+fin);
+  if(dubbioGiornata(p, g[2])) return dico('in dubbio', true);
+  const t = titolarita(p, g);
+  if(t && t.stato!=='s' && (t.stato==='c' || t.stato==='r' || t.perc<60)) return dico('in bilico', true);
+  const ultime = andamento(p).slice(-4), ultimo = ultime.length && ultime[ultime.length-1].v;
+  if(ultime.length===4 && ultimo && ultime.slice(0,3).filter(s=>!s.v).length>=2) return dico('al rientro', true);
+  const alti = p.ruolo==='P' ? 0 : ultime.filter(s=>s.v && s.v[1]>9).length;
+  /* «quattro voti sopra il 9» passerebbe i 22 caratteri */
+  if(alti>=2) return dico({2:'due', 3:'tre', 4:'4'}[alti]+' voti sopra il 9');
+  if(p.gol >= {A:5, C:3, D:2}[p.ruolo]) return dico('già '+p.gol+' gol');
+  if(p.rigC >= 2) return dico('tira i rigori');
+  const f = forza(p, g);
+  if(f && !f.stima && f.delta >= 0.2){
+    const fa = f.dietro ? ' segna poco' : ' subisce tanto', lungo = conArticolo(f.avv)+fa;
+    /* col nome intero anche «Fiorentina subisce tanto» è troppo: resta «subisce» */
+    return dico([lungo, f.avv+fa, f.avv+' subisce'].find(x=>x.length<=22));
+  }
+  if(ultimo && ultimo[1] >= 7.5) return dico('viene da un '+numCorto(ultimo[1]));
+  if(p.ass >= 3) return dico('già '+p.ass+' assist');
+  if(t && t.stato==='t' && t.perc>=80) return dico('titolare al '+t.perc+'%');
+  const m = avversarioClub(p.club, g[1]);
+  return dico(m ? 'gioca '+(m.casa ? 'in casa' : 'fuori') : '');
+}
 /* un posto del modulo senza nessuno disponibile in quel ruolo */
 function postoVuoto(r, pos, i){
   return '<div class="gioc vuoto" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+';--sc:'+pos.sc.toFixed(2)+'">'+
-    '<span class="sagoma"><span class="buco">'+r+'</span></span><span class="nm">Nessuno</span></div>';
+    '<span class="sagoma"><span class="buco">'+r+'</span></span><span class="targa"><span class="nm">Nessuno</span></span></div>';
 }
-function cella(p, g, pos, i, migliore){
-  const m = avversarioClub(p.club, g[1]);
-  const t = titolarita(p, g);
-  const rischio = dubbioGiornata(p, g[2]) || t && (t.stato==='c' || t.stato==='r' || t.perc<60);
-  return '<button class="gioc'+(rischio?' rischio':'')+(pos.w<19?' stretta':'')+'" data-id="'+p.id+'" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+';--sc:'+pos.sc.toFixed(2)+'">'+
-    '<span class="sagoma"><span class="ombra"></span>'+maglia(p.club)+
-      (t ? '<i class="pallino '+statoTit(t)+'"></i>' : '')+'</span>'+
-    '<span class="nm'+(cognome(p).length>9?' lungo':'')+'">'+cognome(p)+'</span>'+
-    '<span class="vl">'+(p.pgv && atteso(p, g)===migliore ? '<i>★</i>' : '')+(p.pgv ? num(atteso(p, g), 1) : '–')+'</span>'+
-    '<span class="av">'+(m ? '<em>'+(m.casa?'vs':'@')+'</em>'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b>' : '')+'</span>'+
+function cella(p, g, pos, i){
+  const m = avversarioClub(p.club, g[1]), {t, stato} = motivoCampo(p, g), chi = cognome(p);
+  return '<button class="gioc'+(pos.w<19?' stretta':'')+'" data-id="'+p.id+'" aria-label="'+
+    [chi, m ? 'contro '+conArticolo(m.avv) : '', t].filter(Boolean).join(', ')+
+    '" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+';--sc:'+pos.sc.toFixed(2)+'">'+
+    '<span class="sagoma"><span class="ombra"></span>'+magliaGrande(p.club)+
+      (m ? '<span class="av">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b></span>' : '')+'</span>'+
+    '<span class="targa"><span class="nm'+(chi.length>9?' lungo':'')+'">'+chi+'</span>'+
+      (t ? '<span class="'+(stato?'st':'mo')+'">'+t+'</span>' : '')+'</span>'+
   '</button>';
 }
 
@@ -2833,6 +2894,35 @@ function maglia(club){
     '<rect width="40" height="40" fill="'+c1+'"/>'+disegno+'<rect width="40" height="40" fill="url(#luce)"/></g>'+
     '<path d="'+SAGOMA+'" fill="none" stroke="rgba(0,0,0,.5)" stroke-width=".8" stroke-linejoin="round"/>'+
     '<path d="M14 4.6Q20 9.4 26 4.6" fill="none" stroke="'+c2+'" stroke-width="1.8" stroke-linecap="round"/></svg>';
+}
+/* la maglia grande del campo: stessi colori e disegno, ma con spalle, maniche, colletto, cuciture e pieghe.
+   I gradienti stanno una volta sola nei <defs> in cima alla pagina */
+const TAGLIO = 'M23 5.5C19 7 16 8 13 9.5C9 12 5.5 16 3 21L10 29.5 15.5 25C16 34 15 44 15.2 54Q30 58.5 44.8 54C45 44 44 34 44.5 25L50 29.5 57 21C54.5 16 51 12 47 9.5C44 8 41 7 37 5.5Q30 12.5 23 5.5Z';
+function magliaGrande(club){
+  const [tipo, c1, c2] = MAGLIE[club] || MAGLIA_NEUTRA;
+  const disegno = tipo==='righe' ? '<path d="M5.7 0h5.4v60H5.7zM16.5 0h5.4v60h-5.4zM27.3 0h5.4v60h-5.4zM38.1 0h5.4v60h-5.4zM48.9 0h5.4v60h-5.4z" fill="'+c2+'"/>'
+    : tipo==='meta' ? '<rect x="30" width="30" height="60" fill="'+c2+'"/>'
+    : tipo==='croce' ? '<path d="M26.5 11h7v48h-7zM15 24h30v7H15z" fill="'+c2+'"/>' : '';
+  const ombra = (x, y, rx, ry, gira, f='gPiega') => '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+gira+' '+x+' '+y+')" fill="url(#'+f+')"/>';
+  const filo = (d, colore, spesso) => '<path d="'+d+'" fill="none" stroke="'+colore+'" stroke-width="'+spesso+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  return '<svg class="maglia grande" viewBox="0 0 60 60" aria-hidden="true"><g clip-path="url(#taglio)">'+
+    '<rect width="60" height="60" fill="'+c1+'"/>'+disegno+
+    '<path d="M3 21 10 29.5 12.7 27.3 5.6 18.6ZM57 21 50 29.5 47.3 27.3 54.4 18.6Z" fill="'+c2+'"/>'+
+    '<rect width="60" height="60" fill="url(#gStoffa)"/>'+
+    ombra(17,31,4,10,22)+ombra(43,34,5,14,-14)+ombra(27,45,13,3.2,-22)+ombra(37,51,11,2.4,14)+
+    ombra(21,21,11,15,24,'gColpo')+
+    /* due pieghe nette: l'ombra e, sotto, la cresta che prende luce */
+    filo('M15.5 33Q22 35 26 41M44.5 41Q38 43 35.5 49','rgba(0,0,0,.2)',1.6)+filo('M15.5 34.8Q21.5 36.5 25 42M44.5 42.8Q39 44.5 36.8 50','rgba(255,255,255,.1)',1)+
+    /* cuciture delle maniche: il solco e il filo di luce accanto */
+    filo('M15.6 25C16.8 19 16 13.5 13.6 9.3M44.4 25C43.2 19 44 13.5 46.4 9.3','rgba(0,0,0,.34)',.8)+
+    filo('M16.6 24.6C17.8 19 17 13.5 14.6 9.1M43.4 24.6C42.2 19 43 13.5 45.4 9.1','rgba(255,255,255,.18)',.6)+
+    filo('M15 52Q30 56.4 45 52','rgba(0,0,0,.25)',.7)+'</g>'+
+    /* bordo scuro e, dentro, un filo chiaro: le maglie nere si staccano dal prato */
+    filo(TAGLIO,'rgba(0,0,0,.6)',1.5)+filo(TAGLIO,'rgba(255,255,255,.26)',.55)+
+    /* colletto: l'interno in ombra, il bordo dietro e quello davanti con lo spessore */
+    '<path d="M23 5.5Q30 3.6 37 5.5Q30 12.5 23 5.5Z" fill="'+c1+'"/><path d="M23 5.5Q30 3.6 37 5.5Q30 12.5 23 5.5Z" fill="#000" fill-opacity=".55"/>'+
+    filo('M23 5.5Q30 3.2 37 5.5',c2,1.4)+filo('M23 6.6Q30 14.2 37 6.6','rgba(0,0,0,.4)',1.6)+
+    filo('M23 5.5Q30 12.8 37 5.5',c2,2.6)+filo('M23.6 5.3Q30 11.2 36.4 5.3','rgba(255,255,255,.35)',.6)+'</svg>';
 }
 /* sigla dell'avversario per lo stemmino: le iniziali delle prime due parole */
 function sigla(nome){
