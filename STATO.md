@@ -59,7 +59,6 @@ Da togliere: «La forza delle rose, per fantamedia» nella scheda Lega (media pi
 - Il segreto GitHub dell'archivio privato scade il 01/09/2027: rinnovarlo prima.
 - Google AI Pro (sì dell'utente il 13/12, 0 € in più, niente dati sensibili): agente browser per importare le formazioni, mai aggirando
   accessi o controlli anti-bot; Deep Research e NotebookLM a mano; Apps Script come orologio per i feed pubblici.
-- `aggiorna.yml`: togliere il passo «Conserva i CSV delle quote» (la copia nell'archivio privato basta) e cancellare le copie già fatte.
 - Fine stagione: la 2026-27 in `STAGIONI` di `storico.py`. Rose dopo la sosta e a gennaio.
 
 ## In produzione, da sapere
