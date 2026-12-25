@@ -63,10 +63,13 @@ dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codic
 - Fatti (locale): Campo col vetro leggero e i motivi (`motivoCampo`, `pareggiaTarghe`); filtro dei testi delle fonti (`pulito`, dove i dati
   entrano); conti e frasi del testa a testa (`cambiDi`, `confronto`, `chiEntra`), non ancora mostrati. **Prossimo**: la schermata (barra
   Campo/Lista/Panchina, testa a testa, panchina, scheda, avviso), nel worktree `_worktree/JARVIS-viste`, ramo `grafica-viste` (dati della
-  lega coi nomi finti: è quello che vede Google). **Ripresa**: due pezzi in fila su `index.html`, brief `G-A.md` (barra, Lista, testa a testa) e
-  poi `G-B.md` (panchina, scheda, avviso), nelle note della madre, cartella `jarvis/ripresa`; lancio con `agy.sh`.
-- Ordine: Campo e foto dall'app vera; poi testa a testa, panchina, scheda, avviso; seconda lettura, prove, giudice visivo, MANZO; push solo col
-  sì, dicendo come si torna alla grafica di prima (ultimo commit con la vecchia: `7f489f5`).
+  lega coi nomi finti: è quello che vede Google).
+- **Si riprende da qui** (chiusa il 26/12 notte; CEO: «lo finiamo domani»). In `main` locale, non pubblicato: Campo, filtro, conti; prove app
+  474/474 (le altre suite da rifare a fine lavoro). Cartella pronta con brief, comandi e disegni: leggere per primo `LEGGIMI.md` in
+  `%LOCALAPPDATA%/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_9845e783-0b6c-46ca-9e19-200310630820/jarvis/ripresa/`.
+  In ordine: 1. `G-A.md` barra, Lista, Testa a testa; 2. `G-B.md` Panchina, scheda, avviso (in fila: stesso `index.html`); 3. seconda lettura del
+  diff da `7f489f5`; 4. prove complete; 5. giudice visivo; 6. MANZO; 7. foto al CEO e sì al push. Grafica di prima: commit `7f489f5`.
+- Mai provati: iPhone vero; catena dell'ultima ora e chiusura di giornata (si guardano alla G17, 2-3 gennaio).
 Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
 
 ## Aperto
