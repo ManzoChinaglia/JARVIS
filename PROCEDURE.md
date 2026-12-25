@@ -57,12 +57,15 @@ Spostate da `CLAUDE.md` il 23/09/2026 (testo invariato). Si leggono quando l'ute
   stata inserita su Leghe, lo script si ferma con un messaggio chiaro e non scrive
   niente. Serve solo alla tua squadra (`base['me']`): l'idea è il giudizio «rivelato»
   (B4 in STORIA.md), non scoutare gli avversari.
-  **Un solo giro** (`scripts/schiera.py`): `python scripts/schiera.py --mancanti` elenca le
-  giornate finite (≥ 2 ore) e già in `lega.json` senza la tua formazione (se Leghe dice «Formazione non inserita», non c'è nulla da recuperare); Claude, con **una sola conferma** dell'utente,
-  legge dal Chrome le pagine di tutte quelle giornate (una scheda, poi la chiude), le salva in file
-  temporanei e lancia `python scripts/schiera.py 2=g2.txt 3=g3.txt ...` (prima con `--prova`):
-  `apri` → import di ogni giornata → `chiudi` (anche se una fallisce) → `prove/formazioni.py` e
-  `prove/privacy.py`. Non fa commit: il commit lo fa Claude dopo, coi totali delle prove; il push col sì dell'utente (CLAUDE.md globale §2).
+  **Chiusura di giornata in un giro solo** (`scripts/schiera.py`, dal 25/12/2026; vale per classifica, risultati e formazioni di
+  tutte e due le leghe): `python scripts/schiera.py --cosa-serve <cartella>` elenca le pagine di Leghe che mancano e il nome del file
+  per ognuna, oppure dice «tutto aggiornato». Claude, con **una sola conferma** dell'utente, legge dal suo Chrome tutte quelle pagine
+  (una scheda, poi la chiude), salva i testi in una cartella temporanea coi nomi indicati e lancia
+  `python scripts/schiera.py --tutto <cartella>` (prima con `--prova`): `apri` → import di ogni lega → `chiudi` → `prove/lega.py`,
+  `prove/formazioni.py`, `prove/privacy.py`. Un guasto in una lega non ferma l'altra e il riassunto dice cosa non è entrato: si rilegge
+  solo quella pagina e si rilancia. Se per una giornata Leghe dice «Formazione non inserita» non c'è nulla da recuperare: `--cosa-serve`
+  la elenca ancora, si salta. Non fa commit: lo fa Claude dopo, coi totali delle prove; push col sì dell'utente (CLAUDE.md globale §2).
+  Per una giornata sola restano `--mancanti` e `schiera.py [--lega qi] 2=g2.txt`.
 
 ## Dubbio sulla formazione (skill `dubbio`)
 
