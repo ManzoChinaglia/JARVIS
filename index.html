@@ -1175,7 +1175,7 @@
   /* targhette e sigle: il vetro delle carte, più trasparente perché sotto si vedano prato e linee (25/12/2026).
      Senza sfocatura: undici sfocature pesano sull'iPhone */
   #campo .targa{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; box-sizing:border-box; min-width:80%; max-width:calc(100% - 2px);
-                margin-top:5px; padding:2px 4.5px 3px; border-radius:9px; background:var(--vetro-campo);
+                margin-top:5px; padding:4px 4.5px; border-radius:9px; background:var(--vetro-campo);
                 border:1px solid var(--vetro-bordo); box-shadow:var(--vetro-luce), 0 3px 8px rgba(0,0,0,.25);
                 text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.7);}
   /* il nome non si spezza: se non ci sta lo rimpicciolisce pareggiaTarghe */
@@ -2695,6 +2695,12 @@ function pareggiaTarghe(){
       if(alta) pari.forEach(t=>t.style.minHeight = alta+'px');
     }
   }
+  const buchi = document.querySelector('#dietro g'), C = document.getElementById('campo'), W = C.clientWidth, H = C.clientHeight;
+  /* misure di impaginazione, non di schermo: durante l'entrata le maglie sono in movimento */
+  if(buchi && W) buchi.innerHTML = g.map(e=>{
+    const t = e.querySelector('.targa'), x = e.offsetLeft - t.offsetWidth/2, y = e.offsetTop - e.offsetHeight/2 + t.offsetTop;
+    return '<rect x="'+x/W*100+'" y="'+y/H*100+'" width="'+t.offsetWidth/W*100+'" height="'+t.offsetHeight/H*100+'"/>';
+  }).join('');
 }
 /* la scheda era nascosta o il telefono ha girato: si rimisura */
 if(window.ResizeObserver) new ResizeObserver(pareggiaTarghe).observe(document.getElementById('campo'));
@@ -2753,7 +2759,8 @@ function pianoCampo(){
   for(let k=1;k<8;k+=2) o += poli([[4+k*11.5,0],[15.5+k*11.5,0],[15.5+k*11.5,100],[4+k*11.5,100]], 'fill="#fff" fill-opacity=".022"');
   o += tutto('url(#gFaro)') + tutto('url(#gFondo)') +
        [6, 94].map(x=>'<ellipse cx="'+x+'" cy="0" rx="34" ry="30" fill="url(#gColpo)"/>').join('');
-  o += linea([[4,3],[96,3],[96,97],[4,97],[4,3]]) + linea([[4,50],[96,50]]) + linea(arco(50,50,13,9,0,6.2832)) + punto(50);
+  /* le linee stanno in un gruppo a parte: dietro le targhette si spengono (pareggiaTarghe) */
+  o += '<mask id="dietro" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g></g></mask><g mask="url(#dietro)">'+linea([[4,3],[96,3],[96,97],[4,97],[4,3]]) + linea([[4,50],[96,50]]) + linea(arco(50,50,13,9,0,6.2832)) + punto(50);
   /* le due aree, con area piccola, dischetto, lunetta e angoli */
   for(const [y, v] of [[3,1],[97,-1]]){
     const q = Math.asin(6/9);
@@ -2761,7 +2768,7 @@ function pianoCampo(){
          linea(arco(50, y+10*v, 13, 9*v, q, Math.PI-q)) +
          linea(arco(4, y, 3.4, 2.2*v, 0, Math.PI/2)) + linea(arco(96, y, 3.4, 2.2*v, Math.PI/2, Math.PI));
   }
-  return '<svg class="piano" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>';
+  return '<svg class="piano" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+o+'</g></svg>';
 }
 /* l'articolo davanti al nome del club: «l'Inter», «la Roma», «il Genoa» */
 const conArticolo = club => (/^[AEIOU]/.test(club) ? "l'" : ['Roma','Juventus','Lazio','Fiorentina'].includes(club) ? 'la ' : 'il ')+club;
@@ -2793,6 +2800,93 @@ function motivoCampo(p, g){
   const m = avversarioClub(p.club, g[1]);
   return dico(m ? 'gioca '+(m.casa ? 'in casa' : 'fuori') : '');
 }
+/* «Testa a testa» (pezzo 3): chi è in bilico, chi entrerebbe al suo posto e perché Jarvis
+   preferisce uno dei due. Le frasi dicono solo numeri dei dati, a un decimale */
+const RUOLI_TESTA = ['P','D','C','A'];
+const deci = x => Math.round(x*10);   // i decimi: 6,54 e 6,46 sono entrambi 6,5
+function cambiDi(g){
+  const u = undici(g), pan = panchina(g), fine = (p, q) => finalePartita(p.club, g[1]) && finalePartita(q.club, g[1]);
+  const coppie = [];
+  RUOLI_TESTA.forEach(r=>{
+    const A = (u[r]||[]).filter(p=>motivoCampo(p,g).stato).sort((a,b)=>punteggio(a,g)-punteggio(b,g)),
+          B = pan.filter(q=>q.ruolo===r);
+    A.forEach(p=>{ if(B[0] && !fine(p, B[0])) coppie.push({p, q:B[0]}); });   // nella lega entra il primo della panchina
+  });
+  if(coppie.length) return coppie.sort((a,b)=>punteggio(a.p,g)-punteggio(b.p,g)).slice(0,3);
+  /* nessuno a rischio: il titolare meno pesante e la prima riserva del ruolo, dei tre ruoli di movimento */
+  const vicini = [];
+  ['D','C','A'].forEach(r=>{
+    const T = (u[r]||[]).slice().sort((a,b)=>punteggio(b,g)-punteggio(a,g)), q = pan.find(x=>x.ruolo===r);
+    if(!T.length || !q) return;
+    const p = T[T.length-1];
+    if(!fine(p, q)) vicini.push({p, q, d:Math.abs(punteggio(p,g)-punteggio(q,g))});
+  });
+  return vicini.sort((a,b)=>a.d-b.d).slice(0,2).map(({p, q})=>({p, q}));
+}
+/* chi entra per chi: per ogni ruolo con titolari a rischio, il primo panchinaro entra per tutti
+   i titolari a rischio del ruolo; con due o più a rischio, il secondo «se mancano tutti e due» */
+function chiEntra(g){
+  const u = undici(g), pan = panchina(g), out = [];
+  RUOLI_TESTA.forEach(r=>{
+    const A = (u[r]||[]).filter(p=>motivoCampo(p,g).stato).sort((a,b)=>punteggio(a,g)-punteggio(b,g)),
+          B = pan.filter(q=>q.ruolo===r);
+    if(!A.length || !B.length) return;
+    out.push({q:B[0], per:A, insieme:false});
+    if(A.length>=2 && B[1]) out.push({q:B[1], per:A, insieme:true});
+  });
+  return out;
+}
+/* il confronto fra un titolare (p) e un'alternativa (q) dello stesso ruolo: righe, titolo, testo
+   e la riga che spiega la scelta (decisiva), che va prima; null se non c'è un motivo vero */
+function confronto(p, q, g){
+  const A = attesoModello('fantavoto', p, g), B = attesoModello('fantavoto', q, g);
+  const gi = x => D.mod && D.mod.giocatori && D.mod.giocatori[String(x.id)] || null;
+  const tp = titolarita(p, g), tq = titolarita(q, g), fp = forza(p, g), fq = forza(q, g);
+  const uc = undici(g), inCampo = [].concat(uc.P, uc.D, uc.C, uc.A).includes(p);
+  const vp = votoAtteso(p, g), vq = votoAtteso(q, g);
+  const titTxt = t => !t ? '—' : t.stato==='c' ? 'panchina '+t.perc+'%' : t.stato==='s' ? 'circa '+t.perc+'%' : t.perc+'%';
+  const meglioNum = (a, b) => a==null || b==null || a===b ? null : a>b ? 'a' : 'b';
+  const ap = gi(p), aq = gi(q), ua = andamento(p).slice(-4).map(s=>s.v ? s.v[1] : null), ub = andamento(q).slice(-4).map(s=>s.v ? s.v[1] : null);
+  const dietro = p.ruolo==='P' || p.ruolo==='D';
+  /* quale spiega la scelta: prima il voto di chi sta in campo, poi l'atteso (base o partita), poi la titolarità */
+  let key = null;
+  if(dietro && inCampo && vp && vq && punteggio(p, g) < punteggio(q, g) && deci(vp.media) > deci(vq.media)) key = 'voto';
+  else if(A && B && A.media > B.media){
+    const dBase = A.parti.base - B.parti.base,
+          dPartita = (A.parti.casa + A.parti.avv + A.parti.squadra) - (B.parti.casa + B.parti.avv + B.parti.squadra);
+    const base = () => ap && aq && deci(ap[1]) > deci(aq[1]) ? 'anni'
+                     : p.pgv>0 && q.pgv>0 && deci(p.fm) > deci(q.fm) ? 'stagione' : null;
+    if(dBase >= dPartita) key = base();
+    else key = fp && fq && (fp.delta - fq.delta >= 0.2 - 1e-9) && (dietro ? deci(fp.val) < deci(fq.val) : deci(fp.val) > deci(fq.val)) ? 'contro' : base();
+  }
+  else if(A && B && tp && tq && tp.perc > tq.perc) key = 'titolare';
+  const righe = [
+    {k:'titolare', a:titTxt(tp), b:titTxt(tq), meglio:tp && tq ? meglioNum(tp.perc, tq.perc) : null},
+    {k:'anni', a:ap ? num(ap[1]) : '—', b:aq ? num(aq[1]) : '—', meglio:ap && aq ? meglioNum(deci(ap[1]), deci(aq[1])) : null},
+    {k:'stagione', a:p.pgv>0 ? num(p.fm) : '—', b:q.pgv>0 ? num(q.fm) : '—', meglio:p.pgv>0 && q.pgv>0 ? meglioNum(deci(p.fm), deci(q.fm)) : null},
+    {k:'ultime', a:ua, b:ub, meglio:null},
+    {k:'contro', a:fp ? {club:fp.avv, casa:fp.campo==='casa'} : null, b:fq ? {club:fq.avv, casa:fq.campo==='casa'} : null,
+     meglio:fp && fq && Math.abs(fp.delta-fq.delta) >= 0.2-1e-9 ? (fp.delta>fq.delta ? 'a' : 'b') : null}
+  ];
+  if(key==='voto') righe.push({k:'voto', a:num(vp.media), b:num(vq.media), meglio:'a'});
+  if(key){ const i = righe.findIndex(r=>r.k===key); righe.unshift(...righe.splice(i, 1)); }
+  let titoloOut = 'Si equivalgono';
+  const pieni = [];
+  if(key==='anni'){ titoloOut = cognome(p)+' rende di più'; if(titoloOut.length > 26) titoloOut = 'Rende di più';
+    pieni.push('Contando anche le stagioni passate fa '+num(ap[1])+' a partita, '+cognome(q)+' '+num(aq[1])+'.'); }
+  if(key==='stagione'){ titoloOut = cognome(p)+' rende di più'; if(titoloOut.length > 26) titoloOut = 'Rende di più';
+    pieni.push('Quest\'anno fa '+num(p.fm)+' a partita, '+cognome(q)+' '+num(q.fm)+'.'); }
+  if(key==='contro'){ titoloOut = 'Partita più facile';
+    pieni.push(conArticolo(fp.avv).replace(/^./, c=>c.toUpperCase())+' '+(dietro ? 'segna ' : 'subisce ')+num(fp.val)+' gol a partita '+(fp.campo==='casa' ? 'in casa' : 'fuori')+', '+conArticolo(fq.avv)+' '+num(fq.val)+'.'); }
+  if(key==='titolare'){ titoloOut = 'Gioca più facilmente';
+    pieni.push((tp.stato==='s' ? 'Stimato titolare al ' : 'È dato titolare al ')+tp.perc+'%, '+cognome(q)+' al '+tq.perc+'%.'); }
+  if(key==='voto'){ titoloOut = 'Alza il voto in difesa';
+    pieni.push('Serve alla difesa a quattro: voto atteso '+num(vp.media)+' contro '+num(vq.media)+'.'); }
+  if(!key) pieni.push('Nessun dato da solo li separa.');
+  if(motivoCampo(p, g).stato) pieni.push('Se non gioca, entra '+cognome(q)+'.');
+  return {righe, titolo:titoloOut, testo:pieni.join(' '), decisiva:key};
+}
+
 /* un posto del modulo senza nessuno disponibile in quel ruolo */
 function postoVuoto(r, pos, i){
   return '<div class="gioc vuoto" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+';--sc:'+pos.sc.toFixed(2)+'">'+
