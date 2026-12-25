@@ -4,7 +4,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 
 ## Per il CEO
 <!-- le legge il cruscotto: «- quando | cosa | spiegazione», parole semplici, la più vicina per prima; una cosa fatta si toglie -->
-- Adesso | Come Jarvis mostra i consigli | Scegliere uno dei tre disegni: campo, lista o scelte in bilico.
+- Adesso | Come Jarvis mostra i consigli | Guardare i disegni rifiniti: campo con testa a testa, panchina e scheda.
 - 4 gennaio, dopo le partite | Dati di lega della prossima giornata | Risultati e formazioni delle due leghe.
 - Più avanti | Ritocchi grafici | Uno stemma mancante e piccoli difetti.
 
@@ -37,12 +37,12 @@ consigliate alle 20 squadre delle due leghe in 12 giornate (230 casi). n.d. = no
   pesi, `prove/assenti.py` B2, `prove/news.py` le news, `prove/backtest.js` il banco (`--confronta` per la differenza con l'incertezza).
   Ha senso rifarla a fine stagione, non prima: con 12 giornate sotto 0,2-0,3 punti non si vede nulla.
 
-## Migliorie approvate dal CEO (25/12/2026)
+## Migliorie approvate dal CEO (25/12/2026, pubblicate la sera stessa)
 1. **Cambi di club a gennaio**: fatta. `aggiorna.py` registra in `listone.json` il cambio (`prima`) e chi lascia la Serie A (`via`);
    l'app usa il club di oggi per la prossima partita e quello di allora per le giornate passate; chi è andato via non viene proposto.
 2. **Probabili fresche nell'ultima ora**: fatta. Negli ultimi 70 minuti prima della scadenza il giro leggero si rilancia da solo ogni 10
    minuti (job «ancora» di `probabili.yml`, ultimo controllo a 6 minuti). Senza Apps Script, nessuna autorizzazione. **Da guardare su
-   GitHub alla prima giornata dopo il push** (G17): la catena vera non si può provare dal PC.
+   GitHub alla prima giornata** (G17): la catena vera non si può provare dal PC.
 3. **Avviso quando un titolare salta**: fatta. «Carnesecchi salta, dentro Sportiello» col motivo, anche se l'undici è già cambiato, e di
    nuovo a ogni ricaduta; gli stati stanno in `consigli.json` (`modulo`, `stati`), tenuti da `notifiche.js` solo fino alla scadenza.
 4. **Chiusura di giornata in un giro solo**: fatta, `schiera.py --cosa-serve` e `--tutto` (PROCEDURE.md); primo uso vero con la G17.
