@@ -25,6 +25,15 @@ def riga(p):
             'Ruoli_Mantra': '', 'Prezzo': str(p[5]), 'Quotazione': str(p[6]), 'Quotazione_Mantra': str(p[6]),
             'Fantacalcio_Id': str(p[0])}
 
+def uguali_salvo_trasferiti(a, b, listone):
+    """Differenze tra due elenchi di rose, ignorando il solo club dei giocatori trasferiti."""
+    trasferiti = {p['id'] for p in listone if p.get('prima')}
+    return [
+        (x, y) for x, y in zip(a, b)
+        if x != y and not (x[0] == y[0] and x[0] in trasferiti and x[:2] + x[3:] == y[:2] + y[3:])
+    ]
+
+
 def fallisce(righe, cosa):
     try:
         mod.importa(righe, base, listone)
@@ -170,7 +179,7 @@ if vero:
     print(f'\n5. Il file delle rose vero più recente: {os.path.basename(vero)}')
     righe_vere = mod.righe_da_blocchi(mod.leggi_rosters(vero), base, listone)[0] if vero.endswith('.xlsx') else mod.leggi_csv(vero)
     nuovo, _, _ = mod.importa(righe_vere, base, listone)
-    diversi = [(a, b) for a, b in zip(nuovo['p'], base['p']) if a != b]
+    diversi = uguali_salvo_trasferiti(nuovo['p'], base['p'], listone)
     verifica('ridà le rose di base.json (se non ci sono stati scambi)', not diversi and len(nuovo['p']) == len(base['p']),
              diversi[:2] or f'{len(nuovo["p"])} giocatori')
 
@@ -198,6 +207,45 @@ with tempfile.TemporaryDirectory() as d:
         verifica('un file fuori da Download non si sposta', mod.archivia(fuori) is None and os.path.exists(fuori))
     finally:
         mod.DOWNLOAD, mod.ARCHIVIO = vecchi
+
+print('\n7. Trasferimenti: sigla più frequente, campi extra del listone, confronto rose')
+inter_righe = [r for r in righe if r['Squadra_Appartenenza'] == 'INT']
+primo_int_id = int(inter_righe[0]['Fantacalcio_Id'])
+altro_id = next(int(r['Fantacalcio_Id']) for r in righe if int(r['Fantacalcio_Id']) != primo_int_id)
+listone_trasf = copy.deepcopy(listone)
+for p in listone_trasf:
+    if p['id'] == primo_int_id:
+        p['squadra'] = 'Udinese'
+        p['prima'] = [['Inter', '2027-01-12']]
+    elif p['id'] == altro_id:
+        p['via'] = True
+righe_trasf = copy.deepcopy(righe)
+# metto il trasferito per primo con sigla vecchia 'INT' e sostituisco un giocatore con un nuovo arrivo 'INT'
+idx_primo = next(k for k, r in enumerate(righe_trasf) if int(r['Fantacalcio_Id']) == primo_int_id)
+righe_trasf.insert(0, righe_trasf.pop(idx_primo))
+bersaglio = next(r for r in righe_trasf if r['Squadra'] == base['me'] and r['Ruolo'] == 'C'
+                 and int(r['Fantacalcio_Id']) not in (primo_int_id, altro_id))
+bersaglio.update({'Fantacalcio_Id': '999998', 'Nome': 'Nuovo Inter', 'Squadra_Appartenenza': 'INT', 'Quotazione': '8'})
+nuovo_t, nuovo_list_t, _ = mod.importa(righe_trasf, base, listone_trasf)
+p_nuovo_t = next(x for x in nuovo_t['p'] if x[0] == 999998)
+verifica('sigla del club dal più frequente tra i noti, non dal primo trasferito', p_nuovo_t[2] == 'Inter', p_nuovo_t[2])
+v_trasf = next(p for p in nuovo_list_t if p['id'] == primo_int_id)
+v_via = next(p for p in nuovo_list_t if p['id'] == altro_id)
+verifica('importa conserva prima e via delle voci già nel listone',
+         v_trasf.get('prima') == [['Inter', '2027-01-12']] and v_via.get('via') is True, (v_trasf, v_via))
+
+# Caso 11: confronto rose indifferente al solo club dei trasferiti
+nuovo_confronto, _, _ = mod.importa(righe, base, listone_trasf)
+verifica('confronto rose: ignora il club diverso se il giocatore è trasferito (ha prima)',
+         uguali_salvo_trasferiti(nuovo_confronto['p'], base['p'], listone_trasf) == [])
+listone_senza_prima = [({k: v for k, v in p.items() if k != 'prima'} if p['id'] == primo_int_id else p)
+                       for p in listone_trasf]
+verifica('confronto rose: segnala il club diverso se non è trasferito',
+         len(uguali_salvo_trasferiti(nuovo_confronto['p'], base['p'], listone_senza_prima)) == 1)
+base_prezzo = copy.deepcopy(base['p'])
+next(p for p in base_prezzo if p[0] == primo_int_id)[5] += 1
+verifica('confronto rose: segnala se al trasferito cambia un altro campo (es. prezzo)',
+         len(uguali_salvo_trasferiti(nuovo_confronto['p'], base_prezzo, listone_trasf)) == 1)
 
 print(f'\n{esiti - falliti}/{esiti} verifiche superate')
 sys.exit(1 if falliti else 0)

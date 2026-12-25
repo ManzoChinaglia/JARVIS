@@ -26,6 +26,7 @@ Regole di sicurezza:
 import json, os, re, sys, time, unicodedata
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -359,23 +360,35 @@ def incrocia_dubbi(t, it):
     print(f"[titolari] {len(t['dubbi'])} in dubbio secondo fantacalcio.it.")
 
 
-def listone_nuovi(listone):
+def _voce_quotazione(riga, link, squadre):
+    """Estrae (nome, squadra, via) da una riga delle quotazioni; squadra e' None se non riconosciuta."""
+    grezzo = riga[3].strip()
+    via = grezzo.endswith('*')
+    nome = re.sub(r'\s*\*$', '', grezzo).strip()
+    m = re.search(r'/squadre/([^/]+)/', link)
+    squadra = squadre.get(m.group(1).replace('-', ' ')) if m else None
+    return nome, squadra, via
+
+
+def listone_nuovi(listone, quot=None):
     """Giocatori della pagina delle quotazioni che il listone non ha ancora (arrivi di
-    mercato, esordienti): (id, nome, squadra), nome senza l'asterisco dei nuovi e squadra dal
-    link («.../serie-a/squadre/udinese/alaba/2404»). Un'altra squadra del listone non viene
-    mai inventata: se il link non corrisponde a nessuna, il giocatore resta fuori."""
-    _, quot = righe_con_id(URL_QUOTAZIONI, con_link=True)
+    mercato, esordienti): {id, nome, squadra} (+ via: True se hanno l'asterisco, cioe'
+    non piu' in Serie A). Squadra dal link («.../serie-a/squadre/udinese/alaba/2404»).
+    Un'altra squadra del listone non viene mai inventata."""
+    if quot is None:
+        _, quot = righe_con_id(URL_QUOTAZIONI, con_link=True)
     squadre = {p['squadra'].lower(): p['squadra'] for p in listone}
     noti = {p['id'] for p in listone}
     nuovi, scartati = [], []
     for i, (riga, link) in sorted(quot.items()):
         if i in noti:
             continue
-        nome = re.sub(r'\s*\*$', '', riga[3]).strip()
-        m = re.search(r'/squadre/([^/]+)/', link)
-        squadra = squadre.get(m.group(1).replace('-', ' ')) if m else None
+        nome, squadra, via = _voce_quotazione(riga, link, squadre)
         if nome and squadra:
-            nuovi.append({'id': i, 'nome': nome, 'squadra': squadra})
+            voce = {'id': i, 'nome': nome, 'squadra': squadra}
+            if via:
+                voce['via'] = True
+            nuovi.append(voce)
         else:
             scartati.append(f'{i} {nome!r} ({link})')
     if scartati:
@@ -383,19 +396,58 @@ def listone_nuovi(listone):
     return nuovi
 
 
-def aggiorna_listone():
-    """Aggiunge al listone i giocatori nuovi (mai toglie né cambia i vecchi: gli Id sono
-    la chiave di tutto). Si scrive solo se c'e' qualcosa da aggiungere."""
+def aggiorna_listone(adesso=None):
+    """Aggiorna dati/listone.json dalle quotazioni: aggiunge i nuovi, registra i cambi
+    di club in 'prima' e le uscite dalla Serie A con 'via': True. Gli Id non cambiano
+    e nessuna voce si toglie. Si scrive solo se qualcosa e' cambiato."""
     percorso = os.path.join(DATI, 'listone.json')
     with open(percorso, encoding='utf-8') as f:
         listone = json.load(f)
-    nuovi = listone_nuovi(listone)
-    if not nuovi:
-        print('[listone] nessun giocatore nuovo.')
+    _, quot = righe_con_id(URL_QUOTAZIONI, con_link=True)
+    oggi = (adesso or datetime.now(timezone.utc)).astimezone(ZoneInfo('Europe/Rome')).date().isoformat()
+    squadre = {p['squadra'].lower(): p['squadra'] for p in listone}
+    nuovi = listone_nuovi(listone, quot=quot)
+
+    parsed = {i: _voce_quotazione(riga, link, squadre) for i, (riga, link) in quot.items()}
+    riconosciuti = sum(1 for _, sq, _ in parsed.values() if sq)
+    asterischi = sum(1 for _, _, via in parsed.values() if via)
+    cambi = sum(1 for p in listone if p['id'] in parsed and parsed[p['id']][1] and parsed[p['id']][1] != p['squadra'])
+
+    if riconosciuti < 500 or cambi > 60 or asterischi * 3 > len(quot):
+        print(f'[listone] risultato non plausibile ({riconosciuti} riconosciuti, {cambi} cambi, '
+              f'{asterischi}/{len(quot)} con asterisco): ignoro cambi e asterischi.')
+        aggiornato = listone
+        nuovi = [{k: v for k, v in p.items() if k != 'via'} for p in nuovi]
+    else:
+        aggiornato = []
+        for p in listone:
+            v = dict(p)
+            if 'prima' in v:
+                v['prima'] = [list(x) for x in v['prima']]
+            if p['id'] in parsed:
+                _, squadra, via = parsed[p['id']]
+                if squadra and squadra != v['squadra']:
+                    v['prima'] = v.get('prima', []) + [[v['squadra'], oggi]]
+                    v['squadra'] = squadra
+                if via:   # anche con un club sconosciuto: chi va all'estero
+                    v['via'] = True
+                else:
+                    v.pop('via', None)
+            aggiornato.append(v)
+
+    finale = aggiornato + nuovi
+    if finale == listone:
+        print('[listone] nessun cambiamento.')
         return False
     with open(percorso, 'w', encoding='utf-8') as f:
-        json.dump(listone + nuovi, f, ensure_ascii=False, separators=(',', ':'))   # come il file originale: diff minimo
-    print(f'[listone] aggiunti {len(nuovi)} giocatori:', ', '.join(f"{p['nome']} ({p['squadra']})" for p in nuovi))
+        json.dump(finale, f, ensure_ascii=False, separators=(',', ':'))   # come il file originale: diff minimo
+    prima = {p['id']: p for p in listone}
+    mossi = [f"{v['nome']}: {prima[v['id']]['squadra']} → {v['squadra']}" for v in aggiornato if v['squadra'] != prima[v['id']]['squadra']]
+    usciti = [v['nome'] for v in aggiornato if v.get('via') and not prima[v['id']].get('via')]
+    testo = (f"[listone] aggiornato: {len(nuovi)} nuovi ({', '.join(p['nome'] for p in nuovi) or '-'}); "
+             f"{len(mossi)} cambi club ({', '.join(mossi) or '-'}); lasciano la Serie A: {', '.join(usciti) or '-'}.")
+    codifica = getattr(sys.stdout, 'encoding', None) or 'utf-8'   # la console di Windows non ha tutti i caratteri
+    print(testo.encode(codifica, 'replace').decode(codifica))
     return True
 
 
