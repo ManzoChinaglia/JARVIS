@@ -4,12 +4,13 @@ Uso:
   python prove/epoca.py <cartella d'uscita> [--da 5] [--a 16] [--modello <altro modello.py>]
   python prove/epoca.py --prova
 """
-import argparse, importlib.util, json, os, subprocess, sys, tempfile
-from datetime import datetime, timezone
+import argparse, importlib.util, inspect, json, os, subprocess, sys, tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE_GIT = ('squadre.json', 'statistiche.json', 'infortuni.json', 'titolari.json', 'listone.json')
+ANTICIPO_TAGLIO = timedelta(minutes=15)
 
 
 def parse_dt(testo):
@@ -89,12 +90,11 @@ def ricostruisci(uscita, da=5, a=16, mod=None, repo=REPO, dati=None, stagioni=No
     quote_st = mod.quote_storico(os.path.join(d, 'quote-storico.json.gz')) if quote_st is None else quote_st
     altre_rose = mod.altre_rose() if altre_rose is None else altre_rose
     rose = [(str(x[0]), x[3]) for x in dati['base'].get('p', [])]
-    iniziali = dati['statistiche_oggi'].get('iniziali') or {}
     os.makedirs(uscita, exist_ok=True)
     indice = {}
     for k in range(da, a + 1):
-        taglio_str = dati['orari']['giornate'][str(k)]['inizio']
-        taglio_dt = parse_dt(taglio_str)
+        taglio_dt = parse_dt(dati['orari']['giornate'][str(k)]['inizio']) - ANTICIPO_TAGLIO
+        taglio_str = taglio_dt.isoformat()
         dir_k = os.path.join(uscita, str(k))
         os.makedirs(dir_k, exist_ok=True)
         file_idx, docs = {}, {}
@@ -116,11 +116,15 @@ def ricostruisci(uscita, da=5, a=16, mod=None, repo=REPO, dati=None, stagioni=No
         quot_att = {pid: v[3] for pid, v in (docs['statistiche.json'].get('giocatori') or {}).items() if len(v) > 3 and v[3]}
         basi_k = [dati['base'], {'p': [[pid, '', '', r] for pid, r in altre_rose]}]
         iniziali_k = docs['statistiche.json'].get('iniziali') or {}
-        corr = mod.stagione_corrente(voti_k['giornate'], orari_k['giornate'], docs['listone.json'],
-                                     iniziali_k, stagioni, basi_k) if hasattr(mod, 'stagione_corrente') else None
+        if hasattr(mod, 'stagione_corrente'):
+            kw_corr = {'squadre': None} if 'squadre' in inspect.signature(mod.stagione_corrente).parameters else {}
+            corr = mod.stagione_corrente(voti_k['giornate'], orari_k['giornate'], docs['listone.json'],
+                                         iniziali_k, stagioni, basi_k, **kw_corr)
+        else:
+            corr = None
         quote_k_mod = {**quote_st, corr[0]['stagione']: {(c, t): (a, b) for g in quote_k['giornate'].values()
                        for c, t, a, b, *_ in g}} if corr and quote_st else quote_st
-        mod_doc = mod.costruisci(stagioni, voti_k['giornate'], rose, iniziali, quot_att, adesso=taglio_dt,
+        mod_doc = mod.costruisci(stagioni, voti_k['giornate'], rose, iniziali_k, quot_att, adesso=taglio_dt,
                                  quote=quote_k_mod, altre_rose=altre_rose,
                                  **({'corrente': corr} if corr is not None else {}))
         for nome, obj in (('voti.json', voti_k), ('quote.json', quote_k), ('titolari-storico.json', ts_k),
@@ -199,26 +203,50 @@ def _prova():
                                                'Alfa' if i < 4 else 'Beta'] for i in range(8)} for n in range(1, 39)},
         } for s in range(3)]
 
-        def dati_con(v5, g5):
+        def dati_con(v5, g5, iniz_oggi=10, q6=1.2):
             o = json.loads(json.dumps(orari_base))
             o['giornate']['5']['partite'][0][3:] = g5
             return {
                 'orari': o, 'voti': {'aggiornato': '2026-12-01T00:00:00Z', 'giornate': {'4': {'1': [6.0, 6.5]}, '5': {'1': v5}}},
-                'quote': {'aggiornato': '2026-12-01T00:00:00Z', 'giornate': {'5': [['Alfa', 'Beta', 1.5, 1.1, 't']], '6': [['Beta', 'Alfa', 1.2, 1.2, 't']]}},
+                'quote': {'aggiornato': '2026-12-01T00:00:00Z', 'giornate': {'5': [['Alfa', 'Beta', 1.5, 1.1, 't']], '6': [['Beta', 'Alfa', q6, q6, 't']]}},
                 'titolari_storico': {'aggiornato': '2026-12-01T00:00:00Z', 'giornate': {'4': {'t': {'1': 90}}, '5': {'t': {'1': 10}}}},
-                'base': {'p': [[1, 'P1', 'Alfa', 'P', 'S1']]}, 'statistiche_oggi': {'iniziali': {'1': 10}},
+                'base': {'p': [[1, 'P1', 'Alfa', 'P', 'S1']]}, 'statistiche_oggi': {'iniziali': {'1': iniz_oggi}},
             }
 
+        q_st_finto = {s['stagione']: {('Alfa', 'Beta'): (1.6, 1.1), ('Beta', 'Alfa'): (1.4, 1.2)} for s in st_finte}
         u1, u2 = os.path.join(tmp, 'out1'), os.path.join(tmp, 'out2')
-        ind1 = ricostruisci(u1, 5, 5, mod=mod, repo=r, dati=dati_con([6.0, 6.0], [3, 2]), stagioni=st_finte, quote_st={}, altre_rose=())
-        ind2 = ricostruisci(u2, 5, 5, mod=mod, repo=r, dati=dati_con([9.5, 15.0], [0, 7]), stagioni=st_finte, quote_st={}, altre_rose=())
+        ind1 = ricostruisci(u1, 5, 5, mod=mod, repo=r, dati=dati_con([6.0, 6.0], [3, 2], 10, 1.2), stagioni=st_finte, quote_st=q_st_finto, altre_rose=())
+        ind2 = ricostruisci(u2, 5, 5, mod=mod, repo=r, dati=dati_con([9.5, 15.0], [0, 7], 99, 3.9), stagioni=st_finte, quote_st=q_st_finto, altre_rose=())
         verifica('3. titolari con giornata != k produce avviso nell indice',
                  any('titolari' in x and '4' in x for x in ind1['giornate']['5']['avvisi']), ind1)
-        verifica('4. perturbazione voti/gol >= k lascia identici modello, voti, orari e titolari-storico',
+        verifica('4. perturbazione voti/gol >= k, quote > k e iniziali_oggi lascia identici modello, voti, orari e titolari-storico',
                  all(Path(u1, '5', n).read_bytes() == Path(u2, '5', n).read_bytes() for n in ('modello.json', 'voti.json', 'orari.json', 'titolari-storico.json')))
         q5, o5 = _leggi(os.path.join(u1, '5', 'quote.json'))['giornate'], _leggi(os.path.join(u1, '5', 'orari.json'))
         verifica('8. quote <= k e orari >= k senza gol con aggiornato = taglio',
-                 list(q5) == ['5'] and len(o5['giornate']['5']['partite'][0]) == 3 and o5['aggiornato'] == '2026-09-18T18:45:00+00:00')
+                 list(q5) == ['5'] and len(o5['giornate']['5']['partite'][0]) == 3 and o5['aggiornato'] == ind1['giornate']['5']['taglio'])
+
+        # h. taglio = inizio - 15 min: commit 5 min prima NON usato, commit 20 min prima si'
+        r_h = os.path.join(tmp, 'repo_h')
+        os.makedirs(r_h)
+        subprocess.run(['git', '-C', r_h, 'init'], check=True, capture_output=True)
+        for rel, contenuto in (
+            ('dati/statistiche.json', '{"aggiornato":"2026-09-18T12:00:00Z","giocatori":{"1":[1,6,6,10]},"iniziali":{"1":10}}'),
+            ('dati/titolari.json', '{"aggiornato":"2026-09-18T12:00:00Z","giornata":5}'),
+            ('dati/squadre.json', json.dumps({'aggiornato': '2026-09-18T12:00:00Z', 'squadre': {
+                'Alfa': {'attuale': {'casa': [2, 2, 1, 1], 'fuori': [2, 1, 1, 0]}},
+                'Beta': {'attuale': {'casa': [2, 1, 1, 0], 'fuori': [2, 1, 2, 1]}},
+            }})),
+            ('dati/listone.json', '[{"id":1,"squadra":"Alfa"}]'),
+        ):
+            git_commit(r_h, rel, contenuto, '2026-09-18T12:00:00Z')
+        git_commit(r_h, 'dati/infortuni.json', '{"aggiornato":"2026-09-18T18:25:00Z","voci":["v20"]}', '2026-09-18T18:25:00Z')
+        git_commit(r_h, 'dati/infortuni.json', '{"aggiornato":"2026-09-18T18:40:00Z","voci":["v5"]}', '2026-09-18T18:40:00Z')
+        u_h = os.path.join(tmp, 'out_h')
+        ind_h = ricostruisci(u_h, 5, 5, mod=mod, repo=r_h, dati=dati_con([6.0, 6.0], [3, 2]), stagioni=st_finte, quote_st={}, altre_rose=())
+        inf_h = _leggi(os.path.join(u_h, '5', 'infortuni.json'))
+        verifica('9. taglio = inizio - 15 min: commit -20 min usato, commit -5 min escluso',
+                 inf_h.get('voci') == ['v20'] and ind_h['giornate']['5']['taglio'] == '2026-09-18T18:30:00+00:00',
+                 (inf_h.get('voci'), ind_h['giornate']['5']['taglio']))
 
     print(f'\n{esiti - falliti}/{esiti} verifiche superate')
     return 1 if falliti else 0

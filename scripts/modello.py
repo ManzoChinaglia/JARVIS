@@ -225,24 +225,56 @@ def _nome_stagione(orari, storiche=()):
     return 'corrente'
 
 
-def stagione_corrente(voti, orari, listone, iniziali, storiche, basi):
+def squadre_voti(vecchio, voti, listone, stagione):
+    """Mappa {giornata: {squadra: [id, ...]}} per la stagione in corso: le giornate già presenti
+    in `vecchio` non si toccano mai più; quelle nuove in `voti` usano il `listone` attuale."""
+    valido = (isinstance(vecchio, dict) and vecchio.get('stagione') == stagione
+              and isinstance(vecchio.get('giornate'), dict)
+              and all(isinstance(g, dict) and all(isinstance(ids, list) for ids in g.values())
+                      for g in vecchio['giornate'].values()))
+    giornate = {str(k): {str(sq): list(ids) for sq, ids in g.items()}
+                for k, g in vecchio['giornate'].items()} if valido else {}
+    sq_listone = {str(x['id']): (x['id'], x.get('squadra'))
+                  for x in (listone or ()) if isinstance(x, dict) and 'id' in x and x.get('squadra')}
+    for n, presenze in (voti or {}).items():
+        n = str(n)
+        if n in giornate or not presenze:
+            continue
+        per_sq = defaultdict(list)
+        for pid in presenze:
+            voce = sq_listone.get(str(pid))
+            if voce:
+                per_sq[voce[1]].append(voce[0])
+        giornate[n] = {sq: sorted(per_sq[sq]) for sq in sorted(per_sq)}
+    chiavi = sorted(giornate, key=lambda s: (0, int(s)) if s.isdigit() else (1, s))
+    return {'stagione': stagione, 'giornate': {k: giornate[k] for k in chiavi}}
+
+
+def stagione_corrente(voti, orari, listone, iniziali, storiche, basi, squadre=None):
     """La stagione in corso nel formato di dati/storico/: (stagione, presenze scartate per motivo,
-    id senza quotazione iniziale). La squadra è quella del listone di oggi, il ruolo quello dello
-    storico più recente e, in mancanza, delle rose (basi)."""
+    id senza quotazione iniziale). La squadra è quella registrata per la giornata in `squadre` o,
+    in mancanza, quella del listone di oggi; il ruolo quello delle rose (basi) e, in mancanza,
+    dello storico più recente."""
     ruoli = {}
-    for base in basi:
-        ruoli.update({str(a[0]): a[3] for a in base.get('p', [])})
     for st in sorted(storiche, key=lambda s: s['stagione']):
         ruoli.update({i: q[2] for i, q in (st.get('quotazioni') or {}).items()})
+    for base in basi:
+        ruoli.update({str(a[0]): a[3] for a in base.get('p', [])})
     squadra = {str(x['id']): x.get('squadra') for x in listone}
+    nome_st = _nome_stagione(orari, storiche)
+    sq_giornate = (squadre.get('giornate') or {}) if (
+        isinstance(squadre, dict) and squadre.get('stagione') in (None, nome_st)) else {}
     partite = [[int(n), p[0], p[1], p[3] if len(p) > 3 else None, p[4] if len(p) > 4 else None]
                for n, g in orari.items() for p in ((g or {}).get('partite') or [])]
     turni = Counter((sq, p[0]) for p in partite if p[3] is not None and p[4] is not None for sq in p[1:3])
     giornate, scarti, senza = {}, Counter(), set()
     for n, presenze in voti.items():
         g = giornate[n] = {}
+        sq_g = {str(pid): nome_sq
+                for nome_sq, ids in (sq_giornate.get(str(n)) or {}).items()
+                for pid in (ids or ())}
         for i, (voto, fv) in presenze.items():
-            ruolo, sq = ruoli.get(i, '?'), squadra.get(i)
+            ruolo, sq = ruoli.get(i, '?'), sq_g.get(i) or squadra.get(i)
             g[i] = [voto, fv, ruolo, sq]           # ruolo '?': righe_e_storie la salta del tutto
             if ruolo not in RUOLI:
                 scarti['ruolo sconosciuto'] += 1
@@ -255,7 +287,7 @@ def stagione_corrente(voti, orari, listone, iniziali, storiche, basi):
                 scarti['senza quotazione iniziale'] += 1
                 senza.add(i)                       # la storia resta, la riga si toglie (togli)
     quot = {i: [q, q, ruoli[i]] for i, q in iniziali.items() if q and i in ruoli}
-    return {'stagione': _nome_stagione(orari, storiche), 'giornate': giornate,
+    return {'stagione': nome_st, 'giornate': giornate,
             'partite': partite, 'quotazioni': quot}, scarti, senza
 
 
@@ -434,7 +466,7 @@ def costruisci(stagioni, voti_correnti, rose, iniziali, quot_attuali, adesso=Non
                 storie.setdefault(i, Storia()).aggiungi(v[0], v[1])
     elif aggiunta:
         righe_tutte = togli(righe_tutte, senza_corr, st_corr['stagione'])
-    nome_corr = st_corr['stagione'] if st_corr is not None else None
+    nome_corr = st_corr['stagione'] if aggiunta else None
     righe = [x for x in righe_tutte if x[0] != nome_corr] if aggiunta else righe_tutte
     con_partite = sorted({x[0] for x in righe})
     prova = con_partite[-2:]
@@ -546,22 +578,70 @@ def stagioni_storico(cartella=os.path.join(DATI, 'storico')):
     return out
 
 
-def prepara_corrente(storiche, quote, base, st):
+def _dt_utc(testo):
+    dt = datetime.fromisoformat(testo)
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def _scrivi_squadre(percorso, obj):
+    try:
+        with open(percorso, encoding='utf-8') as f:
+            if json.load(f) == obj:
+                return False
+    except (OSError, ValueError):
+        pass
+    with open(percorso, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print(f'[modello] squadre-voti scritto ({len(obj.get("giornate") or {})} giornate).')
+    return True
+
+
+def voti_di_altra_stagione(voti, orari, adesso=None):
+    """True se una giornata con voti ha `inizio` in `orari` nel futuro rispetto ad `adesso`."""
+    if not isinstance(voti, dict) or not isinstance(orari, dict):
+        return False
+    ora = adesso if adesso is not None else datetime.now(timezone.utc)
+    if ora.tzinfo is None:
+        ora = ora.replace(tzinfo=timezone.utc)
+    for n, presenze in voti.items():
+        inizio = (orari.get(str(n)) or {}).get('inizio')
+        if presenze and inizio:
+            try:
+                if _dt_utc(inizio) > ora:
+                    return True
+            except (TypeError, ValueError):
+                pass
+    return False
+
+
+def prepara_corrente(storiche, quote, base, st, adesso=None, squadre_nuove=None):
     """Costruisce la stagione in corso dai file di dati/ e aggiunge le sue quote a `quote`.
-    Ritorna None se manca o non è valido uno tra orari.json, voti.json, listone.json, quote.json."""
+    Ritorna None se manca o non è valido uno tra orari.json, voti.json, listone.json, oppure se
+    voti.json contiene giornate con `inizio` nel futuro rispetto ad `adesso` (cambio stagione)."""
     orari, voti, listone, q_ora = (leggi_json(n) for n in ('orari.json', 'voti.json', 'listone.json', 'quote.json'))
-    o_g, v_g, q_g = (d.get('giornate') if isinstance(d, dict) else None for d in (orari, voti, q_ora))
+    o_g, v_g = (d.get('giornate') if isinstance(d, dict) else None for d in (orari, voti))
     if not (isinstance(o_g, dict) and any((g or {}).get('inizio') for g in o_g.values())
-            and isinstance(v_g, dict) and isinstance(listone, list) and listone and isinstance(q_g, dict)):
+            and isinstance(v_g, dict) and isinstance(listone, list) and listone):
         print('[modello] stagione in corso non caricata: file di dati/ mancanti o non validi.')
         return None
     try:
+        if voti_di_altra_stagione(v_g, o_g, adesso):
+            print('[modello] stagione in corso non caricata: voti nel futuro (cambio stagione).')
+            return None
         basi = [base] + [leggi_json(os.path.join(l['cartella'], 'base.json'))
                         for l in leggi_json('leghe.json').get('leghe') or [] if l.get('cartella')]
-        corr = stagione_corrente(v_g, o_g, listone, st.get('iniziali') or {}, storiche, basi)
-        q_corr = {(c, t): (a, b) for g in q_g.values() for c, t, a, b, *_ in g}
-        if quote:
-            quote[corr[0]['stagione']] = q_corr
+        nome_st = _nome_stagione(o_g, storiche)
+        nuovo_sq = squadre_voti(leggi_json('squadre-voti.json'), v_g, listone, nome_st)
+        corr = stagione_corrente(v_g, o_g, listone, st.get('iniziali') or {}, storiche, basi, squadre=nuovo_sq)
+        if isinstance(squadre_nuove, dict):
+            squadre_nuove.clear()
+            squadre_nuove.update(nuovo_sq)
+        q_g = q_ora.get('giornate') if isinstance(q_ora, dict) else None
+        if quote and isinstance(q_g, dict):
+            try:
+                quote[corr[0]['stagione']] = {(c, t): (a, b) for g in q_g.values() for c, t, a, b, *_ in g}
+            except (KeyError, TypeError, ValueError, IndexError):
+                pass
         return corr
     except (KeyError, TypeError, ValueError, IndexError) as e:
         print(f'[modello] stagione in corso non caricata ({type(e).__name__}).')
@@ -571,8 +651,12 @@ def prepara_corrente(storiche, quote, base, st):
 if __name__ == '__main__':
     base, st = leggi_json('base.json'), leggi_json('statistiche.json')
     storiche, quote = stagioni_storico(), quote_storico()
-    corr = prepara_corrente(storiche, quote, base, st)
-    m = costruisci(storiche, (leggi_json('voti.json').get('giornate') or {}),
+    sq_nuove = {}
+    corr = prepara_corrente(storiche, quote, base, st, squadre_nuove=sq_nuove)
+    voti_oggi = leggi_json('voti.json').get('giornate') or {}
+    if voti_di_altra_stagione(voti_oggi, leggi_json('orari.json').get('giornate') or {}):
+        voti_oggi = {}
+    m = costruisci(storiche, voti_oggi,
                    [(str(a[0]), a[3]) for a in base.get('p', [])], st.get('iniziali') or {},
                    {k: v[3] for k, v in (st.get('giocatori') or {}).items() if len(v) > 3 and v[3]},
                    quote=quote, altre_rose=altre_rose(), corrente=corr)
@@ -595,5 +679,7 @@ if __name__ == '__main__':
                       f'  |  senza quote corr {v["senza_quote"]["corr"]:.3f} rmse {v["senza_quote"]["rmse"]:.3f}'
                       f'  |  {v["righe"]} righe  usa {m[nome + "_quote"][r]["usa"]}')
     if '--verifica' not in sys.argv:
+        if corr is not None and sq_nuove:
+            _scrivi_squadre(os.path.join(DATI, 'squadre-voti.json'), sq_nuove)
         ok = scrivi(os.path.join(DATI, 'modello.json'), m)
         sys.exit(0 if ok or plausibile(m) else 1)
