@@ -62,7 +62,9 @@ dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codic
 - Campo **approvato dal CEO il 26/12**: «si jarvis così va bene» (vale per la grafica, non per il push). Il campo è il metro delle altre schermate.
 - Fatti (locale): Campo col vetro leggero e i motivi (`motivoCampo`, `pareggiaTarghe`); filtro dei testi delle fonti (`pulito`, dove i dati
   entrano); conti e frasi del testa a testa (`cambiDi`, `confronto`, `chiEntra`), non ancora mostrati. **Prossimo**: la schermata (barra
-  Campo/Lista/Panchina, testa a testa, panchina, scheda, avviso), nel worktree `_worktree/JARVIS-campo`, ramo `grafica-campo`.
+  Campo/Lista/Panchina, testa a testa, panchina, scheda, avviso), nel worktree `_worktree/JARVIS-viste`, ramo `grafica-viste` (dati della
+  lega coi nomi finti: è quello che vede Google). **Ripresa**: due pezzi in fila su `index.html`, brief `G-A.md` (barra, Lista, testa a testa) e
+  poi `G-B.md` (panchina, scheda, avviso), nelle note della madre, cartella `jarvis/ripresa`; lancio con `agy.sh`.
 - Ordine: Campo e foto dall'app vera; poi testa a testa, panchina, scheda, avviso; seconda lettura, prove, giudice visivo, MANZO; push solo col
   sì, dicendo come si torna alla grafica di prima (ultimo commit con la vecchia: `7f489f5`).
 Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
