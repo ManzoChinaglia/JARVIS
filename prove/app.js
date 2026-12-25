@@ -40,7 +40,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
                  toggle(c, v) { (v === undefined ? !this._s.has(c) : v) ? this._s.add(c) : this._s.delete(c); },
                  contains(c) { return this._s.has(c); } },
-    addEventListener() {}, click() {}, focus() {}, blur() {}
+    addEventListener() {}, click() {}, focus() {}, blur() {}, querySelectorAll: () => []
   });
   const ctx = {
     Date: FintaData, console, URLSearchParams, Promise, Object, String, Math, Set, JSON,
@@ -439,6 +439,21 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   t.scegliModulo('3-5-2');
   verifica('scelto il 3-5-2: la tessera si accende e il campo ha tre difensori', t.modulo === '3-5-2'
            && /data-m="3-5-2" class="on"/.test(el.modulo.innerHTML) && t.undici(g).D.length === 3);
+  {
+    const tops = [...el.campo.innerHTML.matchAll(/class="gioc[^"]*"[^>]*?style="left:[\d.]+%;top:([\d.]+)%/g)].map(m => +m[1]);
+    const cinque = tops.slice(4, 9);     // portiere, tre difensori, poi i cinque di centrocampo
+    verifica('file da cinque a zig-zag: due vicini non stanno mai alla stessa quota',
+             cinque.length === 5 && cinque.every((y, k) => k === 0 || Math.abs(y - cinque[k - 1]) >= 10), cinque.join(' '));
+    verifica('con una fila da cinque il campo è più alto: nessuna targhetta copre la maglia di sotto',
+             /campo\.classList\.toggle\('cinque'/.test(html) && /#campo\.cinque\{aspect-ratio:358\/6\d\d;\}/.test(html));
+    verifica('nella fila da cinque i due bassi hanno la targhetta più larga', (el.campo.innerHTML.match(/class="gioc stretta giu"/g) || []).length === 2);
+    verifica('file da tre alle stesse quote di sempre', tops.slice(1, 4).join(' ') === '60 62 60', tops.slice(1, 4).join(' '));
+    const css = (html.match(/  #campo\{aspect-ratio[\s\S]*?\/\* barra in basso/) || [''])[0];
+    const alfa = n => +(html.match(new RegExp(n + ':rgba\\(20,26,23,(\\.\\d+)\\)')) || [0, NaN])[1];
+    verifica('sul campo lo stesso vetro dell\'app, più trasparente: niente placche quasi nere',
+             alfa('--vetro-campo') < alfa('--vetro-liquido') && !/rgba\(4,9,7/.test(css)
+             && (css.match(/background:var\(--vetro-campo\)/g) || []).length === 2);
+  }
   verifica('con la difesa a tre niente riassunto del modificatore', !/Fascia più probabile/.test(el.difesa.innerHTML));
   t.scegliModulo('4-3-3');
   verifica('scheda Chiedi tolta: niente pagina, niente risposte, niente microfono', !/id="s-chiedi"/.test(html)
