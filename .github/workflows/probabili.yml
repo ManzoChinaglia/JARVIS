@@ -7,6 +7,8 @@ name: Probabili Jarvis
 # Dal 20/10/2026 cerca anche i voti delle giornate finite (da 6 ore a 3 giorni dopo l'ultimo
 # calcio d'inizio) che non ci sono ancora: i giri completi a orario fisso GitHub li ritarda
 # anche di ore, e «Com'è andata» e Stagione restavano senza la giornata.
+# Dal 25/12/2026, negli ultimi 70 minuti prima della scadenza il job «ancora» rilancia il giro
+# ogni 10 minuti circa (ultimo controllo a 6 minuti dalla scadenza).
 on:
   schedule:
     # minuti dispari: GitHub ritarda spesso i giri a :00 e :30
@@ -18,14 +20,13 @@ on:
   push:
     branches: ['claude/sveglia']
 
-# stesso gruppo del giro completo: mai due giri insieme sugli stessi file
-concurrency:
-  group: aggiorna-jarvis
-  cancel-in-progress: false
-
 jobs:
   probabili:
     runs-on: ubuntu-latest
+    # stesso gruppo del giro completo: mai due giri insieme sugli stessi file
+    concurrency:
+      group: aggiorna-jarvis
+      cancel-in-progress: false
     permissions:
       contents: write
       actions: write
@@ -127,3 +128,33 @@ jobs:
             git reset --hard origin/main
             echo "::warning::Salvataggio saltato: dati già aggiornati da un altro giro."
           }
+
+  # fuori dal gruppo del giro: mentre dorme non blocca il giro completo
+  ancora:
+    needs: probabili
+    # non always(): un job con always() non si annulla, e cancel-in-progress non avrebbe effetto.
+    # Parte comunque se «probabili» è fallito o annullato.
+    if: ${{ !cancelled() || needs.probabili.result == 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # due giri vicini non aprono due catene: vale l'ultimo
+    concurrency:
+      group: ultima-ora
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Ultima ora, ancora un controllo?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          attesa=$(python3 scripts/aggiorna.py --attesa)
+          if [[ "$attesa" =~ ^[0-9]{1,3}$ ]]; then
+            sleep "$attesa"
+            gh workflow run probabili.yml --ref main
+          fi
