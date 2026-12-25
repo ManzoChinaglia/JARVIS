@@ -59,6 +59,7 @@ dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codic
   prima». Quindi ogni riquadro usa il vetro dell'app (`--vetro-*`), mai placche nere piene; vale anche per testa a testa, panchina e scheda.
 - Il motivo decisivo si vede subito. Bastoni-Kamara e Baturina-Bernardeschi verificati: il consiglio regge, modello non toccato. Se il titolare
   non gioca entra comunque la riserva, quindi conta chi rende di più quando gioca (su 8 giornate +1,02 punti [+0,37, +1,67] a scambio, n=370).
+- Campo **approvato dal CEO il 26/12**: «si jarvis così va bene» (vale per la grafica, non per il push). Il campo è il metro delle altre schermate.
 - Fatti (locale): Campo con maglie di stoffa e motivi (`motivoCampo`); filtro dei testi delle fonti (`pulito`, dove i dati entrano).
 - Ordine: Campo e foto dall'app vera; poi testa a testa, panchina, scheda, avviso; seconda lettura, prove, giudice visivo, MANZO; push solo col
   sì, dicendo come si torna alla grafica di prima (ultimo commit con la vecchia: `7f489f5`).
