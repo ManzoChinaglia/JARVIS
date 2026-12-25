@@ -114,7 +114,15 @@ def ricostruisci(uscita, da=5, a=16, mod=None, repo=REPO, dati=None, stagioni=No
             for gk, g in dati['orari']['giornate'].items()
         }}
         quot_att = {pid: v[3] for pid, v in (docs['statistiche.json'].get('giocatori') or {}).items() if len(v) > 3 and v[3]}
-        mod_doc = mod.costruisci(stagioni, voti_k['giornate'], rose, iniziali, quot_att, adesso=taglio_dt, quote=quote_st, altre_rose=altre_rose)
+        basi_k = [dati['base'], {'p': [[pid, '', '', r] for pid, r in altre_rose]}]
+        iniziali_k = docs['statistiche.json'].get('iniziali') or {}
+        corr = mod.stagione_corrente(voti_k['giornate'], orari_k['giornate'], docs['listone.json'],
+                                     iniziali_k, stagioni, basi_k) if hasattr(mod, 'stagione_corrente') else None
+        quote_k_mod = {**quote_st, corr[0]['stagione']: {(c, t): (a, b) for g in quote_k['giornate'].values()
+                       for c, t, a, b, *_ in g}} if corr and quote_st else quote_st
+        mod_doc = mod.costruisci(stagioni, voti_k['giornate'], rose, iniziali, quot_att, adesso=taglio_dt,
+                                 quote=quote_k_mod, altre_rose=altre_rose,
+                                 **({'corrente': corr} if corr is not None else {}))
         for nome, obj in (('voti.json', voti_k), ('quote.json', quote_k), ('titolari-storico.json', ts_k),
                           ('orari.json', orari_k), ('modello.json', mod_doc)):
             _scrivi_json(os.path.join(dir_k, nome), obj)

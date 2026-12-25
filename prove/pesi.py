@@ -6,7 +6,6 @@ Uso: python prove/pesi.py           misura completa
      python prove/pesi.py --prova   le verifiche, su stagioni finte
 """
 import importlib.util, itertools, json, math, os, random, sys, time
-from collections import Counter
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,49 +14,11 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 # ---------------------------------------------------------------- misura
-OGGI = dict(corso=False, h=math.inf, lam=mod.LAMBDA, K=mod.K)
+OGGI = dict(corso=True, h=mod.MEZZA_VITA, lam=mod.LAMBDA, K=mod.K)
 SCELTA = ['2019-20', '2020-21', '2021-22', '2022-23', '2023-24']
 CONFERMA = ['2024-25', '2025-26', '2026-27']
-CORRENTE = '2026-27'
 GRIGLIA = dict(corso=(False, True), h=(math.inf, 6, 3, 1.5), lam=(10.0, 1, 100, 1000), K=(5, 3, 8, 12))
 RICAMPIONI, SEME = 2000, 20261225
-
-
-def stagione_corrente(voti, orari, listone, iniziali, storiche, basi):
-    """La stagione in corso nel formato di dati/storico/: (stagione, presenze scartate per motivo,
-    id senza quotazione iniziale). La squadra è quella del listone di oggi, il ruolo quello dello
-    storico più recente e, in mancanza, delle rose (basi)."""
-    ruoli = {}
-    for base in basi:
-        ruoli.update({str(a[0]): a[3] for a in base.get('p', [])})
-    for st in sorted(storiche, key=lambda s: s['stagione']):
-        ruoli.update({i: q[2] for i, q in (st.get('quotazioni') or {}).items()})
-    squadra = {str(x['id']): x['squadra'] for x in listone}
-    partite = [[int(n), p[0], p[1], p[3] if len(p) > 3 else None, p[4] if len(p) > 4 else None]
-               for n, g in orari.items() for p in g.get('partite', [])]
-    turni = Counter((sq, p[0]) for p in partite for sq in p[1:3])
-    giornate, scarti, senza = {}, Counter(), set()
-    for n, presenze in voti.items():
-        g = giornate[n] = {}
-        for i, (voto, fv) in presenze.items():
-            ruolo, sq = ruoli.get(i, '?'), squadra.get(i)
-            g[i] = [voto, fv, ruolo, sq]           # ruolo '?': righe_e_storie la salta del tutto
-            if ruolo not in mod.RUOLI:
-                scarti['ruolo sconosciuto'] += 1
-            elif sq is None:
-                scarti['squadra sconosciuta'] += 1
-            elif turni[(sq, int(n))] != 1:
-                scarti['partita non abbinata'] += 1
-            elif not iniziali.get(i):
-                scarti['senza quotazione iniziale'] += 1
-                senza.add(i)                       # la storia resta, la riga si toglie (togli)
-    quot = {i: [q, q, ruoli[i]] for i, q in iniziali.items() if q and i in ruoli}
-    return {'stagione': CORRENTE, 'giornate': giornate, 'partite': partite, 'quotazioni': quot}, scarti, senza
-
-
-def togli(righe, senza):
-    """Via le righe della stagione in corso di chi non ha la quotazione iniziale."""
-    return [x for x in righe if not (x[0] == CORRENTE and x[10] in senza)]
 
 
 class Serie:
@@ -109,7 +70,8 @@ class Dati:
         if K not in self._righe:
             prima, mod.K = mod.K, K
             try:
-                self._righe[K] = togli(mod.righe_e_storie(self.stagioni, self.quote)[0], self.senza)
+                stagione = self.stagioni[-1]['stagione'] if self.senza and self.stagioni else None
+                self._righe[K] = mod.togli(mod.righe_e_storie(self.stagioni, self.quote)[0], self.senza, stagione)
             finally:
                 mod.K = prima
         return self._righe[K]
@@ -245,18 +207,14 @@ def punteggio(dati, cfg):
 
 
 def dati_veri():
-    storiche = mod.stagioni_storico()
-    basi = [mod.leggi_json('base.json'), mod.leggi_json(os.path.join('qi', 'base.json'))]
-    st, scarti, senza = stagione_corrente(
-        mod.leggi_json('voti.json')['giornate'], mod.leggi_json('orari.json')['giornate'], mod.leggi_json('listone.json'),
-        mod.leggi_json('statistiche.json')['iniziali'], storiche, basi)
-    quote = mod.quote_storico()
-    quote[CORRENTE] = {(c, t): (a, b) for g in mod.leggi_json('quote.json')['giornate'].values() for c, t, a, b, _ in g}
+    storiche, quote = mod.stagioni_storico(), mod.quote_storico()
+    st, scarti, senza = mod.prepara_corrente(storiche, quote, mod.leggi_json('base.json'), mod.leggi_json('statistiche.json'))
     dati = Dati(storiche + [st], quote, senza)
     totale = sum(len(g) for g in st['giornate'].values())
-    qui = [x for x in dati.righe(OGGI['K']) if x[0] == CORRENTE]
-    print(f'stagione in corso: giornate {min(map(int, st["giornate"]))}-{max(map(int, st["giornate"]))}, {totale} presenze, '
-          f'{len(qui)} righe, {sum(1 for x in qui if x[7] is None)} senza quote; fuori {sum(scarti.values())}: {dict(scarti)}')
+    qui = [x for x in dati.righe(OGGI['K']) if x[0] == st['stagione']]
+    print(f'stagione in corso ({st["stagione"]}): giornate {min(map(int, st["giornate"]))}-{max(map(int, st["giornate"]))}, '
+          f'{totale} presenze, {len(qui)} righe, {sum(1 for x in qui if x[7] is None)} senza quote; '
+          f'fuori {sum(scarti.values())}: {dict(scarti)}')
     assert len(qui) + sum(scarti.values()) == totale
     return dati
 
@@ -353,18 +311,20 @@ def caso_fuga():
 def caso_uguale_a_oggi():
     st, quote = finte()
     d = Dati(st, quote)
-    m = misura(d, dict(corso=False, h=math.inf, lam=10, K=5), NOMI[2:], 'fv', True, 'C')
+    m = misura(d, dict(corso=True, h=3, lam=1.0, K=12), NOMI[2:], 'fv', True, 'C')
     return m['dmse'] == 0 and m['drho'] == 0 and m['ci_mse'] == (0, 0) and m['ci_rho'] == (0, 0)
 
 
 def caso_coefficienti():
     st, quote = finte()
     d = Dati(st, quote)
-    righe, _ = mod.righe_e_storie(st, quote)
+    righe = d.righe(mod.K)
+    righe_15 = [x for x in righe if x[0] != NOMI[3] or x[9] < 15]
     for quale, conq, r in itertools.product(('fv', 'voto'), (False, True), mod.RUOLI):
-        loro = mod.addestra(righe, quale, fuori=(NOMI[3],), quote=conq)[r]['coef']
-        miei = coefficienti(d.serie(5, quale, conq, r), 3, OGGI)
-        if not np.allclose(miei, loro, rtol=0, atol=1e-6):
+        loro_0 = mod.addestra(righe, quale, fuori=(NOMI[3],), quote=conq, esame=NOMI[3])[r]['coef']
+        loro_15 = mod.addestra(righe_15, quale, quote=conq, esame=NOMI[3])[r]['coef']
+        miei = coefficienti(d.serie(mod.K, quale, conq, r), 3, OGGI)
+        if not (np.allclose(miei[0], loro_0, rtol=0, atol=1e-6) and np.allclose(miei[15], loro_15, rtol=0, atol=1e-6)):
             return False
     return True
 
@@ -373,8 +333,8 @@ def caso_senza_quote():
     st, quote = finte()
     quote = {s: {k: v for i, (k, v) in enumerate(sorted(q.items())) if i % 2} for s, q in quote.items()}
     d = Dati(st, quote)
-    attese = sum(1 for x in d.righe(5) if x[0] == NOMI[3] and x[1] == 'D' and x[7] is not None)
-    tutte = sum(1 for x in d.righe(5) if x[0] == NOMI[3] and x[1] == 'D')
+    attese = sum(1 for x in d.righe(mod.K) if x[0] == NOMI[3] and x[1] == 'D' and x[7] is not None)
+    tutte = sum(1 for x in d.righe(mod.K) if x[0] == NOMI[3] and x[1] == 'D')
     m = misura(d, {**OGGI, 'lam': 100}, [NOMI[3]], 'fv', True, 'D')
     s = misura(d, {**OGGI, 'lam': 100}, [NOMI[3]], 'fv', False, 'D')
     return 0 < attese < tutte and m['n'] == attese and s['n'] == tutte
@@ -386,9 +346,9 @@ def caso_scarti():
     listone = [{'id': 1, 'squadra': 'Alfa'}, {'id': 2, 'squadra': 'Alfa'}, {'id': 3, 'squadra': 'Alfa'},
                {'id': 4, 'squadra': 'Gamma'}]
     storiche = [{'stagione': '2025-26', 'quotazioni': {'1': [9, 9, 'D'], '3': [9, 9, 'C'], '5': [9, 9, 'A']}}]
-    st, scarti, senza = stagione_corrente(voti, orari, listone, {'1': 12, '4': 7, '5': 3}, storiche,
-                                          [{'p': [[4, 'x', 'Gamma', 'A']]}])
-    righe = togli(mod.righe_e_storie([st])[0], senza)
+    st, scarti, senza = mod.stagione_corrente(voti, orari, listone, {'1': 12, '4': 7, '5': 3}, storiche,
+                                              [{'p': [[4, 'x', 'Gamma', 'A']]}])
+    righe = mod.togli(mod.righe_e_storie([st])[0], senza, st['stagione'])
     return (dict(scarti) == {'ruolo sconosciuto': 1, 'senza quotazione iniziale': 1, 'partita non abbinata': 1,
                              'squadra sconosciuta': 1}
             and [x[10] for x in righe] == ['1'] and '2' not in st['quotazioni']
@@ -411,13 +371,13 @@ def caso_incertezza():
 def caso_K():
     st, quote = finte()
     d = Dati(st, quote)
-    altre = d.righe(12)
+    altre = d.righe(5)
     dopo_bene = mod.K
     try:
         Dati([{'stagione': 'rotta'}], {}).righe(8)      # senza «giornate»: esplode a metà
     except KeyError:
         pass
-    return dopo_bene == 5 and mod.K == 5 and altre[-1][4] != d.righe(5)[-1][4]
+    return dopo_bene == 12 and mod.K == 12 and altre[-1][4] != d.righe(12)[-1][4]
 
 
 def prova():

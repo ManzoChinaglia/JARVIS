@@ -3,7 +3,7 @@ apposta, dove si sa cosa il modello deve ritrovare; poi sui dati veri di dati/st
 
 Uso: python prove/modello.py
 """
-import importlib.util, json, os, random, sys, tempfile, time
+import importlib.util, json, math, os, random, sys, tempfile, time
 
 REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location('modello', os.path.join(REPO, 'scripts', 'modello.py'))
@@ -133,6 +133,116 @@ att, dif = mod.contesto_quote((1.5, 1.0), lega_q, False)
 verifica('contesto_quote fuori casa: gli stessi gol attesi letti dalla parte della trasferta, con la media fuori',
          abs(att - (-0.15)) < 1e-9 and abs(dif - (-0.22)) < 1e-9, (att, dif))
 verifica("senza il file dello storico delle quote la serie non si addestra e non c'e' errore", mod.quote_storico('/non/esiste.gz') == {})
+
+print('\n5. Stagione in corso, pesi per eta\' e casi cattivi')
+st_c = stagione_finta('2022-23')
+orari_c = {str(n): {'inizio': '2022-08-22T16:30:00+00:00' if n == 1 else f'2022-09-{min(n, 28):02d}T16:30:00+00:00',
+                    'partite': [[h, a, '2022-08-22T16:30:00+00:00', gh, ga] for g, h, a, gh, ga in st_c['partite'] if g == n]}
+           for n in range(1, 11)}
+voti_c = {str(n): {pid: [v[0], v[1]] for pid, v in st_c['giornate'][str(n)].items()} for n in range(1, 11)}
+listone_c = [{'id': int(pid), 'squadra': sq} for k, sq in enumerate(SQUADRE) for j in range(len(FORMA))
+             for pid in [str(1000 + 20 * k + j)]]
+iniziali_c = {pid: q[0] for pid, q in st_c['quotazioni'].items()}
+basi_c = [{'p': [[int(pid), '', '', r] for pid, r in rose]}]
+
+# 1. le storie: con corrente i voti della stagione in corso contano una volta sola
+corr_c = mod.stagione_corrente(voti_c, orari_c, listone_c, iniziali_c, finte, basi_c)
+adesso_finto = mod.datetime(2026, 9, 15, tzinfo=mod.timezone.utc)
+m_senza_c = mod.costruisci(finte, voti_c, rose, iniziali_c, {}, adesso=adesso_finto)
+m_con_c = mod.costruisci(finte, voti_c, rose, iniziali_c, {}, adesso=adesso_finto, corrente=corr_c)
+verifica('1. storie: con corrente i voti della stagione in corso contano una volta sola',
+         corr_c[0]['stagione'] == '2022-23'
+         and m_con_c['giocatori'] == m_senza_c['giocatori']
+         and m_con_c['qi_ruolo'] == m_senza_c['qi_ruolo']
+         and m_con_c['addestramento']['corrente'] == '2022-23'
+         and m_con_c['addestramento']['righe_corrente'] == 10 * 88
+         and m_con_c['addestramento']['righe'] == m_senza_c['addestramento']['righe'])
+
+# 2. stagione in corso gia' presente nello storico: non entra due volte
+orari_dup = {**orari_c, '1': {**orari_c['1'], 'inizio': '2021-08-22T16:30:00+00:00'}}
+corr_dup = mod.stagione_corrente(voti_c, orari_dup, listone_c, iniziali_c, finte, basi_c)
+m_dup = mod.costruisci(finte, voti_c, rose, iniziali_c, {}, adesso=adesso_finto, corrente=corr_dup)
+m_solo_st = mod.costruisci(finte, {}, rose, iniziali_c, {}, adesso=adesso_finto)
+verifica('2. stagione in corso gia\' presente nello storico: non entra due volte',
+         m_dup['addestramento']['righe'] == m_solo_st['addestramento']['righe']
+         and m_dup['addestramento']['stagioni'] == m_solo_st['addestramento']['stagioni']
+         and m_dup['addestramento']['righe_corrente'] == 0
+         and m_dup['giocatori'] == m_solo_st['giocatori'])
+
+# 3. fuga: cambiare voti e gol della stagione in corso non cambia verifica e verifica_quote
+orari_c2 = json.loads(json.dumps(orari_c))
+for g in orari_c2.values():
+    for p in g['partite']:
+        p[3], p[4] = 9, 0
+voti_c2 = {n: {pid: [1.0, 25.0] for pid in g} for n, g in voti_c.items()}
+corr_c2 = mod.stagione_corrente(voti_c2, orari_c2, listone_c, iniziali_c, finte, basi_c)
+qf_1 = {**quote_finte, '2022-23': {(h, aw): (1.5, 1.0) for _, h, aw, _, _ in st_c['partite']}}
+qf_2 = {**quote_finte, '2022-23': {(h, aw): (4.0, 0.2) for _, h, aw, _, _ in st_c['partite']}}
+m_q1 = mod.costruisci(finte, voti_c, rose, iniziali_c, {}, adesso=adesso_finto, quote=qf_1, corrente=corr_c)
+m_q2 = mod.costruisci(finte, voti_c2, rose, iniziali_c, {}, adesso=adesso_finto, quote=qf_2, corrente=corr_c2)
+verifica('3. fuga: voti e gol della stagione in corso non cambiano verifica e verifica_quote',
+         m_q1['verifica'] == m_q2['verifica'] and m_q1['verifica_quote'] == m_q2['verifica_quote']
+         and m_q1['fantavoto'] != m_q2['fantavoto'])
+
+# 4. giornata rinviata o senza voti, partita senza gol, senza ruolo, senza squadra, senza quotazione iniziale
+orari_bad = {
+    '1': {'inizio': '2026-08-22T16:30:00+00:00',
+          'partite': [['Alfa', 'Beta', '2026-08-22T16:30:00+00:00', 1, 0],
+                      ['Gamma', 'Delta', '2026-08-22T18:45:00+00:00']]},
+    '2': {'inizio': '2026-08-29T16:30:00+00:00', 'partite': []},
+    '3': {'inizio': '2026-09-05T16:30:00+00:00', 'partite': [['Alfa', 'Beta', '2026-09-05T16:30:00+00:00', 2, 1]]},
+}
+voti_bad = {'1': {'10': [6.5, 7.0], '11': [6.0, 6.0], '12': [6.0, 6.0], '13': [6.0, 6.0], '14': [6.0, 6.0]},
+            '2': {'10': [6.0, 6.0]}}
+listone_bad = [{'id': 10, 'squadra': 'Alfa'}, {'id': 11, 'squadra': 'Alfa'},
+               {'id': 12}, {'id': 13, 'squadra': 'Alfa'}, {'id': 14, 'squadra': 'Gamma'}]
+st_bad, sc_bad, senza_bad = mod.stagione_corrente(voti_bad, orari_bad, listone_bad, {'10': 12, '11': 8, '12': 9, '14': 10},
+                                                  finte, [{'p': [[10, '', '', 'D'], [12, '', '', 'C'], [13, '', '', 'A'], [14, '', '', 'C']]}])
+righe_bad = mod.togli(mod.righe_e_storie([st_bad])[0], senza_bad, st_bad['stagione'])
+verifica('4. giornata rinviata/senza voti, partita senza gol, senza ruolo/squadra/qi: nessun errore, solo riga valida',
+         st_bad['stagione'] == '2026-27' and [x[10] for x in righe_bad] == ['10']
+         and dict(sc_bad) == {'ruolo sconosciuto': 1, 'squadra sconosciuta': 1, 'senza quotazione iniziale': 1, 'partita non abbinata': 2})
+
+# 5. inizio stagione: corrente senza nessuna giornata giocata
+orari_vuoto = {'1': {'inizio': '2022-08-22T16:30:00+00:00', 'partite': [['Alfa', 'Beta', '2022-08-22T16:30:00+00:00']]}}
+corr_vuota = mod.stagione_corrente({}, orari_vuoto, listone_c, iniziali_c, finte, basi_c)
+m_vuota = mod.costruisci(finte, {}, rose, iniziali_c, {}, adesso=adesso_finto, corrente=corr_vuota)
+m_base = mod.costruisci(finte, {}, rose, iniziali_c, {}, adesso=adesso_finto, corrente=None)
+orari_gen = {'1': {'inizio': '2027-01-15T16:30:00+00:00', 'partite': [['Alfa', 'Beta', '2027-01-15T16:30:00+00:00']]}}
+corr_gen = mod.stagione_corrente({}, orari_gen, listone_c, iniziali_c, finte, basi_c)
+m_gen = mod.costruisci(finte, {}, rose, iniziali_c, {}, adesso=adesso_finto, corrente=corr_gen)
+exp_gen = mod.addestra(righe, 'fv', esame='2026-27')
+verifica('5. inizio stagione: corrente vuota equivale a corrente=None con esame = quella stagione, nessuna divisione per zero',
+         m_vuota['fantavoto'] == m_base['fantavoto'] and m_vuota['voto'] == m_base['voto']
+         and m_vuota['addestramento']['righe_corrente'] == 0
+         and corr_gen[0]['stagione'] == '2026-27'
+         and all(m_gen['fantavoto'][r]['coef'] == [round(c, 5) for c in exp_gen[r]['coef']] for r in mod.RUOLI))
+
+# 6. pesi: raddoppiare una stagione di eta' 3 (peso 1/2) equivale a contarla con peso 1
+finte_6 = [finte[1], stagione_finta('2023-24')]
+righe_6, _ = mod.righe_e_storie(finte_6)
+righe_doppie = righe_6 + [x for x in righe_6 if x[0] == '2020-21']
+c_pesata = mod.addestra(righe_doppie, 'fv', esame='2023-24')
+prima_mv = mod.MEZZA_VITA
+try:
+    mod.MEZZA_VITA = math.inf
+    c_unw = mod.addestra(righe_6, 'fv', esame='2023-24')
+finally:
+    mod.MEZZA_VITA = prima_mv
+verifica('6. pesi: raddoppiare una stagione di eta\' 3 equivale a contarla con peso 1 (1e-9)',
+         all(abs(a - b) < 1e-9 for r in mod.RUOLI for a, b in zip(c_pesata[r]['coef'], c_unw[r]['coef'])))
+
+# 7. la K del calcolo di prima e' ancora 5: verifica[...]['prima'] identica a prima
+v_nuova = mod.verifica(righe, ['2020-21', '2021-22'])
+prima_klm = (mod.K, mod.LAMBDA, mod.MEZZA_VITA)
+try:
+    mod.K, mod.LAMBDA, mod.MEZZA_VITA = 5, 10.0, math.inf
+    v_vecchia = mod.verifica(righe, ['2020-21', '2021-22'])
+finally:
+    mod.K, mod.LAMBDA, mod.MEZZA_VITA = prima_klm
+verifica('7. K del calcolo di prima resta 5: verifica[...][\'prima\'] identica a prima del cambio',
+         mod.K == 12 and all(v_nuova[n][r]['prima'] == v_vecchia[n][r]['prima']
+                               for n in ('fantavoto', 'voto') for r in mod.RUOLI))
 
 print(f'\n{esiti - falliti}/{esiti} verifiche superate')
 sys.exit(1 if falliti else 0)
