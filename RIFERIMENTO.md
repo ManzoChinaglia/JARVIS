@@ -169,7 +169,9 @@ l'iPhone le riprende solo togliendo e rimettendo l'app sulla Home.
 - **B1** storico dei voti dal 2015-16 in `dati/storico/` (114.111 righe, `storico.py`; a
   fine stagione aggiungere la 2026-27 in `STAGIONI`).
 - **B2** fantavoto atteso: `scripts/modello.py`, ridge per ruolo, voci in `VOCI`, verifica
-  sulle ultime due stagioni, `dati/modello.json` riaddestrato a ogni giro.
+  sulle ultime due stagioni, `dati/modello.json` riaddestrato a ogni giro. Dal 25/12/2026 impara anche dalla
+  stagione in corso, le stagioni vecchie pesano la metà ogni 3 anni (`MEZZA_VITA`), `K` 12 e `LAMBDA` 1 (misure in
+  STATO.md); la squadra di ognuno in ogni giornata sta in `dati/squadre-voti.json`.
 - **B3** probabilità di vittoria e suggerimento per varianza (sopra).
 - **B4** la voce dell'utente: fatta e **tolta**. Al suo posto il giudizio «rivelato» (dal
   23/09/2026): la formazione schierata (`dati/formazioni.json`) contro l'undici di Jarvis
@@ -189,12 +191,17 @@ l'iPhone le riprende solo togliendo e rimettendo l'app sulla Home.
 - `index.html`: `applicaLega()` (moduli, soglie gol, fasce del modificatore, tema, nome squadra, stemma), `montaSelettoreLega()` (fascia in cima); la lega si sceglie da `?lega=` o da `localStorage` `jarvis-lega`.
 - Con la difesa a 5 il modificatore usa `treMigliori()` (3 migliori difensori).
 
-## Totali attesi delle prove (al 23/09/2026)
+## Totali attesi delle prove (al 25/12/2026)
 
-`prove/app.js` 344/344 (ovunque); `prove/lega.py` 34/34 sul PC (con `archivio/`), 31/31 su un clone
-pulito o nella CI (saltano le prove sui file veri di Leghe: non è un guasto). `prove/formazioni.py`
-13/13, `prove/privacy.py` 8/8, `prove/lucchetto.js` 22/22. Le fallite si vedono come `NO`.
-`prove/backtest.js` non è una prova ma una misura: confronta due versioni di `index.html` sulle giornate salvate (uso nell'intestazione del file).
+`prove/app.js` 388/388; `prove/lega.py` 47/47 sul PC (con `archivio/`), meno su un clone pulito o nella CI (saltano le
+prove sui file veri di Leghe: non è un guasto); `prove/script.py` 122/122, `prove/modello.py` 51/51, `prove/rose.py` 28/28,
+`prove/notifiche.js` 26/26, `prove/lucchetto.js` 22/22, `prove/orari.py` 15/15, `prove/formazioni.py` 13/13,
+`prove/privacy.py` 8/8. Le fallite si vedono come `NO`.
+
+**Misure, non prove** (solo dal PC, con numpy; l'uso è nell'intestazione di ogni file; `--prova` le controlla su dati finti):
+`prove/epoca.py` (9/9) ricostruisce da git i dati com'erano 15 minuti prima di ogni giornata; `prove/backtest.js` (36/36) conta i punti
+veri delle formazioni consigliate e con `--confronta` dà la differenza con l'incertezza; `prove/pesi.py` (7/7) confronta i
+coefficienti fuori campione; `prove/assenti.py` (6/6) misura i compagni di chi manca; `prove/news.py` (10/10) le news contro le probabili.
 
 `prove/app.js` estrae lo `<script>` da `index.html`, lo esegue in Node con un finto DOM e una `fetch`
 che legge da disco: **ogni funzione nuova aggiunge qui le sue verifiche**, e **ogni prova passa i
