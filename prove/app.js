@@ -84,7 +84,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'get players(){return players},get STIME(){return STIME},get CALCOLO_VECCHIO(){return CALCOLO_VECCHIO},' +
     'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,apriNonDisponibili,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
-    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,get LEGA(){return LEGA}};', ctx);
+    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA}};', ctx);
   await new Promise(r => setTimeout(r, 50));
   if (attendi && el['cd'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
   return { t: ctx.__t, el };
@@ -570,6 +570,127 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('stemma dell\'avversario: il suo stemma o le iniziali', imgAvv || /^[A-Z0-9]{1,2}$/.test(sig || ''), imgAvv ? 'stemma' : sig);
   verifica('il tuo stemma è quello della lega (Burkina: dal 07/10/2026 il logo preso da Leghe)', /img\/stemma-bf\.png/.test(el['mio-stemma'].innerHTML), el['mio-stemma'].innerHTML.slice(0, 120));
 
+  // il motivo sotto la maglia (25/12/2026), con dati finti messi a mano
+  {
+    const { t } = await avvia({ adesso: giovedi, dati: { 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null,
+                                                          'statistiche.json': null, 'voti.json': null } });
+    const g5 = [1, 105, '2026-09-19', []], ID = 990001;
+    t.D.g.unshift(g5);
+    let p;
+    // fv: le ultime giornate (101…), null = senza voto
+    const prova = ({ fv = [], avv = 'Genoa', ...altro } = {}) => {
+      p = { id: ID, nome: 'Finto F.', ruolo: 'A', club: 'Bologna', pgv: 0, quot: 1, fm: 6, ...altro };
+      t.D.prob = null; t.D.sq = null; t.D.titStorico = null; t.D.orari = {}; t.D.voti = {};
+      for (let sa = 101; sa <= 105; sa++) t.D.f[sa] = [['Bologna', avv]];
+      fv.forEach((v, k) => { t.D.voti[101 + k] = v === null ? {} : { [ID]: [6, v] }; });
+    };
+    const testo = () => t.motivoCampo(p, g5).t;
+    const debole = avv => {          // una squadra che segna poco e subisce tanto
+      const s = { casa: [19, 15, 38], fuori: [19, 15, 38] }, zero = { casa: [0, 0, 0], fuori: [0, 0, 0] };
+      t.D.sq = { squadre: { [avv]: { attuale: zero, precedente: s } }, campionato_precedente: { casa: [10, 13, 13], fuori: [10, 13, 13] } };
+    };
+    const probabili = x => { t.D.prob = { giornata: 105, squadre: ['Bologna'], titolari: {}, panchina: {}, ...x }; };
+
+    prova();
+    let errore = '', vuoto;
+    try {
+      vuoto = [testo()]; t.D.f[105] = []; t.D.voti = null; vuoto.push(testo());
+    } catch (e) { errore = e.message; }
+    verifica('motivo senza nessun dato: «gioca in casa», senza avversario niente, mai undefined',
+             !errore && vuoto.join('|') === 'gioca in casa|', errore || JSON.stringify(vuoto));
+    prova({ fv: [10, 10, null, null] });
+    verifica('motivo: un senza voto non vale né 0 né un voto alto', testo() === 'due voti sopra il 9', testo());
+    prova({ fv: [9, 9, 9, 9] });
+    verifica('motivo: un 9 esatto non è «sopra il 9»', testo() === 'viene da un 9', testo());
+    prova({ fv: [9.5, 12, 10, 6] });
+    const tre = testo(); prova({ fv: [9.5, 12, 10, 13] });
+    verifica('motivo: tre e quattro voti sopra il 9, entro 22 caratteri', tre === 'tre voti sopra il 9'
+             && testo() === '4 voti sopra il 9', tre + ' / ' + testo());
+    prova({ fv: [12, 12, 12, 6], ruolo: 'P' });
+    verifica('motivo: per il portiere i voti sopra il 9 non contano', testo() === 'gioca in casa', testo());
+    prova({ fv: [10, 10, 10, 10] });
+    probabili({ dubbi: { [ID]: 'affaticato' } });
+    let mo = t.motivoCampo(p, g5);
+    verifica('motivo: in dubbio vince sui tre voti alti, ed è uno stato', mo.t === 'in dubbio' && mo.stato === true, JSON.stringify(mo));
+    prova({ fv: [10, 10, 10, 10] });
+    probabili({ titolari: { [ID]: 55 } });
+    const b55 = testo(); probabili({ panchina: { [ID]: 80 } });
+    const bp = testo(); probabili({ titolari: { [ID]: 91 } });
+    verifica('motivo: «in bilico» sotto il 60% o in panchina, non con 91%', b55 === 'in bilico' && bp === 'in bilico'
+             && testo() === '4 voti sopra il 9', [b55, bp, testo()].join(' / '));
+    prova(); probabili({ titolari: { [ID]: 91 } });
+    verifica('motivo: in mancanza d\'altro «titolare al 91%»', testo() === 'titolare al 91%', testo());
+    prova({ fv: [null, null, 6, 7] });
+    mo = t.motivoCampo(p, g5);
+    prova({ fv: [null, null, 7] });
+    verifica('motivo: «al rientro» con due senza voto e poi il voto; con tre sole giornate no',
+             mo.t === 'al rientro' && mo.stato === true && testo() !== 'al rientro', mo.t + ' / ' + testo());
+    const soglie = [['A', 5], ['C', 3], ['D', 2]].map(([ruolo, gol]) => {
+      prova({ ruolo, gol }); const si = testo(); prova({ ruolo, gol: gol - 1 }); return si === 'già ' + gol + ' gol' && testo() === 'gioca in casa';
+    });
+    verifica('motivo: i gol in stagione, con la soglia di ogni ruolo', soglie.every(Boolean), soglie.join());
+    prova({ rigS: 1, rigC: 1 }); const uno = testo(); prova({ rigS: 0, rigC: 2 });
+    verifica('motivo: 1 rigore segnato su 1 calciato non basta, 2 calciati sì', uno === 'gioca in casa' && testo() === 'tira i rigori', uno + ' / ' + testo());
+    prova({ fv: [8], ass: 4 }); const otto = testo(); prova({ fv: [7.5], ass: 4 }); const sette = testo();
+    prova({ fv: [8, null], ass: 3 });
+    verifica('motivo: l\'ultimo voto alto, poi gli assist (se l\'ultima è senza voto non «viene da»)',
+             otto === 'viene da un 8' && sette === 'viene da un 7,5' && testo() === 'già 3 assist', [otto, sette, testo()].join(' / '));
+    const art = (avv, ruolo) => { prova({ avv, ruolo }); debole(avv); return testo(); };
+    const casi = [['Atalanta', 'A', 'Atalanta subisce tanto'], ['Inter', 'C', 'l\'Inter subisce tanto'], ['Udinese', 'D', 'l\'Udinese segna poco'],
+                  ['Roma', 'A', 'la Roma subisce tanto'], ['Juventus', 'P', 'la Juventus segna poco'], ['Genoa', 'C', 'il Genoa subisce tanto']];
+    const sbagliati = casi.filter(([a, r, atteso]) => art(a, r) !== atteso).map(([a, r]) => art(a, r));
+    verifica('motivo: l\'articolo giusto, e il solo nome se non ci sta', !sbagliati.length, sbagliati.join(' / ') || casi.length + ' casi');
+    const lunghi = Object.keys(t.MAGLIE).flatMap(c => ['P', 'A'].map(r => art(c, r)))
+      .concat(Object.keys(t.MAGLIE).map(c => { prova({ avv: c }); return testo(); })).filter(x => !x || x.length > 22);
+    verifica('motivo: per tutti i 20 club mai oltre 22 caratteri', !lunghi.length, lunghi.join(' / ') || '60 testi');
+    prova(); debole('Genoa'); t.D.sq.squadre.Genoa.neopromossa = true;
+    verifica('motivo: la stima di una neopromossa non si dice', testo() === 'gioca in casa', testo());
+    prova({ fv: [10, 10, 10, 10] }); probabili({ dubbi: { [ID]: 'x' } });
+    t.D.orari = { 105: { partite: [['Bologna', 'Genoa', '2026-09-19T16:00:00+00:00', 2, 1]] } };
+    mo = t.motivoCampo(p, g5);
+    verifica('motivo: a partita finita il risultato, niente stato', mo.t === 'finita 2–1' && !mo.stato, JSON.stringify(mo));
+    verifica('maglia grande di un club che non conosco: neutra', t.magliaGrande('Chissà').includes('#3A4540')
+             && t.magliaGrande('Venezia').includes('#1A1A1A') && !/<linearGradient|<radialGradient/.test(t.magliaGrande('Inter')));
+  }
+  {
+    // coi dati veri: ogni motivo si ritrova nei dati del giocatore
+    // all'ora delle ultime probabili vere, così titolarità e dubbi sono quelli di una giornata da giocare
+    const oraVera = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'titolari.json'), 'utf8')).aggiornato;
+    const { t, el } = await avvia({ adesso: oraVera });
+    const g = t.prossima(), falsi = [];
+    for (const p of t.mia) {
+      const { t: x, stato } = t.motivoCampo(p, g), tit = t.titolarita(p, g), f = t.forza(p, g), m = t.avversarioClub(p.club, g[1]);
+      const u = t.andamento(p).slice(-4), alti = u.filter(s => s.v && s.v[1] > 9).length, ult = u.length && u[u.length - 1].v;
+      const n = +((x.match(/[\d,]+/) || [''])[0].replace(',', '.'));
+      const vero = x === '' ? !m
+        : x === 'in dubbio' ? !!t.dubbioGiornata(p, g[2])
+        : x === 'in bilico' ? !!tit && (tit.stato === 'c' || tit.stato === 'r' || tit.perc < 60)
+        : x === 'al rientro' ? u.length === 4 && !!ult && u.slice(0, 3).filter(s => !s.v).length >= 2
+        : /voti sopra il 9$/.test(x) ? alti === ({ due: 2, tre: 3 }[x.split(' ')[0]] || 4)
+        : /^già \d+ gol$/.test(x) ? p.gol === n
+        : x === 'tira i rigori' ? p.rigC >= 2
+        : /segna poco$|subisce/.test(x) ? !!f && !f.stima && f.delta >= 0.2 && x.includes(f.avv)
+        : /^viene da un/.test(x) ? !!ult && ult[1] === n
+        : /assist$/.test(x) ? p.ass === n
+        : /^titolare al/.test(x) ? !!tit && tit.stato === 't' && tit.perc === n
+        : x === 'gioca in casa' ? !!m && m.casa : x === 'gioca fuori' ? !!m && !m.casa
+        : /^finita /.test(x) ? x === 'finita ' + t.finalePartita(p.club, g[1]) : false;
+      if (!vero || x.length > 22 || stato !== /^in (dubbio|bilico)$|^al rientro$/.test(x)) falsi.push(p.id + ' ' + x);
+    }
+    verifica('motivo coi dati veri: nessuna frase che i dati non dicono', !falsi.length, falsi.join(' / ') || t.mia.length + ' giocatori');
+    const celle = el.campo.innerHTML.match(/<button class="gioc[\s\S]*?<\/button>/g) || [];
+    verifica('sotto ogni maglia nome e motivo (o stato) in una targhetta', celle.length === 11
+             && celle.every(c => /class="targa"><span class="nm[^"]*">[^<]+<\/span>(<span class="(mo|st)">[^<]+<\/span>)?<\/span>/.test(c)));
+    verifica('dal campo spariscono pallino, anello, stella e numero atteso', !/pallino|rischio|class="vl"|★|undefined|NaN/.test(el.campo.innerHTML));
+    verifica('ogni maglia in campo dice chi, contro chi e perché', celle.every(c => /aria-label="[^",]+, contro (il |la |l')[^",]+, [^"]+"/.test(c)));
+  }
+  {
+    const { t, el } = await avvia({ adesso: giovedi, dati: { 'titolari.json': { ...prob5, titolari: {}, panchina: Object.fromEntries(base.p.map(a => [a[0], 40])) },
+                                                          'squadre.json': null, 'infortuni.json': null, 'orari.json': null } });
+    verifica('chi è a rischio ha la pillola gialla al posto del motivo', (el.campo.innerHTML.match(/<span class="st">in bilico<\/span>/g) || []).length === 11
+             && !/class="mo"/.test(el.campo.innerHTML), [...el.campo.innerHTML.matchAll(/class="(mo|st)">([^<]*)/g)].map(m => m[2]).join(', '));
+  }
+
   console.log('\n19. Notifiche di Jarvis');
   verifica('chiave pubblica delle notifiche nell\'app, una sola', (html.match(/const CHIAVE_PUSH = 'B[A-Za-z0-9_-]{86}'/g) || []).length === 1);
   verifica('service worker: mostra la notifica e al tocco apre Jarvis', /addEventListener\('push'/.test(sw) && /showNotification/.test(sw)
@@ -691,7 +812,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   const conPartite = { ...orariVeri, aggiornato: '2026-09-17T08:00:00+00:00', giornate: { ...orariVeri.giornate,
     '5': { ...orariVeri.giornate['5'], partite: [[portiereU.club, 'Squadra finta', '2026-09-19T16:00:00+00:00']] } } };
   ({ t, el } = await avvia({ adesso: giovedi, dati: { ...senzaSorprese, 'orari.json': conPartite } }));
-  verifica('sotto il voto l\'avversario: «vs» o «@», maglia e sigla', /<span class="av"><em>(vs|@)<\/em><svg[\s\S]*?<b>[A-Z]{3}<\/b>/.test(el.campo.innerHTML));
+  verifica('accanto alla maglia l\'avversario: magliettina e sigla, senza «vs» né «@»', /<span class="av"><svg[\s\S]*?<b>[A-Z]{3}<\/b><\/span>/.test(el.campo.innerHTML) && !/<em>(vs|@)<\/em>/.test(el.campo.innerHTML));
   verifica('«Quando giocano i tuoi»: la partita con i tuoi, senza ripetere la scadenza (è già in cima alla Giornata)',
            /Quando giocano i tuoi/.test(el.quando.innerHTML) && el.quando.innerHTML.includes(portiereU.nome)
            && !/Scadenza della formazione/.test(el.quando.innerHTML), portiereU.nome);
