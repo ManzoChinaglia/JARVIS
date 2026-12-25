@@ -28,8 +28,12 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-import requests
-from bs4 import BeautifulSoup
+try:
+    import requests
+    from bs4 import BeautifulSoup
+except ImportError:
+    if '--attesa' not in sys.argv:    # il job «ancora» non installa niente
+        raise
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATI = os.path.join(RADICE, 'dati')
@@ -462,7 +466,7 @@ def precedenti(percorso, chiave):
     try:
         with open(percorso, encoding='utf-8') as f:
             return json.load(f).get(chiave) or {}
-    except (OSError, ValueError):
+    except (OSError, ValueError, AttributeError):
         return {}
 
 
@@ -823,6 +827,30 @@ def giornata_in_finestra(giornate, ora=None):
     return n if inizio - PRIMA_FINESTRA <= ora <= inizio + DOPO_FINESTRA else None
 
 
+def attesa_ultima_ora(giornate, ora=None):
+    """Secondi da aspettare prima di ricontrollare le probabili, o None. Solo nei 70 minuti prima
+    della scadenza (15 minuti prima del primo calcio d'inizio): ogni 10 minuti, con l'ultimo
+    controllo a 6 minuti dalla scadenza."""
+    ora = ora or datetime.now(timezone.utc)
+    try:
+        n = giornata_da_seguire(sorted(int(k) for k in giornate), giornate, ora)
+        g = giornate.get(str(n)) or {}
+        if not g.get('ufficiale'):
+            return None
+        manca = (datetime.fromisoformat(g['inizio']) - timedelta(minutes=15) - ora).total_seconds()
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None                       # orari incompleti o rotti: nessuna catena
+    return min(600, int(manca - 360)) if 360 < manca <= 70 * 60 else None
+
+
+def solo_attesa():
+    """--attesa: stampa solo i secondi, o niente."""
+    attesa = attesa_ultima_ora(precedenti(os.path.join(DATI, 'orari.json'), 'giornate'))
+    if attesa is not None:
+        print(attesa)
+    return 0
+
+
 def senza_ora(d):
     return {k: v for k, v in d.items() if k != 'aggiornato'}
 
@@ -975,6 +1003,8 @@ def solo_news(cartella):
 
 
 def main():
+    if '--attesa' in sys.argv:
+        sys.exit(solo_attesa())
     if '--solo-titolari' in sys.argv:
         sys.exit(solo_titolari())
     if '--solo-voti' in sys.argv:

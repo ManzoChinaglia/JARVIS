@@ -3,7 +3,7 @@ probabili per giornata, giornata da seguire, rendimento delle squadre, moduli.
 
 Uso: python prove/script.py
 """
-import importlib.util, json, os, sys, tempfile
+import contextlib, importlib.util, io, json, os, re, subprocess, sys, tempfile
 from datetime import datetime, timedelta, timezone
 
 from bs4 import BeautifulSoup
@@ -590,6 +590,67 @@ verifica('voti mancanti: oltre 3 giorni non si inseguono (resta il giro completo
 verifica('voti mancanti: senza orario ufficiale, niente', mod.voti_mancanti({'9': {'ufficiale': False, 'fine': '2026-10-01T18:45:00+00:00'}}, {}, alle('2026-10-02T12:00:00+00:00')) == [])
 verifica("l'ora di aggiornamento da sola non e' un cambiamento",
          mod.senza_ora({'aggiornato': 'a', 'x': 1}) == mod.senza_ora({'aggiornato': 'b', 'x': 1}) != mod.senza_ora({'aggiornato': 'a', 'x': 2}))
+
+print('\n11. Ultima ora: controllo ogni 10 minuti fino alla scadenza')
+def manca(minuti, inizio='2026-10-10T13:00:00+00:00'):
+    return alle(inizio) - timedelta(minutes=15 + minuti)
+for minuti, atteso in [(71, None), (70, 600), (17, 600), (16, 600), (12, 360), (6, None), (3, None), (-1, None)]:
+    a = mod.attesa_ultima_ora(GF, manca(minuti))
+    verifica(f'{minuti} minuti alla scadenza: attesa {atteso}', a == atteso, a)
+for nome, gg in [('giornata non ufficiale', {'6': {'ufficiale': False}}),
+                 ('giornata senza inizio', {'6': {'ufficiale': True, 'fine': GF['6']['fine']}}),
+                 ('giornata senza inizio né fine', {'6': {'ufficiale': True}}),
+                 ('nessuna giornata', {})]:
+    verifica(nome + ': nessuna attesa', mod.attesa_ultima_ora(gg, manca(30)) is None)
+verifica('turno infrasettimanale: vale la giornata giusta',
+         mod.attesa_ultima_ora(GF, manca(30, GF['8']['inizio'])) == 600)
+
+def stampa(testo):
+    """--attesa su un orari.json con quel contenuto (None: file mancante): (uscita, stampato)."""
+    vecchio = mod.DATI
+    with tempfile.TemporaryDirectory() as td:
+        mod.DATI = td
+        if testo is not None:
+            with open(os.path.join(td, 'orari.json'), 'w', encoding='utf-8') as f:
+                f.write(testo)
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                uscita = mod.solo_attesa()
+        finally:
+            mod.DATI = vecchio
+    return uscita, out.getvalue()
+for nome, testo in [('mancante', None), ('rotto', '{rotto'), ('non un oggetto', '[1]'),
+                    ('con giornate strane', '{"giornate": {"x": 1}}')]:
+    r = stampa(testo)
+    verifica(f'--attesa con orari.json {nome}: esce 0 e non stampa nulla', r == (0, ''), r)
+tra_mezz_ora = (datetime.now(timezone.utc) + timedelta(minutes=45)).isoformat()
+r = stampa(json.dumps({'giornate': {'6': {'ufficiale': True, 'inizio': tra_mezz_ora, 'fine': tra_mezz_ora}}}))
+verifica('--attesa nell\'ultima ora: stampa solo il numero', r == (0, '600\n'), r)
+# il job «ancora» non installa niente: --attesa deve partire senza requests né bs4
+senza = subprocess.run([sys.executable, '-c', 'import runpy, sys; sys.modules["requests"] = sys.modules["bs4"] = None; '
+                        'sys.argv = ["aggiorna.py", "--attesa"]; runpy.run_path('
+                        + repr(os.path.join(REPO, 'scripts', 'aggiorna.py')) + ', run_name="__main__")'],
+                       capture_output=True, text=True)
+verifica('--attesa parte senza dipendenze installate', senza.returncode == 0, senza.stderr[-200:])
+
+with open(os.path.join(REPO, '.github', 'workflows', 'probabili.yml'), encoding='utf-8') as f:
+    yml = f.read()
+testa, _, jobs = yml.partition('\njobs:\n')
+primo, _, ancora = jobs.partition('\n  ancora:\n')
+verifica('workflow: nessun gruppo di concorrenza per tutto il giro', '\nconcurrency:' not in testa)
+verifica('workflow: il job probabili è nel gruppo del giro completo', 'group: aggiorna-jarvis' in primo)
+verifica('workflow: ancora ha un gruppo suo, che annulla la catena di prima',
+         'aggiorna-jarvis' not in ancora and 'group: ultima-ora' in ancora and 'cancel-in-progress: true' in ancora)
+# always() da solo renderebbe il job non annullabile (cancel-in-progress non avrebbe effetto)
+verifica('workflow: ancora parte anche se probabili fallisce o è annullato, ma resta annullabile',
+         'needs: probabili' in ancora
+         and "if: ${{ !cancelled() || needs.probabili.result == 'cancelled' }}" in ancora)
+verifica('workflow: ancora legge main, con permessi minimi e un tetto di tempo',
+         all(x in ancora for x in ('ref: main', 'contents: read', 'actions: write', 'timeout-minutes: 15')))
+verifica('workflow: dorme e rilancia solo se l\'attesa è un numero',
+         re.search(r'if \[\[ "\$attesa" =~ \^\[0-9\]\{1,3\}\$ \]\]; then\s+sleep "\$attesa"\s+'
+                   r'gh workflow run probabili\.yml --ref main\s+fi', ancora) is not None)
 
 print('\n10. Quote (scripts/quote.py): gol attesi, aggancio, mai meno dati')
 spq = importlib.util.spec_from_file_location('quote', os.path.join(REPO, 'scripts', 'quote.py'))
