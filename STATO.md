@@ -4,7 +4,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 
 ## Per il CEO
 <!-- le legge il cruscotto: «- quando | cosa | spiegazione», parole semplici, la più vicina per prima; una cosa fatta si toglie -->
-- Adesso | Le cinque migliorie di Jarvis | Scegliere quali costruire; la prima serve prima del 2 gennaio.
+- Adesso | Come Jarvis mostra i consigli | Scegliere uno dei tre disegni: campo, lista o scelte in bilico.
 - 4 gennaio, dopo le partite | Dati di lega della prossima giornata | Risultati e formazioni delle due leghe.
 - Più avanti | Ritocchi grafici | Uno stemma mancante e piccoli difetti.
 
@@ -12,7 +12,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 <!-- pannello «Punti aperti»: max 3 punti, una riga ciascuno; si aggiorna a fine sessione -->
 Stato: attivo
 1. **Dati di lega della G17** (si gioca il 2-3 gennaio): risultati e formazioni di entrambe le leghe
-2. **Migliorie scelte dal CEO** tra le cinque proposte del 25/12
+2. **Schermata Giornata**: costruire il disegno scelto dal CEO («chi mi propone e perché»)
 3. **Ritocchi**: una squadra della QI senza stemma, avversari senza modello, difetti grafici minori
 
 ## Ricalibrazione dei pesi (25/12/2026, chiusa)
@@ -37,18 +37,18 @@ consigliate alle 20 squadre delle due leghe in 12 giornate (230 casi). n.d. = no
   pesi, `prove/assenti.py` B2, `prove/news.py` le news, `prove/backtest.js` il banco (`--confronta` per la differenza con l'incertezza).
   Ha senso rifarla a fine stagione, non prima: con 12 giornate sotto 0,2-0,3 punti non si vede nulla.
 
-## Cinque proposte (25/12/2026: aspettano il sì del CEO, niente è costruito)
-Due letture indipendenti (Opus e Neon) messe insieme; S = un pezzo, M = due o tre.
-1. **Cambi di club a gennaio** (S, prima della G17). Oggi `aggiorna.py` aggiunge i giocatori nuovi ma non cambia mai il club di chi c'è
-   già, e l'app legge il club dalle rose: chi si trasferisce prenderebbe partita e quote del club vecchio, chi va all'estero
-   sembrerebbe schierabile.
-2. **Probabili fresche nell'ultima ora** (S). Apps Script (già approvato il 13/12) come orologio al posto dei giri di GitHub: in 2 giornate
-   su 12 l'ultima copia era di circa 3 ore prima.
-3. **Avviso quando un titolare salta** (S). Oggi l'avviso parte solo per chi è ancora nell'undici consigliato: se Jarvis lo ha già tolto non
-   dice niente, e chi torna in dubbio una seconda volta tace.
-4. **Chiusura di giornata in un giro solo** (M). Classifica, risultati e formazioni di tutte e due le leghe con una conferma sola.
-5. **Svincolati di gennaio** (M). Elenco dei liberi per ruolo e titolarità; serve solo se le leghe fanno il mercato di riparazione.
-Da togliere: «La forza delle rose, per fantamedia» nella scheda Lega (media piatta di 25 giocatori, superata dalla classifica vera).
+## Migliorie approvate dal CEO (25/12/2026)
+1. **Cambi di club a gennaio**: fatta. `aggiorna.py` registra in `listone.json` il cambio (`prima`) e chi lascia la Serie A (`via`);
+   l'app usa il club di oggi per la prossima partita e quello di allora per le giornate passate; chi è andato via non viene proposto.
+2. **Probabili fresche nell'ultima ora**: in lavorazione. Il giro leggero si rilancia da solo ogni 10 minuti negli ultimi 70 prima
+   della scadenza. Senza Apps Script (nessuna autorizzazione): dalla sveglia oraria del 04/11 i ritardi sono già scesi a 2-38 minuti.
+3. **Avviso quando un titolare salta**: in lavorazione.
+4. **Chiusura di giornata in un giro solo**: fatta, `schiera.py --cosa-serve` e `--tutto` (PROCEDURE.md); primo uso vero con la G17.
+
+Scartata dal CEO (25/12): elenco degli svincolati di gennaio; li vede già su Leghe, sarebbe una funzione temporanea.
+**Come l'app presenta i consigli** (CEO: conta «quale giocatore mi propone e per quale motivo», non il fantavoto atteso): tre disegni
+pronti (A campo, B lista, C scelte in bilico), Opus e Neon consigliano A col tasto «Lista». Aspetta la scelta; niente codice prima.
+Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
 
 ## Aperto
 - Sfida in tempo reale: mai visto se Leghe mostra la formazione avversaria **prima** della scadenza; guardarlo alla prossima.

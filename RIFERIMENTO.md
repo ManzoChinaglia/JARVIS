@@ -22,7 +22,7 @@ dati/orari.json         automatico: orari, primo e ultimo calcio d'inizio, `part
 dati/squadre.json       automatico: rendimento casa/fuori, quest'anno e l'anno scorso
 dati/statistiche.json   automatico: partite, MV, FM, quotazioni, bonus; `iniziali`
 dati/voti.json          automatico: voto e fantavoto di ogni giornata finita
-dati/listone.json       elenco ufficiale, per gli script
+dati/listone.json       elenco ufficiale coi cambi di club (`prima`, `via`), per gli script e per l'app
 dati/notifiche.json     codici degli avvisi già inviati
 dati/jarvis.ics         calendario da sottoscrivere sull'iPhone
 dati/storico/           voti dal 2015-16, una stagione per file compresso (non per l'iPhone)
