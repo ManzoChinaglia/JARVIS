@@ -499,6 +499,25 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('niente da segnalare: tutto tranquillo',/tutto tranquillo/.test(el.avvisi.innerHTML) && !el['badge-avvisi'].classList.contains('on'),
            t.avvisi(t.prossima()).map(a => a.titolo).join(' | ') || 'nessun avviso');
 
+  console.log('\n16bis. Chi salta o torna in dubbio, dagli stati salvati');
+  {
+    const consigli = stati => ({ giornate: { '1': { sa: 5, modulo: '4-3-3', stati } } });
+    const con = async (stati, prob) => (await avvia({ adesso: '2026-09-18T10:00:00+02:00', dati: { ...datiAvvisi, 'titolari.json': prob, 'consigli.json': consigli(stati) } })).t;
+    let t2 = await con({}, indisp5);
+    const dentro = t2.undiciDi(t2.mia, t2.prossima(), '4-3-3').D[0];
+    const suoi = x => x.avvisi(x.prossima()).filter(a => new RegExp('^(salta|dubbio|fuori)-' + d1 + '-').test(a.id));
+    t2 = await con({ [d1]: { s: 'ko', n: 2, per: String(dentro.id) } }, indisp5);
+    verifica('uscito: un avviso solo, «salta, dentro»', suoi(t2).length === 1 && suoi(t2)[0].id === 'salta-' + d1 + '-5-2' && suoi(t2)[0].livello === 'urgente'
+             && suoi(t2)[0].titolo === t2.mia.find(p => p.id === d1).nome + ' salta, dentro ' + dentro.nome && /^Squalificato/.test(suoi(t2)[0].testo),
+             suoi(t2).map(a => a.id + ' ' + a.titolo).join(' | '));
+    t2 = await con({ [d1]: { s: 'ko', n: 1, per: null } }, indisp5);
+    verifica('nessuno del ruolo entrato: «salta» e basta', suoi(t2).map(a => a.titolo).join() === t2.mia.find(p => p.id === d1).nome + ' salta');
+    t2 = await con({ [d1]: { s: 'ko', n: 1, per: null } }, { ...indisp5, indisponibili: {} });
+    verifica('rientrato: l\'avviso sparisce', suoi(t2).length === 0, suoi(t2).map(a => a.id).join());
+    t2 = await con(undefined, indisp5);
+    verifica('consiglio senza stati: come oggi', suoi(t2).map(a => a.id).join() === 'fuori-' + d1 + '-5');
+  }
+
   console.log('\n17. Movimento e senza rete');
   ({ t, el } = await avvia({ adesso: '2026-09-18T10:00:00+02:00', dati: { 'titolari.json': prob5, 'squadre.json': null, 'infortuni.json': null } }));
   verifica('le maglie entrano al primo disegno', el.campo.classList.contains('entra'));

@@ -4140,6 +4140,21 @@ function salvaLetti(s){
   try{ localStorage.setItem('jarvis-letti', JSON.stringify([...s].slice(-300))); }catch(e){}
 }
 const ORDINE_AVVISI = {urgente:0, attenzione:1, info:2};
+/* come sta p per la giornata, con le condizioni degli avvisi: «ko» fuori, «dubbio» in forse */
+function statoConsiglio(p, g){
+  const dentro = 'È nell\'undici consigliato: guarda la panchina nella Giornata.';
+  if(!disponibile(p, g[2])) return {s:'ko', motivo:perche(p, g[2])+'.'};
+  const dubbio = dubbioGiornata(p, g[2]), t = titolarita(p, g);
+  if(dubbio){
+    const motivo = dubbio.charAt(0).toUpperCase()+dubbio.slice(1)+'.';
+    return {s:'dubbio', motivo, titolo:p.nome+' in dubbio', testo:motivo+' '+dentro};
+  }
+  if(t && (t.stato==='c' || t.stato==='r')){
+    const dove = (t.stato==='c' ? 'in panchina' : 'fuori')+' nelle probabili';
+    return {s: t.stato==='c' ? 'dubbio' : 'ko', motivo:dove.charAt(0).toUpperCase()+dove.slice(1)+'.', titolo:p.nome+' '+dove, testo:dentro};
+  }
+  return {s:'ok'};
+}
 /* cosa merita attenzione adesso, dal più urgente */
 function avvisi(g){
   const out = [], ora = oggi(), sc = scadenza(g);
@@ -4154,7 +4169,28 @@ function avvisi(g){
   if(vecchi)
     out.push({id:'dati-'+isoOggi(), livello:'urgente', titolo:'Dati fermi',
               testo:vecchi.charAt(0).toUpperCase()+vecchi.slice(1)+'. Controlla su GitHub i giri dello script.'});
-  mia.filter(p=>!disponibile(p, g[2])).forEach(p=>
+  /* chi salta o torna in dubbio: gli stati li tiene il giro delle notifiche in consigli.json, rispetto al modulo
+     consigliato; «n» conta le volte, così la seconda ha un codice suo. Senza stati, solo l'undici di adesso */
+  const voce = D.consigli && D.consigli[String(g[0])], stati = voce && voce.stati;
+  const scelti = [].concat(...Object.values(stati && MODULI[voce.modulo] ? undiciDi(mia, g, voce.modulo) : undici(g)));
+  const livello = stati && sc && sc>ora && sc-ora < 24*3600000 ? 'urgente' : 'attenzione';
+  const volte = e => !e ? 1 : Math.max(1, (e.n || 0) + (e.s==='ok' && sc && sc>ora ? 1 : 0));   // a scadenza passata nessun codice nuovo
+  const inForse = (p, c)=>{
+    const n = volte(stati && stati[p.id]);
+    return {id:'dubbio-'+p.id+'-'+g[1]+(n>1 ? '-'+n : ''), livello, titolo:c.titolo, testo:c.testo};
+  };
+  const cambi = [], detti = new Set();
+  if(stati) mia.forEach(p=>{
+    const e = stati[p.id];
+    if(!e || e.s==='ok') return;
+    const c = statoConsiglio(p, g);
+    if(c.s==='ok') return;
+    detti.add(p);
+    if(scelti.includes(p)) return cambi.push(inForse(p, c));
+    const per = scelti.find(q=>String(q.id)===String(e.per));
+    cambi.push({id:'salta-'+p.id+'-'+g[1]+'-'+volte(e), livello, titolo:p.nome+' salta'+(per ? ', dentro '+per.nome : ''), testo:c.motivo});
+  });
+  mia.filter(p=>!disponibile(p, g[2]) && !detti.has(p)).forEach(p=>
     out.push({id:'fuori-'+p.id+'-'+g[1], livello:'attenzione', titolo:p.nome+' non gioca', testo:perche(p, g[2])+'.'}));
   const pr = D.prob;
   if(pr && pr.giornata===g[1] && (pr.squadre||[]).length){
@@ -4163,17 +4199,13 @@ function avvisi(g){
     const tit = miei.filter(p=>{ const t = titolarita(p, g); return t && t.stato==='t'; }).length;
     out.push({id:'probabili-'+g[1]+'-'+(pr.squadre.length>=20 ? 'tutte' : 'alcune'), livello:'info', titolo:'Probabili uscite',
               testo:pr.squadre.length+' squadre su 20. Dei tuoi giocatori già nelle probabili, '+tit+' su '+miei.length+' sono titolari.'});
-    [].concat(...Object.values(undici(g))).forEach(p=>{
-      const t = titolarita(p, g), dubbio = dubbioGiornata(p, g[2]);
-      if(dubbio)
-        out.push({id:'dubbio-'+p.id+'-'+g[1], livello:'attenzione', titolo:p.nome+' in dubbio',
-                  testo:dubbio.charAt(0).toUpperCase()+dubbio.slice(1)+'. È nell\'undici consigliato: guarda la panchina nella Giornata.'});
-      else if(t && (t.stato==='c' || t.stato==='r'))
-        out.push({id:'dubbio-'+p.id+'-'+g[1], livello:'attenzione',
-                  titolo:p.nome+(t.stato==='c' ? ' in panchina' : ' fuori')+' nelle probabili',
-                  testo:'È nell\'undici consigliato: guarda la panchina nella Giornata.'});
+    scelti.forEach(p=>{
+      if(detti.has(p)) return;
+      const c = statoConsiglio(p, g);
+      if(c.s!=='ok') out.push(inForse(p, c));
     });
   }
+  out.push(...cambi);
   /* com'è andata: quando escono i voti di una giornata di lega */
   const ca = comeAndata();
   if(ca && ca.g)
