@@ -84,7 +84,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'get players(){return players},get STIME(){return STIME},get CALCOLO_VECCHIO(){return CALCOLO_VECCHIO},' +
     'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,apriNonDisponibili,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
-    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA}};', ctx);
+    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,cambiDi,confronto,chiEntra,conArticolo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA}};', ctx);
   await new Promise(r => setTimeout(r, 50));
   if (attendi && el['cd'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
   return { t: ctx.__t, el };
@@ -446,6 +446,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
              cinque.length === 5 && cinque.every((y, k) => k === 0 || Math.abs(y - cinque[k - 1]) >= 10), cinque.join(' '));
     verifica('con una fila da cinque il campo è più alto: nessuna targhetta copre la maglia di sotto',
              /campo\.classList\.toggle\('cinque'/.test(html) && /#campo\.cinque\{aspect-ratio:358\/6\d\d;\}/.test(html));
+    verifica('dietro le targhette le linee del campo si spengono', /<mask id="dietro"/.test(el.campo.innerHTML) && /<g mask="url\(#dietro\)">/.test(el.campo.innerHTML));
     verifica('nella fila da cinque i due bassi hanno la targhetta più larga', (el.campo.innerHTML.match(/class="gioc stretta giu"/g) || []).length === 2);
     verifica('file da tre alle stesse quote di sempre', tops.slice(1, 4).join(' ') === '60 62 60', tops.slice(1, 4).join(' '));
     const css = (html.match(/  #campo\{aspect-ratio[\s\S]*?\/\* barra in basso/) || [''])[0];
@@ -1806,6 +1807,125 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('pulito: < > " diventano ‹ › ”, la & resta com\'è', t.pulito('<a "x">&amp;') === '‹a ”x”›&amp;', t.pulito('<a "x">&amp;'));
   verifica('pulito: anche dentro elenchi e oggetti annidati', t.pulito({ x: [{ y: '<i>' }] }).x[0].y === '‹i›');
   verifica('pulito: anche i nomi usati come chiavi', Object.keys(t.pulito({ '<b>Rossi': 1 }))[0] === '‹b›Rossi');
+  }
+
+  console.log('\n44. Testa a testa: chi è in bilico, chi entrerebbe e perché');
+  {
+  const gi44 = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'modello.json'), 'utf8'));
+  const sporco = x => /undefined|NaN|null|Infinity/.test(JSON.stringify(x));
+  // le partite già giocate in orari.json chiudono il confronto: nelle prove si toglie il risultato
+  const senzaRisultati = () => Object.values(t.D.orari || {}).forEach(o => (o.partite || []).forEach(m => { m[3] = null; m[4] = null; }));
+  const numTxt = x => x.toFixed(1).replace('.', ',');
+  // 1. senza modello, probabili e squadre, con pgv 0: nessun errore, nessun «undefined» né «NaN»
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': null, 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null } }));
+  senzaRisultati(); g = t.prossima();
+  t.mia.forEach(p => { p.pgv = 0; });
+  let errore1 = null, testi1 = [];
+  try {
+    for (const { p, q } of t.cambiDi(g)) { const c = t.confronto(p, q, g); testi1.push([c.titolo, c.testo, ...c.righe.flatMap(r => [r.a, r.b]).filter(v => typeof v === "string")].join(" | ")); }
+    for (const e of t.chiEntra(g)) testi1.push(e.q.nome);
+  } catch (e) { errore1 = String(e); }
+  verifica('senza modello, probabili, squadre, pgv 0: nessun errore né «undefined» nei testi', !errore1 && !testi1.some(sporco), errore1 || testi1.length + ' oggetti');
+  // 2. 6,54 e 6,46 sono entrambi 6,5 (stesso club e ruolo: cambia solo la storia): la riga non è decisiva
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': gi44, 'titolari.json': null } }));
+  senzaRisultati(); g = t.prossima();
+  const coppia = () => { for (const a of t.players) for (const b of t.players)
+    if (a !== b && a.club === b.club && a.ruolo === b.ruolo && a.ruolo !== 'P') return [a, b]; };
+  const [c1, c2] = coppia();
+  const qi = t.D.mod.qi_ruolo[c1.ruolo];
+  t.D.mod.giocatori[String(c1.id)] = [20, 6.54, 6, 1, 1, 20, qi];
+  t.D.mod.giocatori[String(c2.id)] = [20, 6.46, 6, 1, 1, 20, qi];
+  c1.pgv = c2.pgv = 5; c1.fm = c2.fm = 6.5;
+  const c6 = t.confronto(c1, c2, g);
+  verifica('6,54 e 6,46 (6,5 e 6,5): la riga non è decisiva, «Si equivalgono»', c6.decisiva === null && c6.titolo === 'Si equivalgono', c6.titolo + ' / ' + c6.decisiva);
+  // 3. la riga decisiva è sempre prima e con meglio 'a', su tutti i confronti titolare-panchina di oggi
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': gi44, 'titolari.json': null } }));
+  senzaRisultati(); g = t.prossima();
+  const u3 = t.undici(g), pan3 = t.panchina(g);
+  let n3 = 0, bad3 = [];
+  for (const r of ['P', 'D', 'C', 'A']) for (const p of u3[r]) for (const q of pan3.filter(x => x.ruolo === r)) {
+    const c = t.confronto(p, q, g); n3++;
+    if (c.decisiva && !(c.righe[0].k === c.decisiva && c.righe[0].meglio === 'a')) bad3.push(c.decisiva);
+  }
+  verifica('riga decisiva sempre prima e con meglio «a»', n3 > 0 && bad3.length === 0, n3 + ' confronti, errori ' + bad3.length);
+  // 4. due titolari a rischio nello stesso ruolo: ciascuno con il suo cambio, il secondo panchinaro «se mancano tutti e due»
+  const ruolo4 = ['D', 'C', 'A'].find(r => u3[r].length >= 2);
+  const [a4, b4] = u3[ruolo4];
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
+               dubbi: { [a4.id]: 'in forte dubbio', [b4.id]: 'in forte dubbio' } };
+  const pr4 = t.panchina(g).filter(q => q.ruolo === ruolo4), e4 = t.chiEntra(g).filter(x => x.q.ruolo === ruolo4);
+  verifica('due titolari a rischio nello stesso ruolo: il primo panchinaro entra per entrambi, il secondo «insieme»',
+           pr4.length >= 2 ? e4.length === 2 && e4[0].q.id === pr4[0].id && e4[0].per.length === 2 && e4[1].insieme === true && e4[1].q.id === pr4[1].id && e4[1].per.length === 2
+                           : e4.length === 1 && e4[0].q.id === pr4[0].id && e4[0].per.length === 2 && !e4[0].insieme,
+           ruolo4 + ': ' + pr4.length + ' in panchina, ' + e4.length + ' voci');
+  verifica('due titolari a rischio nello stesso ruolo: entrambi i confronti con il primo panchinaro', t.cambiDi(g).filter(x => x.p.ruolo === ruolo4).every(x => x.q.id === pr4[0].id),
+           t.cambiDi(g).filter(x => x.p.ruolo === ruolo4).length + ' confronti');
+  // 5. la riserva indisponibile non viene mai proposta
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': gi44, 'titolari.json': null } }));
+  senzaRisultati(); g = t.prossima();
+  const escluso = t.panchina(g)[0];
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
+               indisponibili: { [escluso.id]: { motivo: 'Squalificato' } } };
+  const propo = [...t.cambiDi(g).map(x => x.q), ...t.chiEntra(g).map(x => x.q)];
+  verifica('la riserva indisponibile non viene mai proposta', !propo.some(q => q.id === escluso.id) && propo.every(q => t.disponibile(q, g[2])), escluso.nome.length + ' lettere, ' + propo.length + ' proposte');
+  // 6. senza nessun rischio: al massimo due confronti, un ruolo ciascuno, mai il portiere
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': gi44, 'titolari.json': null } }));
+  senzaRisultati(); g = t.prossima();
+  const senza = t.cambiDi(g);
+  verifica('senza rischi: al massimo due confronti, un ruolo ciascuno, mai il portiere',
+           senza.length <= 2 && senza.every(x => x.p.ruolo !== 'P') && new Set(senza.map(x => x.p.ruolo)).size === senza.length, senza.map(x => x.p.ruolo).join(' '));
+  // 6bis. contro decisiva forzata: «subisce» per centrocampisti e attaccanti, «segna» per portieri e difensori, con l'articolo
+  for (const [R, verbo] of [['C', 'subisce'], ['D', 'segna']]) {
+    ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': gi44, 'titolari.json': null } }));
+    senzaRisultati(); g = t.prossima();
+    const ps = t.players.filter(p => p.ruolo === R && t.forza(p, g));
+    const x = ps[0], y = ps.find(p => t.forza(p, g).avv !== t.forza(x, g).avv), avvX = t.forza(x, g).avv, qi = t.D.mod.qi_ruolo[R];
+    t.D.mod.giocatori[String(x.id)] = [20, 6.5, 6, 1, 1, 20, qi];
+    t.D.mod.giocatori[String(y.id)] = [20, 6.5, 6, 1, 1, 20, qi];
+    x.pgv = y.pgv = 5; x.fm = y.fm = 6.5;
+    // l'avversario di x fuori dalla media: subisce tanto (C, A) o segna poco (P, D), così il contro conta
+    const forte = R === 'D' ? [10, 0, 10, 5] : [10, 10, 30, 10];
+    t.D.sq.squadre[avvX].attuale = { casa: forte, fuori: forte };
+    const c = t.confronto(x, y, g);
+    verifica(`contro decisiva per ${R}: «${verbo}» e l'articolo del club`, c.decisiva === 'contro' && c.testo.includes(verbo)
+             && c.testo.startsWith(t.conArticolo(avvX).replace(/^./, s => s.toUpperCase())), c.decisiva + ' / ' + c.testo.length + ' caratteri');
+  }
+  // 7. dati di oggi (26/12/2026, file veri): testi entro 130 caratteri, senza parole rotte, ogni decisiva con la sua frase
+  const quoteVere = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'quote.json'), 'utf8'));
+  ({ t, el } = await avvia({ adesso: '2026-12-26T12:00:00+01:00', dati: { 'modello.json': gi44, 'quote.json': quoteVere } }));
+  g = t.prossima();
+  const oggi = [];
+  for (const { p, q } of t.cambiDi(g)) oggi.push({ p, q, c: t.confronto(p, q, g) });
+  for (const e of t.chiEntra(g)) oggi.push({ entra: e });
+  const confronti = oggi.filter(x => x.c);
+  verifica('dati di oggi: testi entro 130 caratteri, nessun «undefined», «NaN» o «null»',
+           confronti.every(x => x.c.testo.length <= 130 && x.c.titolo.length <= 26 && !sporco(x.c.testo)), confronti.map(x => x.c.testo.length).join(' '));
+  // ogni decisiva dice il suo numero, preso dai dati
+  const numeri = { anni: (p, q) => [numTxt(t.D.mod.giocatori[String(p.id)][1]), numTxt(t.D.mod.giocatori[String(q.id)][1])],
+                   stagione: (p, q) => [numTxt(p.fm), numTxt(q.fm)] };
+  const conNumeri = confronti.filter(x => numeri[x.c.decisiva]);
+  verifica('dati di oggi: anni e stagione dicono i numeri veri di p e q',
+           conNumeri.every(x => x.c.testo.includes(numeri[x.c.decisiva](x.p, x.q)[0]) && x.c.testo.includes(numeri[x.c.decisiva](x.p, x.q)[1])),
+           conNumeri.length + ' decisive');
+  // 8. centrocampisti e attaccanti «subisce», portieri e difensori «segna», con l'articolo giusto
+  const contro = confronti.filter(x => x.c.decisiva === 'contro');
+  verifica('dati di oggi: contro con il verbo giusto per ruolo e l\'articolo del club',
+           contro.every(x => x.c.testo.includes(x.p.ruolo === 'P' || x.p.ruolo === 'D' ? 'segna' : 'subisce') && x.c.testo.startsWith(t.conArticolo(t.forza(x.p, g).avv).replace(/^./, s => s.toUpperCase()))),
+           contro.length + ' decisive contro');
+  verifica('dati di oggi: anni e stagione hanno per titolo il cognome di chi rende di più, o «Rende di più»',
+           confronti.filter(x => ['anni', 'stagione'].includes(x.c.decisiva)).every(x => x.c.titolo === cognomeDi(x.p) + ' rende di più' || x.c.titolo === 'Rende di più'),
+           confronti.filter(x => ['anni', 'stagione'].includes(x.c.decisiva)).length + ' casi');
+  // chi entra è vuoto se e solo se nessun titolare è a rischio
+  { const uu = t.undici(g), algunoRischio = [].concat(uu.P, uu.D, uu.C, uu.A).some(p => t.motivoCampo(p, g).stato);
+    verifica('chi entra è vuoto se e solo se nessun titolare è a rischio', (t.chiEntra(g).length === 0) === !algunoRischio, t.chiEntra(g).length + ' voci'); }
+  // con un titolare a rischio la seconda frase dice chi entra, e il titolo sta entro 26 caratteri
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': gi44, 'titolari.json': null } }));
+  senzaRisultati(); g = t.prossima();
+  const u44 = t.undici(g), pan44 = t.panchina(g), r44 = ['D', 'C', 'A'].find(r => u44[r].length >= 1 && pan44.some(q => q.ruolo === r));
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {}, dubbi: { [u44[r44][0].id]: 'in forte dubbio' } };
+  const q44 = pan44.find(q => q.ruolo === r44), c44 = t.confronto(u44[r44][0], q44, g);
+  verifica('titolare a rischio: la seconda frase dice chi entra; titolo entro 26 caratteri', c44.testo.endsWith('Se non gioca, entra ' + cognomeDi(q44) + '.') && c44.titolo.length <= 26,
+           c44.testo.length + ' caratteri');
   }
 
   console.log('\n' + (esiti - falliti) + '/' + esiti + ' verifiche superate');
