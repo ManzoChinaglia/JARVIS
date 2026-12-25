@@ -414,20 +414,142 @@ try:
 except ImportError:
     print('  (icalendar non installato: salto la lettura con una libreria esterna)')
 
-print('\n8. Listone: giocatori arrivati dopo l\'asta')
+print('\n8. Listone: nuovi arrivi, trasferimenti e uscite dalla Serie A')
 def quotazioni_con_squadra(righe):
-    tr = ''.join(f'<tr><td></td><td></td><td></td><th><a href="https://www.fantacalcio.it/serie-a/squadre/{sq}/{n.lower()}/{i}">{n}</a></th><td>X</td><td>5</td></tr>'
-                 for i, n, sq in righe)
+    tr = ''.join(
+        f'<tr><td></td><td></td><td></td><th>'
+        + (f'<a href="https://www.fantacalcio.it/serie-a/squadre/{sq}/{n.lower().replace(" ", "-")}/{i}">{n}</a>'
+           if sq is not None else n)
+        + '</th><td>X</td><td>5</td></tr>'
+        for i, n, sq in righe)
     return Risposta(f'<table><thead><tr><th>Calciatore</th><th></th><th></th><th></th><th>Sq</th><th>QI</th></tr></thead><tbody>{tr}</tbody></table>')
+
 LISTONE_FINTO = [{'id': 1, 'nome': 'Svilar', 'squadra': 'Roma'}, {'id': 2, 'nome': 'Darmian', 'squadra': 'Inter'},
                  {'id': 9, 'nome': 'Altro', 'squadra': 'Udinese'}, {'id': 8, 'nome': 'Altro2', 'squadra': 'Milan'}]
 servi({mod.URL_QUOTAZIONI: quotazioni_con_squadra([(1, 'Svilar', 'roma'), (2, 'Darmian', 'bologna'), (3, 'Alaba', 'udinese'),
                                                     (4, 'Leao *', 'milan'), (5, 'Ignoto', 'squadra-che-non-esiste')])})
 nuovi = mod.listone_nuovi(LISTONE_FINTO)
-verifica('i nuovi entrano con nome senza asterisco e squadra dal link',
-         nuovi == [{'id': 3, 'nome': 'Alaba', 'squadra': 'Udinese'}, {'id': 4, 'nome': 'Leao', 'squadra': 'Milan'}], nuovi)
-verifica("chi e' gia' nel listone non cambia (Darmian resta com'e': gli Id non si toccano)", all(p['id'] != 2 for p in nuovi))
+verifica('i nuovi entrano con nome senza asterisco (con via: true se asteriscati) e squadra dal link',
+         nuovi == [{'id': 3, 'nome': 'Alaba', 'squadra': 'Udinese'},
+                   {'id': 4, 'nome': 'Leao', 'squadra': 'Milan', 'via': True}], nuovi)
 verifica('squadra del link sconosciuta: non si aggiunge, non si inventa', all(p['id'] != 5 for p in nuovi))
+
+# Costruttore di pagina plausibile (>= 500 righe riconosciute) per provare aggiorna_listone su file temporaneo
+def base_500(n=500, esclusi=()):
+    """n giocatori finti su Roma/Inter/Udinese/Milan, id da 1000 in su."""
+    club = ['roma', 'inter', 'udinese', 'milan']
+    return [(1000 + k, f'G{k}', club[k % 4]) for k in range(n) if (1000 + k) not in esclusi]
+
+def gira_listone(iniziale, righe_pagina, adesso=None):
+    servi({mod.URL_QUOTAZIONI: quotazioni_con_squadra(righe_pagina)})
+    with tempfile.TemporaryDirectory() as d:
+        percorso = os.path.join(d, 'listone.json')
+        with open(percorso, 'w', encoding='utf-8') as f:
+            json.dump(iniziale, f, ensure_ascii=False, separators=(',', ':'))
+        vecchio_dati = mod.DATI
+        mod.DATI = d
+        try:
+            scritto1 = mod.aggiorna_listone(adesso=adesso)
+            testo1 = open(percorso, encoding='utf-8').read()
+            dopo1 = json.loads(testo1)
+            scritto2 = mod.aggiorna_listone(adesso=adesso)
+            testo2 = open(percorso, encoding='utf-8').read()
+        finally:
+            mod.DATI = vecchio_dati
+    return scritto1, dopo1, testo1, scritto2, testo2
+
+BASE_LISTONE = LISTONE_FINTO + [
+    {'id': 1000 + k, 'nome': f'G{k}', 'squadra': ['Roma', 'Inter', 'Udinese', 'Milan'][k % 4]}
+    for k in range(500)
+]
+giorno1 = datetime(2027, 1, 12, 12, 0, tzinfo=timezone.utc)
+giorno2_roma_mezzanotte = datetime(2027, 1, 12, 23, 30, tzinfo=timezone.utc)  # 00:30 del 13/01 a Roma
+
+# Caso 1 & 8: club diverso, data ora di Roma, secondo giro uguale non riscrive
+righe_c1 = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'udinese'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + base_500()
+s1, d1, t1, s2, t2 = gira_listone(BASE_LISTONE, righe_c1, adesso=giorno2_roma_mezzanotte)
+darmian1 = next(p for p in d1 if p['id'] == 2)
+verifica('club diverso: squadra aggiornata e prima con data di Roma (00:30 Roma = giorno dopo UTC)',
+         s1 is True and darmian1 == {'id': 2, 'nome': 'Darmian', 'squadra': 'Udinese', 'prima': [['Inter', '2027-01-13']]},
+         darmian1)
+verifica('secondo giro uguale: file non riscritto', s2 is False and t1 == t2, (s2, t1 == t2))
+
+# Caso 2: secondo trasferimento (Udinese -> Inter in altro giorno)
+giorno3 = datetime(2027, 1, 20, 10, 0, tzinfo=timezone.utc)
+righe_c2 = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + base_500()
+s3, d2, _, _, _ = gira_listone(d1, righe_c2, adesso=giorno3)
+darmian2 = next(p for p in d2 if p['id'] == 2)
+verifica('due trasferimenti: prima tiene entrambi in ordine',
+         s3 is True and darmian2 == {'id': 2, 'nome': 'Darmian', 'squadra': 'Inter',
+                                     'prima': [['Inter', '2027-01-13'], ['Udinese', '2027-01-20']]}, darmian2)
+
+# Caso 3: asterisco -> via: True, asterisco sparisce -> chiave via assente
+righe_via = [(1, 'Svilar *', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + base_500()
+_, dv1, _, _, _ = gira_listone(BASE_LISTONE, righe_via, adesso=giorno1)
+sv_via = next(p for p in dv1 if p['id'] == 1)
+verifica('asterisco: via: true e club invariato', sv_via == {'id': 1, 'nome': 'Svilar', 'squadra': 'Roma', 'via': True}, sv_via)
+righe_ritorno = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + base_500()
+_, dv2, _, _, _ = gira_listone(dv1, righe_ritorno, adesso=giorno1)
+sv_rit = next(p for p in dv2 if p['id'] == 1)
+verifica('asterisco che sparisce: chiave via assente (non false)', 'via' not in sv_rit and sv_rit['squadra'] == 'Roma', sv_rit)
+
+# Caso 4: 64 asterischi passano; soglie al limite da ambo i lati
+righe_64 = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + [
+    (i, f'{n} *' if k < 64 else n, sq) for k, (i, n, sq) in enumerate(base_500(604))
+]
+base_608 = LISTONE_FINTO + [{'id': 1000 + k, 'nome': f'G{k}', 'squadra': ['Roma', 'Inter', 'Udinese', 'Milan'][k % 4]} for k in range(604)]
+_, d64, _, _, _ = gira_listone(base_608, righe_64, adesso=giorno1)
+verifica('64 asterischi insieme passano', sum(1 for p in d64 if p.get('via')) == 64, sum(1 for p in d64 if p.get('via')))
+
+# Soglia righe riconosciute: 499 fallisce, 500 passa
+righe_499 = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'udinese')] + base_500(497)
+s499, d499, _, _, _ = gira_listone(BASE_LISTONE, righe_499, adesso=giorno1)
+verifica('soglia riconosciuti: 499 ignora cambi e asterischi',
+         s499 is False and next(p for p in d499 if p['id'] == 2)['squadra'] == 'Inter')
+righe_500_lim = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'udinese')] + base_500(498)
+s500, d500, _, _, _ = gira_listone(BASE_LISTONE, righe_500_lim, adesso=giorno1)
+verifica('soglia riconosciuti: 500 accetta i cambi',
+         s500 is True and next(p for p in d500 if p['id'] == 2)['squadra'] == 'Udinese')
+
+# Soglia cambi di club: 60 passa, 61 ignora
+righe_60c = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + [
+    (i, n, 'roma' if k < 60 and sq != 'roma' else ('inter' if k < 60 else sq)) for k, (i, n, sq) in enumerate(base_500())
+]
+s60c, d60c, _, _, _ = gira_listone(BASE_LISTONE, righe_60c, adesso=giorno1)
+verifica('soglia cambi: 60 cambi passano', s60c is True and sum(1 for p in d60c if p.get('prima')) == 60)
+righe_61c = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + [
+    (i, n, 'roma' if k < 61 and sq != 'roma' else ('inter' if k < 61 else sq)) for k, (i, n, sq) in enumerate(base_500())
+]
+s61c, d61c, _, _, _ = gira_listone(BASE_LISTONE, righe_61c, adesso=giorno1)
+verifica('soglia cambi: 61 cambi ignorati', s61c is False and sum(1 for p in d61c if p.get('prima')) == 0)
+
+# Soglia asterischi: su 600 righe, 200 (1/3 esatto) passa, 201 (> 1/3) ignora
+base_600 = BASE_LISTONE + [{'id': 1000 + k, 'nome': f'G{k}', 'squadra': ['Roma', 'Inter', 'Udinese', 'Milan'][k % 4]} for k in range(500, 596)]
+righe_200a = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + [
+    (i, f'{n} *' if k < 200 else n, sq) for k, (i, n, sq) in enumerate(base_500(596))
+]
+s200a, d200a, _, _, _ = gira_listone(base_600, righe_200a, adesso=giorno1)
+verifica('soglia asterischi: 200/600 (1/3 esatto) passa', s200a is True and sum(1 for p in d200a if p.get('via')) == 200)
+righe_201a = [(1, 'Svilar', 'roma'), (2, 'Darmian', 'inter'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan')] + [
+    (i, f'{n} *' if k < 201 else n, sq) for k, (i, n, sq) in enumerate(base_500(596))
+]
+s201a, d201a, _, _, _ = gira_listone(base_600, righe_201a, adesso=giorno1)
+verifica('soglia asterischi: 201/600 (> 1/3) ignorato', s201a is False and sum(1 for p in d201a if p.get('via')) == 0)
+
+# Caso 6: pagina corta, nuovi entrano ma cambi/asterischi ignorati
+righe_corta = [(2, 'Darmian *', 'udinese'), (3, 'Alaba', 'udinese')]
+scorta, dcorta, _, _, _ = gira_listone(LISTONE_FINTO, righe_corta, adesso=giorno1)
+verifica('pagina corta: nuovi entrano come oggi, cambi e asterischi ignorati',
+         scorta is True and next(p for p in dcorta if p['id'] == 2) == {'id': 2, 'nome': 'Darmian', 'squadra': 'Inter'}
+         and any(p['id'] == 3 and p['squadra'] == 'Udinese' for p in dcorta), dcorta)
+
+# Caso 7: link con club sconosciuto o giocatore noto assente/senza link -> resta com'e'
+righe_c7 = [(1, 'Svilar *', 'club-inesistente'), (9, 'Altro', 'udinese'), (8, 'Altro2', 'milan'),
+            (2, 'Darmian', None)] + base_500()
+s7, d7, _, _, _ = gira_listone(BASE_LISTONE, righe_c7, adesso=giorno1)
+verifica('link sconosciuto o senza link per giocatore noto: resta com\'e\'',
+         s7 is False and next(p for p in d7 if p['id'] == 1) == {'id': 1, 'nome': 'Svilar', 'squadra': 'Roma'}
+         and next(p for p in d7 if p['id'] == 2) == {'id': 2, 'nome': 'Darmian', 'squadra': 'Inter'})
 
 print('\n9. Giro leggero delle probabili (finestra della giornata)')
 GF = {'6': {'ufficiale': True, 'inizio': '2026-10-10T13:00:00+00:00', 'fine': '2026-10-12T18:45:00+00:00'},
