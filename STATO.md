@@ -55,9 +55,11 @@ dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codic
   lo stile che c'è attualmente nell'app». Tasto «Panchina» accanto a Campo e Lista: sì.
 - Caratteri già nell'app; giallo e verde solo per gli stati; prato, luce, stoffa e ombre curati senza appesantire lo scorrimento (375x812).
 - Avversario sul campo con la sigla. Motivi che si capiscono da soli: «tre voti sopra il 9», non «10, 9,5 e 10,5».
-- Bastoni-Kamara e Baturina-Bernardeschi: verificare col modello se il titolare regge; il motivo decisivo si vede subito. Se il consiglio è
-  sbagliato si dice alla madre prima di toccare il modello.
-- Nello stesso lavoro: filtro sui testi di fantacalcio.it (`renderAvvisi`, scheda), con prova che un testo con codice dentro resta testo.
+- Visto il Campo nuovo (25/12): «i riquadri sono troppo pesanti, bisogna un po' alleggerire la grafica e riportarla con lo stile liquid glass di
+  prima». Quindi ogni riquadro usa il vetro dell'app (`--vetro-*`), mai placche nere piene; vale anche per testa a testa, panchina e scheda.
+- Il motivo decisivo si vede subito. Bastoni-Kamara e Baturina-Bernardeschi verificati: il consiglio regge, modello non toccato. Se il titolare
+  non gioca entra comunque la riserva, quindi conta chi rende di più quando gioca (su 8 giornate +1,02 punti [+0,37, +1,67] a scambio, n=370).
+- Fatti (locale): Campo con maglie di stoffa e motivi (`motivoCampo`); filtro dei testi delle fonti (`pulito`, dove i dati entrano).
 - Ordine: Campo e foto dall'app vera; poi testa a testa, panchina, scheda, avviso; seconda lettura, prove, giudice visivo, MANZO; push solo col
   sì, dicendo come si torna alla grafica di prima (ultimo commit con la vecchia: `7f489f5`).
 Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
