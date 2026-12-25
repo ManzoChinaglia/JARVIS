@@ -447,5 +447,49 @@ def _caso_h6():
 rh6, eh6 = _tenta(_caso_h6)
 verifica('h6. __main__ con listone mancante: voti di quest anno restano nelle storie', eh6 is None and rh6 is True, eh6 or rh6)
 
+# i. squadre_voti: congelamento per singolo giocatore
+def _caso_i1():
+    sq1 = mod.squadre_voti(None, {'3': {'1000': [6.5, 6.5]}}, [{'id': 1000, 'squadra': 'Alfa'}, {'id': 1001, 'squadra': 'Beta'}], '2026-27')
+    sq2 = mod.squadre_voti(sq1, {'3': {'1000': [6.5, 6.5], '1001': [7.0, 10.0]}},
+                           [{'id': 1000, 'squadra': 'Gamma'}, {'id': 1001, 'squadra': 'Beta'}], '2026-27')
+    return sq2['giornate'].get('3') == {'Alfa': [1000], 'Beta': [1001]}
+ri1, ei1 = _tenta(_caso_i1)
+verifica('i1. recupero in g3 gia registrata: id nuovo entra, vecchi restano nel club di prima', ei1 is None and ri1, ei1 or ri1)
+
+def _caso_i2():
+    sq1 = mod.squadre_voti(None, {'3': {'1000': [6.5, 6.5]}}, [{'id': 1000, 'squadra': 'Alfa'}], '2026-27')
+    sq2 = mod.squadre_voti(sq1, {'3': {'1000': [6.5, 6.5], '1001': [7.0, 7.0]}},
+                           [{'id': 1000, 'squadra': 'Gamma'}, {'id': 1001, 'squadra': 'Gamma'}], '2026-27')
+    g3 = sq2['giornate'].get('3', {})
+    volte_1000 = sum(ids.count(1000) for ids in g3.values())
+    return volte_1000 == 1 and g3.get('Alfa') == [1000] and g3.get('Gamma') == [1001]
+ri2, ei2 = _tenta(_caso_i2)
+verifica('i2. id registrato non finisce in due squadre', ei2 is None and ri2, ei2 or ri2)
+
+def _caso_i3():
+    voti_scon = {'1': {'9999': [6.0, 6.0]}}
+    sq1 = mod.squadre_voti(None, voti_scon, [{'id': 1000, 'squadra': 'Alfa'}], '2026-27')
+    sq2 = mod.squadre_voti(sq1, voti_scon, [{'id': 1000, 'squadra': 'Alfa'}, {'id': 9999, 'squadra': 'Beta'}], '2026-27')
+    return '1' not in sq1['giornate'] and sq2['giornate'].get('1') == {'Beta': [9999]}
+ri3, ei3 = _tenta(_caso_i3)
+verifica('i3. giornata con soli id sconosciuti: assente, poi registrata quando il listone li conosce', ei3 is None and ri3, ei3 or ri3)
+
+def _caso_i4():
+    voti_p = {'1': {'1000': [6.5, 6.5], '1001': [7.0, 7.0]}, '2': {'1000': [6.0, 6.0]}}
+    list_p = [{'id': 1000, 'squadra': 'Alfa'}, {'id': 1001, 'squadra': 'Beta'}]
+    sq1 = mod.squadre_voti(None, voti_p, list_p, '2026-27')
+    sq2 = mod.squadre_voti(sq1, voti_p, list_p, '2026-27')
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, 'squadre-voti.json')
+        scritto1 = mod._scrivi_squadre(p, sq1)
+        with open(p, 'rb') as f:
+            b1 = f.read()
+        scritto2 = mod._scrivi_squadre(p, sq2)
+        with open(p, 'rb') as f:
+            b2 = f.read()
+        return scritto1 is True and scritto2 is False and b1 == b2
+ri4, ei4 = _tenta(_caso_i4)
+verifica('i4. due passaggi uguali: stesso risultato byte per byte', ei4 is None and ri4, ei4 or ri4)
+
 print(f'\n{esiti - falliti}/{esiti} verifiche superate')
 sys.exit(1 if falliti else 0)

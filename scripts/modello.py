@@ -226,26 +226,35 @@ def _nome_stagione(orari, storiche=()):
 
 
 def squadre_voti(vecchio, voti, listone, stagione):
-    """Mappa {giornata: {squadra: [id, ...]}} per la stagione in corso: le giornate già presenti
-    in `vecchio` non si toccano mai più; quelle nuove in `voti` usano il `listone` attuale."""
+    """Mappa {giornata: {squadra: [id, ...]}} per la stagione in corso: per ogni giornata gli id
+    già in `vecchio` restano nella loro squadra; quelli nuovi in `voti` usano il `listone` attuale.
+    Giornate senza id riconosciuti non si scrivono."""
     valido = (isinstance(vecchio, dict) and vecchio.get('stagione') == stagione
               and isinstance(vecchio.get('giornate'), dict)
               and all(isinstance(g, dict) and all(isinstance(ids, list) for ids in g.values())
                       for g in vecchio['giornate'].values()))
-    giornate = {str(k): {str(sq): list(ids) for sq, ids in g.items()}
-                for k, g in vecchio['giornate'].items()} if valido else {}
+    giornate = {str(k): {str(sq): list(ids) for sq, ids in g.items() if ids}
+                for k, g in vecchio['giornate'].items() if any(g.values())} if valido else {}
     sq_listone = {str(x['id']): (x['id'], x.get('squadra'))
                   for x in (listone or ()) if isinstance(x, dict) and 'id' in x and x.get('squadra')}
     for n, presenze in (voti or {}).items():
         n = str(n)
-        if n in giornate or not presenze:
+        if not presenze:
             continue
-        per_sq = defaultdict(list)
+        per_sq = defaultdict(list, {sq: list(ids) for sq, ids in (giornate.get(n) or {}).items() if ids})
+        gia = {str(pid) for ids in per_sq.values() for pid in ids}
         for pid in presenze:
-            voce = sq_listone.get(str(pid))
+            spid = str(pid)
+            if spid in gia:
+                continue
+            voce = sq_listone.get(spid)
             if voce:
                 per_sq[voce[1]].append(voce[0])
-        giornate[n] = {sq: sorted(per_sq[sq]) for sq in sorted(per_sq)}
+                gia.add(spid)
+        if per_sq:
+            giornate[n] = {sq: sorted(per_sq[sq]) for sq in sorted(per_sq)}
+        else:
+            giornate.pop(n, None)
     chiavi = sorted(giornate, key=lambda s: (0, int(s)) if s.isdigit() else (1, s))
     return {'stagione': stagione, 'giornate': {k: giornate[k] for k in chiavi}}
 
@@ -679,7 +688,7 @@ if __name__ == '__main__':
                       f'  |  senza quote corr {v["senza_quote"]["corr"]:.3f} rmse {v["senza_quote"]["rmse"]:.3f}'
                       f'  |  {v["righe"]} righe  usa {m[nome + "_quote"][r]["usa"]}')
     if '--verifica' not in sys.argv:
-        if corr is not None and sq_nuove:
-            _scrivi_squadre(os.path.join(DATI, 'squadre-voti.json'), sq_nuove)
         ok = scrivi(os.path.join(DATI, 'modello.json'), m)
+        if plausibile(m) and corr is not None and sq_nuove:
+            _scrivi_squadre(os.path.join(DATI, 'squadre-voti.json'), sq_nuove)
         sys.exit(0 if ok or plausibile(m) else 1)
