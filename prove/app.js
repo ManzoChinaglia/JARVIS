@@ -2336,12 +2336,20 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('riserva a rischio: anche la cella titolare della riserva mostra lo stato in giallo (.tat-rischio)',
            (boxHtmlEntrambi.match(/tat-rischio[^>]*>[^<]*in dubbio/g) || []).length === 2);
   t.D.prob.dubbi = { [pCon.id]: 'in dubbio' };
-  verifica('ultime 4: 4 barrette, verdi da 6,5 in su, – se null, altezza limitata tra 3 e 14px con 18 e 2',
-           boxHtml.includes('height:14px') && boxHtml.includes('height:3px')
+  verifica('ultime 4: 4 barrette proporzionali, verdi da 6,5 in su, – se null, altezza tra 3 e 20px con 18 e 2',
+           boxHtml.includes('height:20px') && boxHtml.includes('height:3px')
+           && boxHtml.includes('height:14px')
            && /tat-bar ok[^>]*><b>18<\/b>/.test(boxHtml)
            && /tat-bar ok[^>]*><b>6,5<\/b>/.test(boxHtml)
            && /tat-bar sv[^>]*><b>–<\/b>/.test(boxHtml)
            && !/tat-bar ok[^>]*><b>2<\/b>/.test(boxHtml));
+  t.D.voti['1'][String(pCon.id)] = [6, 4.5];
+  t.D.voti['2'][String(pCon.id)] = [6, 6];
+  t.D.voti['4'][String(pCon.id)] = [6, 7.5];
+  const boxHtmlProp = t.boxConfronto ? t.boxConfronto(pCon, qCon, g) : '';
+  verifica('ultime 4: altezze proporzionali (4,5->6, 6->12, 6,5->14, 7,5->18)',
+           boxHtmlProp.includes('height:6px') && boxHtmlProp.includes('height:12px')
+           && boxHtmlProp.includes('height:14px') && boxHtmlProp.includes('height:18px'));
   const fp46 = t.forza(pCon, g), fq46 = t.forza(qCon, g);
   verifica('contro: magliettina e nome del club',
            (!fp46 || (boxHtml.includes(fp46.avv) && /tat-club[^>]*><svg class="maglia"/.test(boxHtml)))
@@ -2433,8 +2441,8 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && /\.tat-tabs\{[^}]*border-bottom:/.test(tatCss47)
            && !/\.tat-tabs\{[^}]*border:/.test(tatCss47)
            && /\.tat-tab\{[^}]*border-radius:\s*99px/.test(tatCss47));
-  verifica('0d. tinta club decisa in alto (~40% e ~28%) e sfuma a zero verso le righe',
-           tatCss47.includes('40%') && tatCss47.includes('28%') && /radial-gradient/.test(tatCss47));
+  verifica('0d. tinta club decisa in alto (58% e 38%) e sfuma a zero verso le righe',
+           tatCss47.includes('58%') && tatCss47.includes('38%') && /radial-gradient/.test(tatCss47));
 
   // 0b: focus conservato sulla linguetta al tocco e al ridisegno del minuto
   ({ t, el, doc } = await avvia({ adesso: giovedi, dati: fermo47 }));
@@ -2695,18 +2703,24 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
                titolari: {}, panchina: {}, dubbi: { [tit48.id]: 'affaticamento' } };
   t.apriGiocatore(tit48.id);
   const schDub = el['foglio-corpo'].innerHTML;
-  verifica('Scheda: titolare in dubbio mostra «In dubbio, ma rischialo», avviso fuori dal details, boxConfronto, mai Primo a entrare e niente .gio-motivo',
+  verifica('Scheda: titolare in dubbio mostra «In dubbio, ma rischialo», avviso fuori dal details, boxConfronto, aria-current sul titolare, mai Primo a entrare e niente .gio-motivo',
            schDub.includes('In dubbio, ma rischialo') && !schDub.includes('Primo a entrare')
            && !schDub.includes('gio-motivo')
            && schDub.includes('In dubbio: affaticamento')
+           && schDub.includes('<h3 class="gio-sez">La sua stagione</h3>')
+           && schDub.includes('class="gio-testa" style="--ca:')
+           && new RegExp('data-id="' + tit48.id + '" aria-current="true"').test(schDub)
+           && !new RegExp('data-id="' + ris48.id + '" aria-current="true"').test(schDub)
            && schDub.indexOf('In dubbio: affaticamento') < schDub.indexOf('class="tessere"')
            && schDub.indexOf('tat-righe') > 0 && schDub.indexOf('tat-righe') < schDub.indexOf('class="tessere"'));
 
   // Anche in panchina come primo a entrare -> «Primo a entrare» + «Per X» + stesso boxConfronto del suo confronto
   t.apriGiocatore(ris48.id);
   const schEntra = el['foglio-corpo'].innerHTML;
-  verifica('Scheda: riserva in chiEntra mostra «Primo a entrare», «Per <nome>» e confronto che la riguarda',
+  verifica('Scheda: riserva in chiEntra mostra «Primo a entrare», «Per <nome>», confronto e aria-current sulla riserva',
            schEntra.includes('Primo a entrare') && schEntra.includes('tat-righe')
+           && new RegExp('data-id="' + ris48.id + '" aria-current="true"').test(schEntra)
+           && !new RegExp('data-id="' + tit48.id + '" aria-current="true"').test(schEntra)
            && schEntra.includes('<div class="gio-motivo">Per ' + cognomeDi(tit48) + '</div>')
            && schEntra.includes(t.confronto(tit48, ris48, g).titolo));
 
@@ -2735,6 +2749,37 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('Scheda: riserva non in chiEntra mostra «In panchina» e motivoCampo sotto',
            el['foglio-corpo'].innerHTML.includes('In panchina') && !el['foglio-corpo'].innerHTML.includes('Primo a entrare')
            && el['foglio-corpo'].innerHTML.includes('<div class="gio-motivo">' + moRis.charAt(0).toUpperCase() + moRis.slice(1) + '</div>'));
+
+  // Punto 10: riserva «In panchina» in dubbio o panchinara nelle probabili -> niente .gio-motivo duplicato; «Per ...» resta sempre
+  t.D.prob.dubbi = { [tit48.id]: 'affaticamento', [risAltro.id]: 'lesione' };
+  t.apriGiocatore(risAltro.id);
+  verifica('Scheda: riserva «In panchina» in dubbio non duplica «In dubbio» in .gio-motivo',
+           el['foglio-corpo'].innerHTML.includes('>In panchina<')
+           && el['foglio-corpo'].innerHTML.includes('In dubbio: lesione')
+           && !el['foglio-corpo'].innerHTML.includes('gio-motivo'));
+  const fmRisBk = risAltro.fm, pgvRisBk = risAltro.pgv;
+  risAltro.fm = 1; risAltro.pgv = 10;
+  t.D.prob.dubbi = { [tit48.id]: 'affaticamento' };
+  t.D.prob.squadre = [risAltro.club];
+  t.D.prob.titolari = Object.fromEntries(t.mia.filter(x => x.club === risAltro.club && x !== risAltro).map(x => [x.id, 90]));
+  t.D.prob.panchina = { [risAltro.id]: 40 };
+  t.apriGiocatore(risAltro.id);
+  verifica('Scheda: riserva «In panchina» panchinara nelle probabili non duplica «In bilico» in .gio-motivo',
+           el['foglio-corpo'].innerHTML.includes('>In panchina<')
+           && el['foglio-corpo'].innerHTML.includes('In panchina nelle probabili')
+           && !el['foglio-corpo'].innerHTML.includes('gio-motivo'));
+  risAltro.fm = fmRisBk; risAltro.pgv = pgvRisBk;
+  t.D.prob.squadre = []; t.D.prob.titolari = {}; t.D.prob.panchina = {};
+  if (u48.D.length >= 2 && panD48.length >= 2) {
+    t.D.prob.dubbi = { [u48.D[0].id]: 'affaticamento', [u48.D[1].id]: 'contusione', [panD48[0].id]: 'botta' };
+    const ceD2 = t.chiEntra(g).filter(x => x.q.ruolo === 'D');
+    const attPer2 = 'Per ' + cognomeDi(ceD2[0].per[0]) + ' e ' + cognomeDi(ceD2[0].per[1]);
+    t.apriGiocatore(panD48[0].id);
+    verifica('Scheda: chiEntra con «Per A e B» lo conserva anche con avviso sotto',
+             el['foglio-corpo'].innerHTML.includes('<div class="gio-motivo">' + attPer2 + '</div>')
+             && el['foglio-corpo'].innerHTML.includes('In dubbio: botta'));
+    t.D.prob.dubbi = { [tit48.id]: 'affaticamento' };
+  }
 
   // In bilico (con avviso in panchina nelle probabili -> niente .gio-motivo; con titolare 55% senza confronto -> «Titolare al 55%»)
   const fmBil = tit48.fm, pgvBil = tit48.pgv;
@@ -2793,14 +2838,25 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   panDBak.forEach(([q, v]) => { q.out = v; });
   t.D.voti = vBackup;
 
-  // Caso 6: titolare di un'altra squadra e giocatore non più in Serie A -> nessun consiglio inventato
+  // Caso 6: titolare di un'altra squadra, portiere, giocatore senza voti e giocatore non più in Serie A
   const altroTeam = t.players.find(p => p.team !== t.ME && !p.via);
   t.apriGiocatore(altroTeam.id);
   const schAltro = el['foglio-corpo'].innerHTML;
   verifica('Caso 6a: giocatore di un\'altra squadra -> niente frase né riga motivo né confronto, ma ha stagione e details',
            !/Gioca|rischialo|In panchina|Primo a entrare|Secondo a entrare|Fuori:|Finita /.test(schAltro)
            && !schAltro.includes('gio-motivo') && !schAltro.includes('tat-righe')
+           && schAltro.includes('<h3 class="gio-sez">La sua stagione</h3>')
            && schAltro.includes('class="calcolo"'));
+  const por48 = t.mia.find(p => p.ruolo === 'P');
+  const pgvPor = por48.pgv;
+  por48.pgv = 0;
+  t.apriGiocatore(por48.id);
+  const schPor = el['foglio-corpo'].innerHTML;
+  verifica('Caso 6c: portiere senza voti -> numeri «—», gol subiti/rigori parati, nessun grafico né filo orfano',
+           schPor.includes('gol subiti') && schPor.includes('rigori parati')
+           && schPor.includes('<b class="cond">—</b><span>fantamedia</span>')
+           && !schPor.includes('class="andamento"') && !schPor.includes('Fantavoto giornata per giornata'));
+  por48.pgv = pgvPor;
   const viaBack = tit48.via;
   tit48.via = true;
   t.apriGiocatore(tit48.id);
@@ -3106,6 +3162,35 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && !/backdrop-filter/.test(saltaCss48)
            && !/(?:^|[;\s{])filter\s*:/.test(gioNewCss + saltaCss48) && !/infinite/.test(gioNewCss + saltaCss48)
            && !/#EF2B2D|#009E49|#FCD116|--bf-/.test(gioNewCss + saltaCss48));
+
+  // Ritocchi grafici 1-9: vetro, titolo Testa a testa, 320px, viste-pill, stacchi, confronto, luci, text-wrap, scheda
+  const tatCss48 = (html.match(/\/\* ---- testa a testa ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  const visteCss48 = (html.match(/\/\* ---- barra delle viste e lista ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  verifica('Ritocchi 1-9 CSS: backwards, #testa > h2, 345px tat-tabs, viste-pill::before, gap:5px, tat-meno 700, luci, text-wrap, scheda senza riquadri',
+           /section\.on > \*\{[^}]*backwards;/.test(html)
+           && /#testa > h2,\s*h2\.viste-titolo\{/.test(visteCss48)
+           && /@media \(max-width:345px\)\{[\s\S]*?\.tat-tabs\{margin:0 -8px 14px; gap:0;\}[\s\S]*?\.tat-tab\{padding:0 6px;\}[\s\S]*?\.tat-tab \.maglia\{width:16px; height:16px;\}/.test(tatCss48)
+           && /\.viste-pill\{[^}]*isolation:isolate/.test(visteCss48)
+           && /\.viste-pill::before\{[^}]*inset:3px 0/.test(visteCss48)
+           && /\.viste-pill button\[aria-pressed="true"\]::before\{/.test(visteCss48)
+           && /\.salta-chi\{[^}]*gap:5px/.test(saltaCss48)
+           && /\.gv-chi\{[^}]*gap:5px/.test(visteCss48)
+           && /\.pc-chi\{[^}]*gap:5px/.test(visteCss48)
+           && /\.tat-val\.tat-meno\{color:rgba\(241,243,239,\.72\); font-weight:700;\}/.test(tatCss48)
+           && /\.tat-bars\{[^}]*gap:4px;[^}]*max-width:96px/.test(tatCss48)
+           && /\.tat-bar i\{[^}]*max-width:18px/.test(tatCss48)
+           && saltaCss48.includes('46%') && saltaCss48.includes('36%')
+           && saltaCss48.includes('rgba(241,243,239,.85)')
+           && visteCss48.includes('48%')
+           && /\.salta-tit\{[^}]*text-wrap:balance/.test(saltaCss48)
+           && /\.salta-mo\{[^}]*text-wrap:pretty/.test(saltaCss48)
+           && /\.tat-titolo\{[^}]*text-wrap:balance/.test(tatCss48)
+           && /\.tat-testo\{[^}]*text-wrap:pretty/.test(tatCss48)
+           && /#foglio \.qe-avviso\{[^}]*backdrop-filter:none/.test(gioCss48)
+           && /#foglio \.andamento\{[^}]*border-top:1px solid var\(--line\)/.test(gioCss48)
+           && /\.gio-testa\{[^}]*margin:-30px 0 12px; padding-right:48px;/.test(gioCss48)
+           && /\.gio-testa::before\{[^}]*z-index:-1; pointer-events:none;[^}]*50%/.test(gioCss48)
+           && /\.gio-vs-g\[aria-current="true"\]\{color:#fff;\}/.test(gioCss48));
   }
 
   console.log('\n' + (esiti - falliti) + '/' + esiti + ' verifiche superate');

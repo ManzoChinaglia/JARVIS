@@ -144,7 +144,7 @@
   section{display:none;}
   section.on{display:block;}
   /* cambiando scheda i blocchi salgono uno dopo l'altro */
-  section.on > *{animation:sale .55s var(--morbida) both;}
+  section.on > *{animation:sale .55s var(--morbida) backwards;}
   section.on > :nth-child(2){animation-delay:.05s;} section.on > :nth-child(3){animation-delay:.1s;}
   section.on > :nth-child(4){animation-delay:.15s;} section.on > :nth-child(5){animation-delay:.2s;}
   section.on > :nth-child(n+6){animation-delay:.25s;}
@@ -219,8 +219,8 @@
   #avviso-salta:empty{display:none;}
   #avviso-salta{margin:12px 0 6px;}
   .salta-carta{overflow:hidden;
-               background:radial-gradient(52% 130% at 14% 50%, color-mix(in srgb,var(--ca,transparent) 32%,transparent) 0%, transparent 100%),
-                          radial-gradient(52% 130% at 86% 50%, color-mix(in srgb,var(--cb,transparent) 26%,transparent) 0%, transparent 100%),
+               background:radial-gradient(52% 130% at 14% 50%, color-mix(in srgb,var(--ca,transparent) 46%,transparent) 0%, transparent 100%),
+                          radial-gradient(52% 130% at 86% 50%, color-mix(in srgb,var(--cb,transparent) 36%,transparent) 0%, transparent 100%),
                           var(--vetro-liquido);}
   .salta-riga{display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:center; width:100%; min-height:44px;
               padding:12px 14px; border:0; background:none; color:inherit; text-align:left;}
@@ -229,16 +229,17 @@
   .salta-maglie{display:inline-flex; align-items:center; gap:6px; flex-shrink:0;}
   .salta-esce{width:28px; height:28px; opacity:.7;}
   .salta-esce .maglia{width:28px; height:28px;}
-  .salta-freccia{font-family:"Space Grotesk",sans-serif; font-size:15px; font-weight:700; color:var(--dim);}
+  .salta-freccia{font-family:"Space Grotesk",sans-serif; font-size:15px; font-weight:700; color:rgba(241,243,239,.85);}
   .salta-entra{width:44px; height:44px;}
   .salta-entra .maglia{width:44px; height:44px;}
   .salta-riga.solo .salta-esce{width:38px; height:38px; opacity:1;}
   .salta-riga.solo .salta-esce .maglia{width:38px; height:38px;}
-  .salta-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px;}
+  .salta-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px;}
   .salta-tit{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;
-             font-weight:800; font-size:24px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:normal;}
+             font-weight:800; font-size:24px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:normal;
+             text-wrap:balance; text-shadow:0 1px 2px rgba(0,0,0,.55);}
   .salta-mo{display:block; max-width:100%; font-family:"Space Grotesk",sans-serif; font-size:12.5px; line-height:1.35;
-            color:var(--dim); white-space:normal; overflow-wrap:break-word;}
+            color:rgba(241,243,239,.88); white-space:normal; overflow-wrap:break-word; text-wrap:pretty; text-shadow:0 1px 2px rgba(0,0,0,.55);}
   @media (max-width:340px){
     .salta-riga{gap:10px; padding:11px 12px;}
     .salta-entra{width:38px; height:38px;}
@@ -248,22 +249,26 @@
 
   /* ---- barra delle viste e lista ---- */
   .viste-barra{margin-top:24px;}
-  h2.viste-titolo{display:block; margin:0; text-transform:none; letter-spacing:.01em; color:var(--ink);
+  #testa > h2, h2.viste-titolo{display:block; margin:0; text-transform:none; letter-spacing:.01em; color:var(--ink);
                   font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800;
-                  font-size:clamp(20px,6vw,30px); line-height:1.05; min-height:1.05em; overflow-wrap:break-word;}
-  h2.viste-titolo::before{content:none;}
+                  font-size:clamp(20px,6vw,30px); line-height:1.05; min-height:1.05em; overflow-wrap:break-word; text-wrap:balance;}
+  #testa > h2::before, h2.viste-titolo::before{content:none;}
+  #testa > h2{margin:26px 2px 10px;}
   .viste-riga{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:10px;}
   .mod-apri{display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 6px 0 2px; border:0; background:none;
             color:var(--ink); font-family:"Space Grotesk",sans-serif; font-weight:600; font-size:16px; line-height:1;}
   .mod-apri svg{width:14px; height:14px; color:var(--dim); transition:transform .25s var(--molla);}
   .mod-apri[aria-expanded="true"] svg{transform:rotate(180deg);}
-  .viste-pill{display:inline-flex; align-items:center; padding:3px; border-radius:99px;
-              background:var(--vetro-liquido); border:1px solid var(--vetro-bordo);
-              -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);
-              box-shadow:var(--vetro-luce), 0 6px 18px rgba(0,0,0,.22);}
-  .viste-pill button{min-height:44px; padding:0 11px; border:0; border-radius:99px; background:transparent;
+  .viste-pill{position:relative; isolation:isolate; display:inline-flex; align-items:center;}
+  .viste-pill::before{content:''; position:absolute; inset:3px 0; z-index:-1; pointer-events:none; border-radius:99px;
+                      background:var(--vetro-liquido); border:1px solid var(--vetro-bordo);
+                      -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);
+                      box-shadow:var(--vetro-luce), 0 6px 18px rgba(0,0,0,.22);}
+  .viste-pill button{position:relative; isolation:isolate; min-height:44px; padding:0 11px; border:0; border-radius:99px; background:transparent;
                      color:var(--dim); font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:13px;}
-  .viste-pill button[aria-pressed="true"]{background:rgba(255,255,255,.14); color:#fff; font-weight:600;}
+  .viste-pill button[aria-pressed="true"]{color:#fff; font-weight:600;}
+  .viste-pill button[aria-pressed="true"]::before{content:''; position:absolute; inset:6px 3px; z-index:-1; pointer-events:none;
+                                                  border-radius:99px; background:rgba(255,255,255,.14);}
   #lista, #vista-panchina{margin:12px 0 8px;}
   #panchina{overflow-anchor:none;}
   .gv-carta{padding:6px 0; overflow:hidden;}
@@ -276,12 +281,12 @@
   .gv-riga + .gv-riga{border-top:1px solid rgba(255,255,255,.05);}
   .gv-riga:active{opacity:.7;}
   .gv-riga > .maglia{width:34px; height:34px;}
-  .gv-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px;}
+  .gv-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px;}
   .gv-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;
            font-weight:700; font-size:20px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:break-word;}
   .gv-mo{display:block; max-width:100%; font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:12px; line-height:1.3;
          color:var(--motivo); white-space:normal; overflow-wrap:break-word;}
-  .gv-st{display:inline-block; max-width:100%; margin-top:1px; padding:2px 8px; border-radius:99px; background:#FFC145; color:#1D1604;
+  .gv-st{display:inline-block; max-width:100%; padding:2px 8px; border-radius:99px; background:#FFC145; color:#1D1604;
          font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1.3; white-space:normal; overflow-wrap:break-word;}
   .gv-st.ok{background:var(--verde); color:#071A0F;}
   .gv-av{display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0;}
@@ -289,13 +294,14 @@
   .gv-av b{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1; letter-spacing:.02em; color:var(--dim);}
   .pc-carte{display:flex; flex-direction:column; gap:10px; margin-bottom:12px;}
   .pc-carta{display:grid; grid-template-columns:minmax(0,1.45fr) auto minmax(0,1fr); gap:8px; align-items:center; padding:10px 12px;
-            background:radial-gradient(52% 130% at 14% 50%, color-mix(in srgb,var(--ca,transparent) 26%,transparent) 0%, transparent 100%), var(--vetro-liquido);}
+            background:radial-gradient(52% 130% at 14% 50%, color-mix(in srgb,var(--ca,transparent) 48%,transparent) 0%, transparent 100%), var(--vetro-liquido);}
   .pc-entra{display:grid; grid-template-columns:38px minmax(0,1fr); gap:9px; align-items:center; min-width:0; min-height:44px; padding:2px 0; border:0; background:none; color:inherit; text-align:left;}
   .pc-entra:active, .pc-tit:active, .pc-mini:active{opacity:.7;}
   .pc-entra .maglia{width:38px; height:38px;}
-  .pc-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px;}
-  .pc-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:normal;}
-  .pc-per{font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:500; color:var(--dim); text-align:center;}
+  .pc-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px;}
+  .pc-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:normal; text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  .pc-carta .gv-mo{color:#CBE6F6; text-shadow:0 1px 2px rgba(0,0,0,.6);}
+  .pc-per{font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:500; color:rgba(241,243,239,.82); text-align:center;}
   .pc-titolari{min-width:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 8px;}
   .pc-tit{display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:44px; max-width:100%; min-height:44px; padding:2px; border:0; background:none; text-align:center;}
   .pc-tit .maglia, .pc-mini .maglia{width:24px; height:24px;}
@@ -318,23 +324,28 @@
   /* ---- testa a testa ---- */
   #testa{margin:0; overflow-anchor:none;}
   .tat-carta{padding:16px 14px; overflow-anchor:none;
-             background:radial-gradient(56% 115px at 24% 55px, color-mix(in srgb,var(--ca,transparent) 40%,transparent) 0%, transparent 100%),
-                        radial-gradient(52% 105px at 76% 55px, color-mix(in srgb,var(--cb,transparent) 28%,transparent) 0%, transparent 100%),
+             background:radial-gradient(56% 115px at 24% 55px, color-mix(in srgb,var(--ca,transparent) 58%,transparent) 0%, transparent 100%),
+                        radial-gradient(52% 105px at 76% 55px, color-mix(in srgb,var(--cb,transparent) 38%,transparent) 0%, transparent 100%),
                         var(--vetro-liquido);}
-  .tat-carta:has(.tat-tabs){background:radial-gradient(56% 115px at 24% 105px, color-mix(in srgb,var(--ca,transparent) 40%,transparent) 0%, transparent 100%),
-                                       radial-gradient(52% 105px at 76% 105px, color-mix(in srgb,var(--cb,transparent) 28%,transparent) 0%, transparent 100%),
+  .tat-carta:has(.tat-tabs){background:radial-gradient(56% 115px at 24% 105px, color-mix(in srgb,var(--ca,transparent) 58%,transparent) 0%, transparent 100%),
+                                       radial-gradient(52% 105px at 76% 105px, color-mix(in srgb,var(--cb,transparent) 38%,transparent) 0%, transparent 100%),
                                        var(--vetro-liquido);}
   .tat-tabs{display:flex; gap:4px; margin-bottom:14px; padding:0 0 8px; border-bottom:1px solid var(--line);
             overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; touch-action:pan-x;}
   .tat-tabs::-webkit-scrollbar{display:none;}
   .tat-tab{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 8px;
-           border-radius:99px; border:1px solid transparent; background:transparent; color:var(--dim);
+           border-radius:99px; border:1px solid transparent; background:transparent; color:rgba(241,243,239,.78);
            font-family:"Space Grotesk",sans-serif; font-weight:600; font-size:12.5px; white-space:nowrap;}
   .tat-tab[aria-selected="true"]{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.22); color:#fff;}
   .tat-tab .maglia{width:18px; height:18px; flex-shrink:0;}
+  @media (max-width:345px){
+    .tat-tabs{margin:0 -8px 14px; gap:0;}
+    .tat-tab{padding:0 6px;}
+    .tat-tab .maglia{width:16px; height:16px;}
+  }
   .tat-duello{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; margin-bottom:14px;}
   .tat-gioc{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; min-height:44px; padding:4px;
-            border:0; background:none; color:inherit; text-align:center;}
+            border:0; background:none; color:inherit; text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.5);}
   .tat-gioc:active{opacity:.75;}
   .tat-maglia{display:flex; align-items:center; justify-content:center; height:78px;}
   .tat-sx .tat-maglia .maglia{width:78px; height:78px;}
@@ -345,8 +356,8 @@
   .tat-stato{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:600; line-height:1.2; color:var(--dim);}
   .tat-sx .tat-stato{color:var(--verde);}
   .tat-verdetto{margin:0 2px 12px; text-align:center;}
-  .tat-titolo{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:24px; line-height:1.08; color:#fff; overflow-wrap:break-word;}
-  .tat-testo{margin:4px 0 0; font-family:"Space Grotesk",sans-serif; font-size:13.5px; line-height:1.42; color:var(--ink); overflow-wrap:break-word;}
+  .tat-titolo{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:24px; line-height:1.08; color:#fff; overflow-wrap:break-word; text-wrap:balance;}
+  .tat-testo{margin:4px 0 0; font-family:"Space Grotesk",sans-serif; font-size:13.5px; line-height:1.42; color:var(--ink); overflow-wrap:break-word; text-wrap:pretty;}
   .tat-righe{display:flex; flex-direction:column;}
   .tat-riga{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center;
             padding:9px 8px; border-top:1px solid var(--line);}
@@ -358,17 +369,17 @@
            font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:600; font-size:18px; line-height:1.15;
            color:var(--ink); white-space:normal; overflow-wrap:break-word;}
   .tat-val.tat-meglio{color:#fff; font-weight:800;}
-  .tat-val.tat-meno{color:var(--dim);}
+  .tat-val.tat-meno{color:rgba(241,243,239,.72); font-weight:700;}
   .tat-val.tat-rischio{font-family:"Space Grotesk",sans-serif; font-size:12.5px; font-weight:700; color:#FFC145;}
   .tat-club{display:inline-flex; align-items:center; justify-content:center; gap:5px; max-width:100%; min-width:0;
             font-family:"Space Grotesk",sans-serif; font-size:12.5px; line-height:1.2;}
   .tat-club .maglia{width:16px; height:16px; flex-shrink:0;}
   .tat-club span{min-width:0; white-space:normal; overflow-wrap:break-word;}
-  .tat-bars{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; align-items:end; width:100%; max-width:88px;}
+  .tat-bars{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; align-items:end; width:100%; max-width:96px;}
   .tat-bar{display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0;}
   .tat-bar b{font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:600; line-height:1; color:var(--ink);}
   .tat-bar.sv b{color:var(--dim); font-weight:500;}
-  .tat-bar i{display:block; width:100%; max-width:14px; border-radius:2px; background:rgba(241,243,239,.45);}
+  .tat-bar i{display:block; width:100%; max-width:18px; border-radius:2px; background:rgba(241,243,239,.45);}
   .tat-bar.ok i{background:var(--verde);}
   .tat-bar.sv i{height:3px; background:rgba(255,255,255,.22);}
 
@@ -699,8 +710,8 @@
           transform:translateY(105%); visibility:hidden;
           transition:transform .45s var(--morbida), visibility 0s linear .45s;}
   .foglio.aperto{transform:none; visibility:visible; transition:transform .5s var(--morbida), visibility 0s;}
-  .maniglia{width:40px; height:5px; margin:0 auto 12px; border-radius:3px; background:rgba(255,255,255,.22);}
-  .foglio-testa{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .maniglia{position:relative; z-index:2; width:40px; height:5px; margin:0 auto 12px; border-radius:3px; background:rgba(255,255,255,.22);}
+  .foglio-testa{position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
   .foglio-testa h2{margin:0; font-family:"Barlow Condensed",sans-serif; font-size:26px; font-weight:700;
                    letter-spacing:.01em; text-transform:none; color:var(--ink);}
   .chiudi{width:34px; height:34px; flex-shrink:0; padding:0; border:0; border-radius:50%;
@@ -740,13 +751,16 @@
   #push-codice .nota-avvisi{margin-top:10px;}
   .collegamento{padding:0; border:0; background:none; font-size:inherit; color:var(--oro-chiaro); text-decoration:underline;}
   /* scheda del giocatore */
-  .gio-testa{display:flex; align-items:center; gap:14px; margin:0 0 12px;}
+  .gio-testa{position:relative; z-index:1; display:flex; align-items:center; gap:14px; margin:-30px 0 12px; padding-right:48px;}
+  .gio-testa::before{content:''; position:absolute; left:-16px; top:-43px; width:220px; height:220px; z-index:-1; pointer-events:none;
+                     background:radial-gradient(circle at 26% 30%, color-mix(in srgb,var(--ca,transparent) 50%,transparent) 0%, transparent 70%);}
+  .gio-testa > div{min-width:0; flex:1;}
   .gio-testa .maglia{width:76px; height:76px; flex-shrink:0; filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));}
   .foglio.aperto .gio-testa .maglia{animation:salta .6s var(--molla);}
-  .gio-nome{font-size:30px; font-weight:700; line-height:1;}
-  .gio-sub{font-size:13px; color:var(--dim); margin-top:5px;}
-  .gio-frase{margin:0 0 12px; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:26px; line-height:1.08; color:var(--ink);}
-  .gio-frase:has(+ .gio-motivo){margin-bottom:3px;}
+  .gio-nome{font-size:30px; font-weight:700; line-height:1; color:#fff; overflow-wrap:break-word; text-shadow:0 1px 2px rgba(0,0,0,.5);}
+  .gio-sub{font-size:13px; color:rgba(241,243,239,.82); margin-top:5px; text-shadow:0 1px 2px rgba(0,0,0,.5);}
+  .gio-frase{margin:0 0 12px; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:26px; line-height:1.08; color:var(--ink); text-wrap:balance;}
+  .gio-frase:has(+ .gio-motivo), .gio-frase:has(+ .qe-avviso){margin-bottom:3px;}
   .gio-frase.ok{color:var(--verde);}
   .gio-frase.rischio{color:#FFC145;}
   .gio-frase.ko{color:var(--rosso);}
@@ -755,13 +769,15 @@
   .gio-motivo{margin:0 0 12px; font-family:"Space Grotesk",sans-serif; font-size:14px; font-weight:500; line-height:1.35; color:var(--motivo);}
   .gio-conf{margin:4px 0 16px; padding:12px 0 4px; border-top:1px solid var(--line);}
   .gio-vs{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; margin-bottom:10px;}
-  .gio-vs-g{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:44px; padding:2px 4px; border:0; background:none; color:var(--ink);
+  .gio-vs-g{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:44px; padding:2px 4px; border:0; background:none; color:rgba(241,243,239,.72);
             font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.05; text-align:center;}
+  .gio-vs-g[aria-current="true"]{color:#fff;}
   .gio-vs-g:active{opacity:.75;}
   .gio-vs-g .maglia{width:28px; height:28px; flex-shrink:0;}
   .gio-vs-g b{min-width:0; white-space:normal; overflow-wrap:normal;}
   .gio-vs-k{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:600; color:var(--dim); text-align:center;}
   details.calcolo{margin-top:14px; border-top:1px solid var(--line);}
+  .gio-riga + details.calcolo{margin-top:0; border-top:0;}
   details.calcolo > summary{display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:6px 2px; list-style:none; cursor:pointer;
                             font-family:"Space Grotesk",sans-serif; font-size:14px; font-weight:600; color:var(--ink);}
   details.calcolo > summary::-webkit-details-marker{display:none;}
@@ -769,13 +785,20 @@
   details.calcolo[open] > summary::after{transform:rotate(90deg);}
   .calcolo .ga{margin:8px 0 4px; padding:12px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; box-shadow:none;
                -webkit-backdrop-filter:none; backdrop-filter:none;}
-  .tessere{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;}
+  #foglio .qe-avviso{display:block; margin:0 0 12px; padding:0; border:0; border-radius:0; background:none;
+                     -webkit-backdrop-filter:none; backdrop-filter:none;
+                     font-family:"Space Grotesk",sans-serif; font-size:14px; line-height:1.35; color:var(--ink);}
+  #foglio .qe-avviso i{display:none;}
+  .gio-sez{margin:4px 0 10px; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:20px; line-height:1.1; color:#fff;}
+  .tessere{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 8px; margin-bottom:14px;}
   .cartellino{display:inline-block; width:9px; height:12px; margin:0 5px 0 10px; border-radius:2px; vertical-align:-1px;}
   .cartellino.giallo{background:#F5C518;} .cartellino.rosso{background:var(--bf-rosso);}
   .gio-fonte{margin:14px 2px 0; font-size:11px; color:var(--dim);}
-  .tessera{padding:10px 4px 9px; border-radius:14px; text-align:center; background:rgba(255,255,255,.05); border:1px solid var(--bordo);}
-  .tessera b{display:block; font-size:23px; font-weight:700; color:var(--oro-chiaro);}
-  .tessera span{font-size:10.5px; color:var(--dim);}
+  .tessera{padding:2px 4px; text-align:center;}
+  .tessera b{display:block; font-size:26px; font-weight:800; line-height:1.05; color:#fff;}
+  .tessera span{display:block; margin-top:3px; font-size:11px; color:var(--dim);}
+  #foglio .andamento{margin:14px 0 6px; padding:14px 2px 4px; border:0; border-top:1px solid var(--line); border-radius:0;
+                     background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;}
   .gio-riga{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 2px;
             border-bottom:1px solid var(--line); font-size:14px;}
   .gio-riga span{color:var(--dim);}
@@ -815,7 +838,7 @@
 
   /* pannelli di vetro, staccati dai bordi come su iOS 26 */
   .velo{background:rgba(0,0,0,.35); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
-  .foglio{left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); max-height:86vh;
+  .foglio{left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); max-height:86vh; overflow-x:clip;
           padding:10px 16px 22px; border-radius:34px; border:1px solid rgba(255,255,255,.18);
           background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 30%), rgba(18,22,20,.72);
           box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 -10px 50px rgba(0,0,0,.55);
@@ -855,6 +878,7 @@
   .invito-testo .k{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--oro);}
   .invito-testo b{display:block; margin-top:3px; font-size:17px; font-weight:600; line-height:1.2;}
   .invito-testo small{display:block; margin-top:3px; font-size:12.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  @media (max-width:340px){ .invito-testo small{white-space:normal;} }
   .invito-freccia{flex-shrink:0; font-size:26px; line-height:1; color:var(--oro);}
   #difesa .invito{margin-top:14px;}
   /* il lucchetto (16/09/2026) */
@@ -3169,7 +3193,7 @@ function barreUltime(v){
     vals.map(x=>x!=null && Number.isFinite(x) ? numCorto(x) : 'senza voto').join(', ')+'">'+
     vals.map(x=>{
       if(x == null || !Number.isFinite(x)) return '<span class="tat-bar sv"><b>–</b><i></i></span>';
-      const h = Math.max(3, Math.min(14, Math.round(x * 1.15)));
+      const h = Math.max(3, Math.min(20, Math.round((x - 3) * 4)));
       return '<span class="tat-bar'+(x >= 6.5 ? ' ok' : '')+'"><b>'+numCorto(x)+'</b><i style="height:'+h+'px"></i></span>';
     }).join('')+'</span>';
 }
@@ -4583,10 +4607,8 @@ function apriGiocatore(id){
   const frase = fraseGiocatore(p, g);
   const cambi = mio && !fin && titoloUndici(g) !== 'Giornata finita' ? cambiDi(g) : [];
   const cf = cambi.find(x=>x.p.id===p.id || x.q.id===p.id);
-  const confHtml = cf ? '<div class="gio-conf"><div class="gio-vs">'+
-    '<button type="button" class="gio-vs-g" data-id="'+cf.p.id+'">'+maglia(cf.p.club)+'<b>'+cognome(cf.p)+'</b></button>'+
-    '<span class="gio-vs-k">vs</span>'+
-    '<button type="button" class="gio-vs-g" data-id="'+cf.q.id+'">'+maglia(cf.q.club)+'<b>'+cognome(cf.q)+'</b></button></div>'+
+  const vsBtn = x => '<button type="button" class="gio-vs-g" data-id="'+x.id+'"'+(x.id === p.id ? ' aria-current="true"' : '')+'>'+maglia(x.club)+'<b>'+cognome(x)+'</b></button>';
+  const confHtml = cf ? '<div class="gio-conf"><div class="gio-vs">'+vsBtn(cf.p)+'<span class="gio-vs-k">vs</span>'+vsBtn(cf.q)+'</div>'+
     boxConfronto(cf.p, cf.q, g)+'</div>' : '';
   const tessera = (k, v) => '<div class="tessera"><b class="cond">'+v+'</b><span>'+k+'</span></div>';
   /* partite a voto su quelle giocate dalla sua squadra; i bonus solo se la fonte li ha dati.
@@ -4600,13 +4622,14 @@ function apriGiocatore(id){
       (t ? '<div class="barra b-'+t.stato+'"><i style="width:'+t.perc+'%"></i></div>' : '')+'</div>';
   const avviso = dubbio ? '<p class="qe-avviso"><i></i>In dubbio: '+dubbio+'</p>'
     : !ko && t && t.stato==='c' ? '<p class="qe-avviso"><i></i>In panchina nelle probabili</p>' : '';
-  const mo = frase && frase.mo && (frase.cls !== 'rischio' || (!avviso && !cf)) ? '<div class="gio-motivo">'+frase.mo+'</div>' : '';
+  const mo = frase && frase.mo && (frase.cls === 'rischio' ? (!avviso && !cf) : (frase.cls !== 'pan' || !avviso)) ? '<div class="gio-motivo">'+frase.mo+'</div>' : '';
   document.getElementById('foglio-corpo').innerHTML =
-    '<div class="gio-testa">'+maglia(p.club)+'<div><div class="gio-nome cond">'+p.nome+'</div>'+
+    '<div class="gio-testa" style="--ca:'+coloreClub(p.club)+'">'+maglia(p.club)+'<div><div class="gio-nome cond">'+p.nome+'</div>'+
       '<div class="gio-sub">'+p.club+' · '+RUOLI[p.ruolo]+(mio ? '' : ' · rosa di '+p.team)+'</div></div></div>'+
     (frase ? '<div class="gio-frase'+(frase.cls ? ' '+frase.cls : '')+'">'+frase.t+'</div>'+mo : '')+
     avviso+
     confHtml+
+    '<h3 class="gio-sez">La sua stagione</h3>'+
     '<div class="tessere">'+tessera('fantamedia', p.pgv ? num(p.fm,2) : '—')+tessera('media voto', p.pgv ? num(p.mv,2) : '—')+
       tessera('quotazione', p.quot)+tessera('partite a voto', giocate ? p.pgv+'/'+giocate : p.pgv)+
       (p.ruolo==='P' ? tessera('gol subiti', b(p.gs))+tessera('rigori parati', b(p.rp))
