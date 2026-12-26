@@ -70,6 +70,8 @@ Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedi
 ## Aperto
 - Giornata, difetti minori lasciati da MANZO (promossa con riserva, 26/12): la scheda di una riserva non dice perché sta fuori (Palmisani «In
   panchina», «Titolare al 91%»); scorrendo la scheda la X esce dallo schermo ed è piccola (34 px), come prima in tutti i fogli dell'app.
+- Sicurezza (revisione del 26/12: pubblicabile), rinforzi piccoli: `t.perc` forzato a numero in `style="width"`; `re.fullmatch` sulla data di
+  rientro in `aggiorna.py`; `Object.hasOwn` nei lookup di `MAGLIE`; `err.message` con `textContent` in `carica()`.
 - «Com'è andata» ricalcola il punteggio di Jarvis col modulo scelto adesso: cambiando modulo per la prossima cambia anche quello della giornata
   passata (visto da MANZO il 26/12, è così da prima). Da legare al modulo di allora.
 - Sfida in tempo reale: mai visto se Leghe mostra la formazione avversaria **prima** della scadenza; guardarlo alla prossima.
