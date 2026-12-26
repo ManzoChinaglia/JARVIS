@@ -4,7 +4,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 
 ## Per il CEO
 <!-- le legge il cruscotto: «- quando | cosa | spiegazione», parole semplici, la più vicina per prima; una cosa fatta si toglie -->
-- Adesso | La nuova schermata Giornata | È online: provarla sul telefono e dire cosa non va.
+- Adesso | La Giornata rifatta: Schierala così, campo, Panchina | È online: provarla sul telefono e dire cosa non va.
 - 4 gennaio, dopo le partite | Dati di lega della prossima giornata | Risultati e formazioni delle due leghe.
 - Più avanti | Ritocchi grafici | Uno stemma mancante e piccoli difetti.
 
@@ -12,7 +12,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 <!-- pannello «Punti aperti»: max 3 punti, una riga ciascuno; si aggiorna a fine sessione -->
 Stato: attivo
 1. **Dati di lega della G17** (si gioca il 2-3 gennaio): risultati e formazioni di entrambe le leghe
-2. **Schermata Giornata**: online dal 26/12, la sta provando il CEO
+2. **Schermata Giornata**: la seconda versione (carta, campo, panchina) è online dal 26/12 sera: la prova il CEO
 3. **Ritocchi**: una squadra della QI senza stemma, avversari senza modello, difetti grafici minori
 
 ## Ricalibrazione dei pesi (25/12/2026, chiusa)
@@ -64,6 +64,13 @@ dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codic
   «X salta». Criteri approvati dal CEO in `criteri/giornata-viste.md`, copioni accanto. Grafica di prima: commit `7f489f5`.
 - Come si legge: chi è a rischio ha pillola gialla e perché (`percheRischio`); l'indisponibile apre la stessa scheda degli altri (`vociKo`);
   il testo sul browser vale per ogni browser dell'iPhone (il CEO usa Chrome).
+- **Seconda fetta della Giornata (dal parere del CEO del 26/12 sera, «mi piace e non ho visto bug»)**: via la Lista; carta «Schierala così» compatta e
+  da toccare, attaccata al campo (dubbi e scelte vicine, la scelta cambia il campo e resta per lega); campo scuro «Nome sull'erba» senza riquadri;
+  Panchina per reparto con avversario, casa o fuori e ▲●▼; via il riquadro grande del conto alla rovescia, il tasto del calendario in fondo. Il modulo
+  compatto non si tocca. Criteri approvati `criteri/giornata-schierala.md`. **Fatta e unita in `main` locale (`4a3eca9`; ramo `giornata-risposta`,
+  `_worktree/JARVIS-viste`)**: 686/686 e 49/49, 17 copioni, riletta da Neon e corretta; MANZO al primo giro bocciato (5 difetti, corretti), al secondo PROMOSSO con riserva (un testo su tre righe, poi corretto). Mai provati: rete spenta, scadenza passata (brief
+  `claude-global/_ripresa-26-12/jarvis/ripresa/M-SCHIERALA.md`, foto e prove nella scratchpad), foto mandate al CEO il 26/12. **Online dal 26/12 sera, col sì del CEO.** Pubblicata in un commit solo, senza `criteri/giornata-schierala*`: quei copioni nominano giocatori delle rose, che nel repo pubblico stanno solo cifrate. Restano nella storia locale (`eaceeb3`): **mai un push diretto di `main` locale** finché non si decide dove tenerli. Dopo il suo ok:
+  togliere, chiedendo, le quattro copie `_worktree/JARVIS-*`; poi P103 in una sessione nuova.
 - Mai provati: iPhone vero; catena dell'ultima ora e chiusura di giornata (si guardano alla G17, 2-3 gennaio).
 Da togliere quando si tocca la scheda Lega: «La forza delle rose, per fantamedia» (superata dalla classifica vera).
 

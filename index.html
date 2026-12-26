@@ -200,20 +200,10 @@
   .vs-riga.persa .vs{color:var(--dim);}
   @keyframes festeggia{0%{transform:scale(.5);} 65%{transform:scale(1.3);} 100%{transform:scale(1);}}
 
-  /* ---- conto alla rovescia ---- */
-  .countdown{padding:16px 18px 15px;}
-  .countdown .q{font-size:12.5px; color:var(--dim); margin-top:2px;}
-  .countdown a.ics{display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:7px 12px; border-radius:12px;
-                   font-size:13px; color:var(--oro-chiaro); text-decoration:none;
-                   background:rgba(252,209,22,.08); border:1px solid rgba(252,209,22,.22);}
-  .countdown.urgente{border-color:rgba(239,43,45,.55); box-shadow:0 0 0 1px rgba(239,43,45,.2), 0 10px 30px rgba(239,43,45,.18);}
-  /* il tempo che resta: la barra si riempie verso la scadenza, con un riflesso che scorre */
-  .barra-tempo{height:6px; margin-top:12px; border-radius:3px; background:rgba(255,255,255,.08); overflow:hidden;}
-  .barra-tempo i{position:relative; display:block; height:100%; width:0; border-radius:3px; overflow:hidden;
-                 background:linear-gradient(90deg,#00733A,var(--bf-verde)); box-shadow:0 0 10px rgba(0,158,73,.6);
-                 transition:width 1.2s var(--morbida);}
-  .barra-tempo.giorno i{background:linear-gradient(90deg,#C49D0E,var(--bf-stella)); box-shadow:0 0 10px rgba(252,209,22,.6);}
-  .barra-tempo.ore i{background:linear-gradient(90deg,#B51F21,var(--bf-rosso)); box-shadow:0 0 12px rgba(239,43,45,.7);}
+  /* ---- calendario .ics ---- */
+  a.ics{display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:7px 12px; border-radius:12px;
+        font-size:13px; color:var(--oro-chiaro); text-decoration:none;
+        background:rgba(252,209,22,.08); border:1px solid rgba(252,209,22,.22);}
 
   /* ---- avviso titolare salta ---- */
   #avviso-salta:empty{display:none;}
@@ -247,12 +237,63 @@
     .salta-tit{font-size:21px;}
   }
 
-  /* ---- barra delle viste e lista ---- */
-  .viste-barra{margin-top:24px;}
-  #testa > h2, h2.viste-titolo{display:block; margin:0; text-transform:none; letter-spacing:.01em; color:var(--ink);
+  /* ---- la risposta in alto: «Schierala così» ---- */
+  #risposta{margin-top:14px; overflow-anchor:none;}
+  .ri{padding:10px 12px 4px;}
+  .ri-testa{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 10px; padding:0 0 7px;}
+  .ri-t{display:block; margin:0; letter-spacing:.005em; text-transform:none; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:26px; line-height:1; color:var(--oro-chiaro); text-shadow:0 0 18px rgba(228,180,81,.3);}
+  .ri-t::before{content:none;}
+  .ri-sc{font-size:11.5px; color:var(--dim);}
+  .ri-caso{border-top:1px solid rgba(255,255,255,.08);}
+  .ri-riga{display:grid; grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 14px; gap:0 6px; align-items:center; width:100%; min-height:44px; padding:0; border:0; background:none; color:inherit; text-align:left; font:inherit;}
+  .ri-caso.doppia .ri-riga{grid-template-columns:minmax(0,1.5fr) 16px minmax(0,1fr) 14px;}
+  .ri-lato{display:flex; align-items:center; gap:7px; min-width:0;}
+  .ri-lato .maglia{width:24px; height:24px; flex-shrink:0;}
+  .ri-n{display:flex; flex-direction:column; min-width:0;}
+  .ri-n b{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:17px; line-height:1.05; overflow-wrap:break-word;}
+  .ri-n small{font-family:"Space Grotesk",sans-serif; font-size:10.5px; line-height:1.25; color:var(--dim); overflow-wrap:break-word;}
+  .ri-n small em{font-style:normal; color:var(--oro-chiaro);}
+  .ri-lato.tua b{color:var(--oro-chiaro);}
+  .ri-lato.fuori b{color:var(--dim);}
+  .ri-caso.doppia .ri-riga{padding-block:6px;}
+  .ri-punto{display:inline-block; width:7px; height:7px; margin-left:4px; border-radius:50%; background:#FFC145; vertical-align:middle;}
+  .ri-mezzo{text-align:center; font-size:14px; font-weight:600; color:var(--dim);}
+  .ri-caso.scelta .ri-mezzo{color:var(--oro);}
+  .ri-fr{justify-self:center; overflow:hidden; width:14px; height:14px; text-align:center; color:var(--dim); font-size:16px; line-height:12px; transition:transform .2s;}
+  .ri-riga[aria-expanded="true"] .ri-fr{transform:rotate(90deg);}
+  .ri-det{padding:2px 0 10px;}
+  .ri-det.nuovo{animation:ri-apre .2s ease-out;}
+  @keyframes ri-apre{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+  @media (prefers-reduced-motion:reduce){ .ri-det.nuovo{animation:none;} .ri-fr{transition:none;} }
+  .ri-gio{display:grid; grid-template-columns:minmax(0,1fr) 44px 56px; gap:6px; align-items:center; width:100%; min-height:44px; padding:0; border:0; background:none; color:inherit; text-align:left; font-family:"Space Grotesk",sans-serif; font-size:13px;}
+  .ri-gio span{text-align:right;} .ri-gio span:first-child{text-align:left;}
+  .ri-gio b{display:block; font-size:13px; font-weight:600; line-height:1.25;}
+  .ri-gio small{display:block; font-size:10.5px; line-height:1.25; color:var(--dim);}
+  .ri-perche{margin:4px 0 8px; font-size:12px; line-height:1.4; color:var(--motivo); text-wrap:pretty;}
+  .ri-tasti{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;}
+  .ri-tasti button{min-height:44px; min-width:0; padding:4px 6px; border-radius:14px; border:1px solid var(--vetro-bordo); background:rgba(255,255,255,.05); color:var(--dim); font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:17px; line-height:1.05; overflow-wrap:break-word;}
+  .ri-tasti button[aria-pressed="true"]{color:var(--oro-chiaro); border-color:var(--oro); background:rgba(228,180,81,.16);}
+  .ri-piede{display:flex; justify-content:space-between; gap:10px; border-top:1px solid rgba(255,255,255,.08);}
+  .ri-piede button{min-height:44px; min-width:44px; padding:0; text-align:left; border:0; background:none; color:var(--oro-chiaro); font-family:"Space Grotesk",sans-serif; font-size:12.5px;}
+  .ri-piede [data-torna]{margin-left:auto; text-align:right; text-decoration:underline;}
+  .ri-caso.doppia .ri-riga > .ri-lato:first-child{flex-wrap:wrap; gap:0 5px;}
+  .ri-zero{min-height:44px; display:flex; align-items:center; border-top:1px solid rgba(255,255,255,.08); font-size:14px;}
+  @media (max-width:340px){
+    .ri{padding-left:9px; padding-right:9px;}
+    .ri-riga{grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 14px; gap:0 2px;}
+    .ri-caso.doppia .ri-riga{grid-template-columns:minmax(0,1.5fr) 12px minmax(0,1fr) 14px;}
+    .ri-lato{gap:4px;}
+    .ri-lato .maglia{width:20px; height:20px;}
+    .ri-n b{font-size:15px; line-height:1;}
+  }
+  .ri-sc.ambra{color:#FFC145;}
+
+  /* ---- barra delle viste ---- */
+  .viste-barra{margin-top:10px;}
+  #testa > h2{display:block; margin:0; text-transform:none; letter-spacing:.01em; color:var(--ink);
                   font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800;
                   font-size:clamp(20px,6vw,30px); line-height:1.05; min-height:1.05em; overflow-wrap:break-word; text-wrap:balance;}
-  #testa > h2::before, h2.viste-titolo::before{content:none;}
+  #testa > h2::before{content:none;}
   #testa > h2{margin:26px 2px 10px;}
   .viste-riga{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:10px;}
   .mod-apri{display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 6px 0 2px; border:0; background:none;
@@ -264,19 +305,18 @@
                       background:var(--vetro-liquido); border:1px solid var(--vetro-bordo);
                       -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);
                       box-shadow:var(--vetro-luce), 0 6px 18px rgba(0,0,0,.22);}
-  .viste-pill button{position:relative; isolation:isolate; min-height:44px; padding:0 11px; border:0; border-radius:99px; background:transparent;
+  .viste-pill button{position:relative; isolation:isolate; min-height:44px; padding:0 14px; border:0; border-radius:99px; background:transparent;
                      color:var(--dim); font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:13px;}
   .viste-pill button[aria-pressed="true"]{color:#fff; font-weight:600;}
   .viste-pill button[aria-pressed="true"]::before{content:''; position:absolute; inset:6px 3px; z-index:-1; pointer-events:none;
                                                   border-radius:99px; background:rgba(255,255,255,.14);}
-  #lista, #vista-panchina{margin:12px 0 8px;}
+  #vista-panchina{margin:12px 0 8px;}
   #panchina{overflow-anchor:none;}
   .gv-carta{padding:6px 0; overflow:hidden;}
   .gv-rep + .gv-rep{margin-top:4px; padding-top:6px; border-top:1px solid var(--line);}
   .gv-rep-t{padding:6px 14px 2px; font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--dim);}
   .gv-riga{display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:11px; align-items:center;
            width:100%; min-height:44px; padding:8px 14px; border:0; background:none; color:inherit; text-align:left;}
-  .gv-riga.con-ord{grid-template-columns:20px 34px minmax(0,1fr) auto; gap:8px;}
   .gv-ord{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:15px; line-height:1; color:var(--dim); text-align:center;}
   .gv-riga + .gv-riga{border-top:1px solid rgba(255,255,255,.05);}
   .gv-riga:active{opacity:.7;}
@@ -288,38 +328,22 @@
          color:var(--motivo); white-space:normal; overflow-wrap:break-word;}
   .gv-st{display:inline-block; max-width:100%; padding:2px 8px; border-radius:99px; background:#FFC145; color:#1D1604;
          font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1.3; white-space:normal; overflow-wrap:break-word;}
-  .gv-st.ok{background:var(--verde); color:#071A0F;}
-  .gv-st-riga{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; max-width:100%; min-width:0;}
-  .gv-pq{min-width:0;}
-  .gv-av{display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0;}
-  .gv-av .maglia{width:20px; height:20px;}
-  .gv-av b{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1; letter-spacing:.02em; color:var(--dim);}
-  .pc-carte{display:flex; flex-direction:column; gap:10px; margin-bottom:12px;}
-  .pc-carta{display:grid; grid-template-columns:minmax(0,1.45fr) auto minmax(0,1fr); gap:8px; align-items:center; padding:10px 12px;
-            background:radial-gradient(52% 130% at 14% 50%, color-mix(in srgb,var(--ca,transparent) 48%,transparent) 0%, transparent 100%), var(--vetro-liquido);}
-  .pc-entra{display:grid; grid-template-columns:38px minmax(0,1fr); gap:9px; align-items:center; min-width:0; min-height:44px; padding:2px 0; border:0; background:none; color:inherit; text-align:left;}
-  .pc-entra:active, .pc-tit:active, .pc-mini:active{opacity:.7;}
-  .pc-entra .maglia{width:38px; height:38px;}
-  .pc-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px;}
-  .pc-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:normal; text-shadow:0 1px 2px rgba(0,0,0,.55);}
-  .pc-carta .gv-mo{color:#CBE6F6; text-shadow:0 1px 2px rgba(0,0,0,.6);}
-  .pc-per{font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:500; color:rgba(241,243,239,.82); text-align:center;}
-  .pc-titolari{min-width:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 8px;}
-  .pc-tit{display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:44px; max-width:100%; min-height:44px; padding:2px; border:0; background:none; text-align:center;}
-  .pc-tit .maglia, .pc-mini .maglia{width:24px; height:24px;}
-  .pc-tit-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:16px; line-height:1.05; color:#FFC145; white-space:normal; overflow-wrap:break-word;}
-  .pc-gruppo{min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px;}
-  .pc-maglie{display:inline-flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px;}
-  .pc-mini{display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0; border:0; background:none;}
-  .pc-tutti{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:700; line-height:1.2; color:#FFC145; text-align:center;}
-  @media (max-width:340px){
-    .pc-carta{grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr); gap:4px; padding:10px 8px;}
-    .pc-entra{grid-template-columns:34px minmax(0,1fr); gap:7px;}
-    .pc-entra .maglia{width:34px; height:34px;}
-    .pc-nome{font-size:17px;}
-    .pc-titolari{gap:4px 2px;}
-    .pc-tit-nome{font-size:14.5px;}
-  }
+  .gv-sez{padding:6px 14px 0; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--oro); opacity:.85;}
+  .gv-riga.tit{padding:2px 14px; grid-template-columns:24px minmax(0,1fr) auto; gap:9px;}
+  .gv-riga.tit > .maglia{width:24px; height:24px;}
+  .gv-riga.tit .gv-chi{flex-direction:row; flex-wrap:wrap; align-items:center; gap:2px 7px;}
+  .gv-riga.tit .gv-nome{font-size:17px;}
+  .gv-riga.res{padding:2px 14px; grid-template-columns:18px 24px minmax(0,1fr) auto; gap:7px;}
+  .gv-riga.res > .maglia{width:24px; height:24px;}
+  .gv-riga.res .gv-chi{flex-direction:row; flex-wrap:wrap; align-items:center; gap:2px 7px;}
+  .gv-riga.res .gv-nome{font-size:17px;}
+  .gv-vs{display:grid; grid-template-columns:20px 30px 34px 11px; gap:5px; align-items:center; font-family:"Space Grotesk",sans-serif; font-size:11px; line-height:1; color:var(--dim);}
+  .gv-vs .maglia{width:20px; height:20px;}
+  .gv-vs b{color:var(--ink); font-weight:700;}
+  .gv-vs i{font-style:normal; font-size:10px; text-align:center; color:#7D857F;}
+  .gv-vs i.facile{color:var(--verde);}
+  .gv-vs i.dura{color:#D98A86;}
+  .gv-vs i.pari{font-size:14px; color:var(--dim);}
   .gv-riga.pc-fuori .maglia{opacity:.52;}
   .gv-riga.pc-fuori .gv-nome, .gv-riga.pc-fuori .gv-mo{color:var(--dim);}
 
@@ -836,7 +860,7 @@
           transform:translateY(calc(100% + 40px));}
 
   /* pulsanti di vetro: pillole trasparenti con un filo di luce, che si illuminano dove li tocchi */
-  .aggiorna, .countdown a.ics, .chiudi{position:relative;
+  .aggiorna, a.ics, .chiudi{position:relative;
      background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03)),
                 linear-gradient(110deg,color-mix(in srgb,var(--tema-a) 22%,transparent),color-mix(in srgb,var(--tema-b) 22%,transparent)), rgba(14,18,16,.4);
      border:1px solid color-mix(in srgb,var(--tema-a) 35%,rgba(255,255,255,.2)); color:var(--oro-chiaro);
@@ -847,8 +871,8 @@
      border-color:rgba(252,209,22,.45); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.2), 0 8px 20px rgba(0,0,0,.35);}
   .aggiorna.fatto{background:linear-gradient(180deg,rgba(190,255,215,.3),rgba(0,158,73,.18)), rgba(8,40,22,.5);
      border-color:rgba(67,224,143,.5); color:#8FF0B8;}
-  .countdown a.ics{border-radius:20px;}
-  .aggiorna::after, .countdown a.ics::after, .chiudi::after, .campanella::after{
+  a.ics{border-radius:20px;}
+  .aggiorna::after, a.ics::after, .chiudi::after, .campanella::after{
      content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .45s ease;
      background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.45), transparent 60%);}
   .luce::after{opacity:1; transition:none;}
@@ -1201,7 +1225,7 @@
   button{transition:transform .1s;}
   button:active{transform:scale(.95);}
   /* mentre i dati arrivano: segnaposto che luccicano invece della pagina vuota */
-  .carica #campo, .carica #cdt{min-height:40px; border-radius:12px;
+  .carica #campo{min-height:40px; border-radius:12px;
     background:linear-gradient(90deg,var(--surface) 0,var(--surface2) 50%,var(--surface) 100%) 0 0/300px 100% repeat-x;
     animation:luccica 1.2s linear infinite;}
   @media (prefers-reduced-motion: reduce){
@@ -1217,7 +1241,6 @@
   @keyframes g-alone{0%,100%{opacity:.5; transform:scale(.92);}50%{opacity:1; transform:scale(1.08);}}
   @keyframes g-scampana{0%,86%,100%{transform:rotate(0);}89%{transform:rotate(14deg);}92%{transform:rotate(-12deg);}95%{transform:rotate(7deg);}98%{transform:rotate(-3deg);}}
   @keyframes g-onda{0%{transform:scale(1); opacity:.9;}100%{transform:scale(2.1); opacity:0;}}
-  @keyframes g-riempi{from{stroke-dashoffset:var(--tot);}}
   @keyframes g-passa{0%{transform:translateX(-120%);}60%,100%{transform:translateX(220%);}}
   @keyframes g-cade{from{opacity:0; transform:translate(-50%,-50%) translateY(-26px) scale(.8);}}
 
@@ -1252,37 +1275,7 @@
   /* nomi della sfida nei caratteri del giro 3 */
   .squadra .mia, .squadra .loro{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800;}
 
-  /* scadenza: aperta = tre anelli + barra con punta luminosa; chiusa = l'ora grande */
-  .countdown.sc{padding:16px 16px 18px;}
-  .countdown .tp{display:flex; align-items:center; gap:8px; font:600 10.5px "Barlow Condensed",sans-serif; letter-spacing:.24em; text-transform:uppercase; color:var(--dim);}
-  .countdown .stato{margin-left:auto; display:flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; font-size:10px; letter-spacing:.18em;}
-  .countdown .stato[hidden]{display:none;}
-  .countdown.ap .stato{color:var(--oro-chiaro); background:rgba(228,180,81,.12); box-shadow:inset 0 0 0 1px rgba(228,180,81,.4);}
-  .countdown.ap .stato::before{content:''; width:5px; height:5px; border-radius:50%; background:var(--oro); box-shadow:0 0 8px var(--oro); animation:g-alone 2s infinite;}
-  .countdown.ch .stato{color:#B9B4A6; background:rgba(255,255,255,.05); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
-  .countdown.ch .stato::before{content:''; width:5px; height:5px; border-radius:50%; background:#8a8579;}
-  .countdown .rg{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:14px;}
-  .anelli{display:flex; gap:10px;}
-  .anelli .u{position:relative; width:64px; text-align:center;}
-  .anelli .u svg{display:block; width:64px; height:64px;}
-  .anelli .arco{animation:g-riempi 1.4s var(--morbida) both;}
-  .anelli .c{position:absolute; left:0; right:0; top:0; height:64px; display:grid; place-items:center;
-             font:300 26px "Big Shoulders Display",sans-serif; color:var(--oro-chiaro);}
-  .anelli small{display:block; margin-top:5px; font:600 9px "Barlow Condensed",sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#A29C8A;}
-  .anelli .big{font:300 46px/1 "Big Shoulders Display",sans-serif; color:#B9B4A6; display:flex; align-items:baseline; gap:10px;}
-  .anelli .big small{margin:0; font-size:11px; letter-spacing:.18em;}
-  /* 04/11: sotto gli anelli su una riga (a destra andava a capo cinque volte) */
-  .countdown .dett{flex-basis:100%; text-align:left; font-size:12.5px; line-height:1.45; color:#A29C8A; margin-top:0;}
-  .solo-lettura{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
-  .barra-tempo{position:relative; height:3px; margin-top:16px; border-radius:2px; background:rgba(255,255,255,.08); overflow:visible;}
-  .barra-tempo i{border-radius:2px; overflow:visible; background:linear-gradient(90deg,#B8862C,#FFF1C8); box-shadow:0 0 12px rgba(228,180,81,.8);}
-  .barra-tempo i::after{content:''; position:absolute; right:-3px; top:-3px; width:9px; height:9px; border-radius:50%;
-                        background:#FFF1C8; box-shadow:0 0 12px 2px var(--oro);}
-  .barra-tempo.giorno i{background:linear-gradient(90deg,#B8862C,#FFF1C8); box-shadow:0 0 12px rgba(228,180,81,.8);}
-  .barra-tempo.ore i{background:linear-gradient(90deg,#B51F21,#FF8A7E); box-shadow:0 0 12px rgba(239,43,45,.7);}
-  .barra-tempo.ore i::after{background:#FFD0CA; box-shadow:0 0 12px 2px #EF2B2D;}
-  .countdown.ch{opacity:.92;}
-  .countdown a.ics{margin-top:16px; padding:8px 14px; font-family:"Barlow Condensed",sans-serif; font-size:13px; letter-spacing:.08em; text-transform:uppercase;}
+  a.ics{margin-top:16px; padding:8px 14px; font-family:"Barlow Condensed",sans-serif; font-size:13px; letter-spacing:.08em; text-transform:uppercase;}
 
   /* tessere del modulo: linea di stacco tra disegno/nome e punteggio */
   .moduli{gap:5px;}
@@ -1297,62 +1290,62 @@
                            animation:g-passa 5s ease-in-out infinite;}
 
   /* campo in prospettiva sotto i riflettori (25/12/2026): erba a fasce, linee bianche, maglie di stoffa;
-     sotto ogni maglia una sola targhetta con chi è e perché gioca */
-  #campo{aspect-ratio:358/580; background:#07140c; border:0; --vetro-campo:rgba(20,26,23,.42);
-         box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 24px 50px -20px #000;}
+     sotto ogni maglia nome sull'erba, eventuale stato in ambra/verde e avversario */
+  #campo{aspect-ratio:358/580; background:#070A08;
+         border:1px solid color-mix(in srgb,color-mix(in srgb,var(--oro) 80%,var(--tema-b)) 22%,var(--vetro-bordo));
+         box-shadow:inset 0 1px 0 color-mix(in srgb,var(--oro-chiaro) 34%,rgba(255,255,255,.14)), inset 0 -1px 1px rgba(0,0,0,.18), 0 24px 50px -20px #000;}
   #campo::before{content:''; position:absolute; inset:0; pointer-events:none; z-index:2; border-radius:inherit;
-                 background:radial-gradient(105% 78% at 50% 44%,transparent 55%,rgba(0,0,0,.62));
-                 box-shadow:inset 0 0 42px rgba(0,0,0,.7);}
+                 background:radial-gradient(96% 84% at 50% 50%,transparent 48%,rgba(7,10,8,.76));
+                 box-shadow:inset 0 0 54px rgba(7,10,8,.82);}
   /* filo di luce sul bordo alto */
   #campo::after{inset:0 12% auto; height:1px; z-index:3;
-                background:linear-gradient(90deg,transparent,rgba(255,250,228,.75),transparent);}
+                background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--oro-chiaro) 55%,rgba(255,255,255,.3)),transparent);}
   #campo .piano{position:absolute; inset:0; width:100%; height:100%;}
   #campo .gioc{transform:translate(-50%,-50%);}
   #campo.entra .gioc{animation:g-cade .7s var(--molla) both; animation-delay:calc(.3s + var(--i) * .06s);}
   /* la prospettiva rimpicciolisce la maglia, non le scritte */
-  #campo .sagoma{width:calc(58px * var(--sc,1)); height:calc(58px * var(--sc,1)); filter:none;}
-  #campo .gioc.stretta .sagoma{width:calc(53px * var(--sc,1)); height:calc(53px * var(--sc,1));}
+  #campo .sagoma{width:calc(76px * var(--sc,1)); height:calc(76px * var(--sc,1)); filter:none;}
+  #campo .gioc.stretta .sagoma{width:calc(64px * var(--sc,1)); height:calc(64px * var(--sc,1));}
+  #campo .sagoma::before{content:''; position:absolute; inset:-16% -22% -34%; border-radius:50%;
+                         background:radial-gradient(closest-side,rgba(247,217,139,.17),rgba(247,217,139,.05) 60%,transparent);}
   #campo .ombra{position:absolute; left:2%; right:2%; bottom:-5px; height:13px; border-radius:50%;
                 background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,.3) 60%,transparent);}
   #campo .maglia.grande{position:relative; overflow:visible; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));}
-  /* targhette e sigle: il vetro delle carte, più trasparente perché sotto si vedano prato e linee (25/12/2026).
-     Senza sfocatura: undici sfocature pesano sull'iPhone */
-  #campo .targa{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; box-sizing:border-box; min-width:80%; max-width:calc(100% - 2px);
-                margin-top:5px; padding:4px 4.5px; border-radius:9px; background:var(--vetro-campo);
-                border:1px solid var(--vetro-bordo); box-shadow:var(--vetro-luce), 0 3px 8px rgba(0,0,0,.25);
-                text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.7);}
+  #campo .segno{position:absolute; left:4px; top:3px; width:16px; height:16px; border-radius:50%;
+                background:#FFC145; color:#1D1604; font:800 11px/16px "Space Grotesk",sans-serif; text-align:center;
+                box-shadow:0 0 0 1.5px #0B1B12;}
+  /* scritte sull'erba senza riquadri: solo un alone scuro dietro al testo per tenerlo leggibile */
+  #campo .targa{position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px;
+                box-sizing:border-box; min-width:80%; max-width:calc(100% + 6px); margin-top:3px; text-align:center;
+                text-shadow:0 1px 2px #000, 0 0 6px rgba(0,0,0,.75);}
+  #campo .targa::before{content:''; position:absolute; inset:-7px -12px -5px; z-index:-1;
+                        background:radial-gradient(closest-side,rgba(5,16,10,.62),rgba(5,16,10,.36) 55%,transparent);}
   /* il nome non si spezza: se non ci sta lo rimpicciolisce pareggiaTarghe */
   #campo .nm{max-width:100%; margin:0; padding:0; background:none; box-shadow:none; white-space:normal; overflow:visible; overflow-wrap:normal;
-             font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:16.5px; line-height:1.05; letter-spacing:.2px; color:#fff;}
-  #campo .mo{font:500 11px/1.15 "Space Grotesk",sans-serif; color:var(--motivo); text-wrap:balance;}
-  #campo .st{padding:1px 6px; border-radius:99px; background:#FFC145; color:#1D1604; white-space:nowrap; text-shadow:none;
-             font:700 10.5px/1.3 "Space Grotesk",sans-serif;}
-  #campo .st.ok{background:var(--verde); color:#071A0F;}
-  #campo .nm.lungo{font-size:14.5px;}
-  /* file da cinque: a zig-zag (disegnaCampo), così la targhetta può allargarsi oltre il suo posto */
-  #campo.cinque{aspect-ratio:358/685;}     /* più alto: le targhette non coprono le maglie della fila sotto */
+             font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:17px; line-height:1.05; letter-spacing:.25px; color:#fff;}
+  #campo .nm.lungo{font-size:15.5px;}
+  #campo .av2{font:700 11px/1 "Space Grotesk",sans-serif; color:#FFC145; text-shadow:0 1px 2px #000, 0 0 5px rgba(0,0,0,.8); white-space:nowrap;}
+  #campo .av2.ok{color:#5BE39A;}
+  #campo .av2.fin{color:#D5DDD7; font-weight:600;}
+  #campo .cx{display:inline-flex; align-items:center; gap:3px; font:500 11px/1 "Space Grotesk",sans-serif; color:#D5DDD7; text-shadow:0 1px 2px #000; white-space:nowrap;}
+  #campo .cx .maglia{width:14px; height:14px; filter:drop-shadow(0 0 .6px rgba(255,255,255,.85)) drop-shadow(0 1px 1px rgba(0,0,0,.8));}
+  #campo .cx b{font-weight:700; color:#fff;}
+  #campo .cx i{font-style:normal; opacity:.85;}
+  /* file da cinque: a zig-zag (disegnaCampo), così la scritta può allargarsi oltre il suo posto */
+  #campo.cinque{aspect-ratio:358/685;}     /* più alto: le scritte non coprono le maglie della fila sotto */
   #campo .gioc.stretta .targa{max-width:calc(100% + 10px);}
   #campo .gioc.stretta.giu .targa{width:max-content; max-width:calc(100% + 34px);}     /* i due bassi hanno spazio ai lati */
-  #campo .gioc.stretta .nm{font-size:13.5px; letter-spacing:0;}
-  #campo .gioc.stretta .nm.lungo{font-size:12px;}
-  #campo .gioc.stretta .mo{font-size:10.5px; letter-spacing:-.1px;}
-  #campo .gioc.stretta .st{padding:1px 3px; font-size:10.5px;}
-  #campo .av{position:absolute; right:-9px; bottom:-3px; display:flex; flex-direction:column; align-items:center; gap:1px;
-             padding:1px 2px; border-radius:6px; background:var(--vetro-campo); border:1px solid var(--vetro-bordo);
-             box-shadow:var(--vetro-luce); text-shadow:0 1px 2px rgba(0,0,0,.75);}
-  #campo .gioc.stretta .av{right:1px;}
-  #campo .av .maglia{width:13px; height:13px;}
-  #campo .av b{font:700 9px/1 "Space Grotesk",sans-serif; letter-spacing:.02em; color:#fff;}
+  #campo .gioc.stretta .nm{font-size:14px; letter-spacing:0;}
+  #campo .gioc.stretta .nm.lungo{font-size:12.5px;}
   /* sugli iPhone più stretti */
   @media (max-width:340px){
     #campo{aspect-ratio:358/630;} #campo.cinque{aspect-ratio:358/740;}     /* più alto: tra una fila e l'altra resta aria */
-    #campo .sagoma, #campo .gioc.stretta .sagoma{width:calc(46px * var(--sc,1)); height:calc(46px * var(--sc,1));}
-    #campo .nm{font-size:13px;} #campo .nm.lungo{font-size:11.5px;} #campo .mo{font-size:10px;} #campo .st{font-size:10px; padding:1px 3px; letter-spacing:-.2px;}
+    #campo .sagoma{width:calc(56px * var(--sc,1)); height:calc(56px * var(--sc,1));}
+    #campo .gioc.stretta .sagoma{width:calc(52px * var(--sc,1)); height:calc(52px * var(--sc,1));}
+    #campo .nm{font-size:14.5px;} #campo .nm.lungo{font-size:13px;}
     #campo .gioc.stretta .targa{max-width:calc(100% + 14px);} #campo .gioc.stretta.giu .targa{max-width:calc(100% + 26px);}
-    #campo .gioc.stretta .nm{font-size:12px;} #campo .gioc.stretta .nm.lungo{font-size:10.5px;}
-    #campo .gioc.stretta .mo{font-size:10px;} #campo .gioc.stretta .st{font-size:10px; padding:1px 2px;}
-    #campo .av{right:-7px;} #campo .gioc.stretta .av{right:4px;} #campo .av .maglia{width:12px; height:12px;}
-    #campo .av b{font-size:8.5px;}
+    #campo .gioc.stretta .nm{font-size:12.5px;} #campo .gioc.stretta .nm.lungo{font-size:11.5px;}
+    #campo .cx{font-size:10px;} #campo .cx .maglia{width:12px; height:12px;}
   }
 
   /* barra in basso: icone e testo oro sulla scheda attiva, lente più luminosa */
@@ -1532,10 +1525,11 @@
   <radialGradient id="gPiega"><stop offset="0" stop-color="#000" stop-opacity=".36"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   <radialGradient id="gColpo"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <!-- luci dei riflettori sul prato -->
-  <radialGradient id="gFaro" cx=".5" cy="0" r=".85"><stop offset="0" stop-color="#F4FFD9" stop-opacity=".3"/>
-    <stop offset=".55" stop-color="#E6FFC8" stop-opacity=".08"/><stop offset="1" stop-color="#E6FFC8" stop-opacity="0"/></radialGradient>
-  <linearGradient id="gFondo" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/>
-    <stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <radialGradient id="gFaro" cx=".5" cy="0" r=".72"><stop offset="0" stop-color="#F7D98B" stop-opacity=".11"/>
+    <stop offset=".5" stop-color="#E4B451" stop-opacity=".035"/><stop offset="1" stop-color="#E4B451" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gFondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070A08" stop-opacity=".42"/>
+    <stop offset=".24" stop-color="#070A08" stop-opacity="0"/><stop offset=".68" stop-color="#070A08" stop-opacity="0"/>
+    <stop offset="1" stop-color="#070A08" stop-opacity=".48"/></linearGradient>
 <linearGradient id="gOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4B451"/><stop offset="1" stop-color="#FFF1C8"/></linearGradient>
 </defs></svg>
 <div class="toast" id="toast"></div>
@@ -1606,20 +1600,12 @@ try{ const t = sessionStorage.getItem('jarvis-tr'); if(t){ sessionStorage.remove
         <div class="loro cond" id="avv"></div>
       </div>
     </div>
-    <div class="countdown carta sc ap" id="cd">
-      <div class="tp"><span id="cdk">Schieri la formazione entro</span><span class="stato" id="cdstato">APERTA</span></div>
-      <div class="rg"><div class="anelli" id="cdvis"></div><div class="q dett" id="cdq"></div></div>
-      <div class="solo-lettura" id="cdt"></div>
-      <div class="barra-tempo fil" id="barra-tempo"><i id="barra-tempo-i"></i></div>
-      <a class="ics" id="ics" href="#">Aggiungi le scadenze al calendario</a>
-    </div>
+    <div id="risposta"></div>
     <div class="viste-barra" id="viste-barra">
-      <h2 class="viste-titolo" id="viste-titolo"></h2>
       <div class="viste-riga">
         <button type="button" class="mod-apri" id="mod-apri" aria-expanded="false" aria-controls="modulo"><span id="mod-etichetta">4-3-3</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="viste-pill" id="viste" role="group" aria-label="Vista">
           <button type="button" data-vista="campo" aria-pressed="true">Campo</button>
-          <button type="button" data-vista="lista" aria-pressed="false">Lista</button>
           <button type="button" data-vista="panchina" aria-pressed="false">Panchina</button>
         </div>
       </div>
@@ -1630,7 +1616,6 @@ try{ const t = sessionStorage.getItem('jarvis-tr'); if(t){ sessionStorage.remove
       <div class="campo" id="campo"></div>
       <div id="testa"></div>
     </div>
-    <div id="lista" hidden></div>
     <div id="vista-panchina" hidden>
       <div id="panchina"></div>
     </div>
@@ -1638,6 +1623,7 @@ try{ const t = sessionStorage.getItem('jarvis-tr'); if(t){ sessionStorage.remove
     <div id="sfida"></div>
     <div id="ragiona"></div>
     <div id="quando"></div>
+    <a class="ics" id="ics" href="#">Aggiungi le scadenze al calendario</a>
     <div class="versione" id="versione"></div>
   </section>
 
@@ -2075,14 +2061,6 @@ function avversarioClub(club, sa){
   }
   return null;
 }
-/* anello che si riempie: p da 0 a 1, al centro il numero, sotto l'etichetta */
-function anello(p, txt, lab){
-  const c = 2*Math.PI*28;
-  return '<div class="u"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2.5"/>'+
-    '<circle class="arco" cx="32" cy="32" r="28" fill="none" stroke="url(#gOro)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+
-    '" stroke-dashoffset="'+(c*(1-Math.min(1,Math.max(0,p)))).toFixed(1)+'" transform="rotate(-90 32 32)" style="--tot:'+c.toFixed(1)+'"/></svg>'+
-    '<span class="c">'+txt+'</span><small>'+lab+'</small></div>';
-}
 function fmtDurata(ms){
   if(ms<=0) return 'chiusa';
   const h = Math.floor(ms/3600000), m = Math.floor(ms%3600000/60000);
@@ -2115,48 +2093,13 @@ function renderGiornata(){
   vsRiga.classList.toggle('vinta', !!risG && risG.mio > risG.loro);
   vsRiga.classList.toggle('persa', !!risG && risG.mio < risG.loro);
 
-  const sc = scadenza(g), ms = sc ? sc-oggi() : 0;
-  const cdk = document.getElementById('cdk'), cdt = document.getElementById('cdt'),
-        cdq = document.getElementById('cdq'), cdvis = document.getElementById('cdvis'), cdBox = document.getElementById('cd');
-  if(sc){
-    cdk.textContent = ms>0 ? 'Schieri la formazione entro' : 'Formazione chiusa';
-    cdt.textContent = fmtDurata(ms);
-    cdq.textContent = quando(sc)+' · 15 minuti prima di '+orario(g).prima;
-  } else {
-    cdk.textContent = 'Scadenza formazione';
-    cdt.textContent = D.orari ? 'orario non ancora ufficiale' : 'orari non disponibili';
-    cdq.textContent = D.orari ? 'La Lega Serie A non ha ancora fissato gli orari di questa giornata.'
-                              : 'Non riesco a leggere dati/orari.json.';
-  }
-  /* aperta: tre anelli (giorni, ore, minuti) che si riempiono; chiusa: l'ora grande */
-  cdBox.classList.toggle('ap', !sc || ms>0); cdBox.classList.toggle('ch', !!sc && ms<=0);
-  const stato = document.getElementById('cdstato');
-  stato.textContent = !sc ? '' : ms>0 ? 'APERTA' : 'CHIUSA'; stato.hidden = !sc;
-  let vis;
-  if(sc && ms>0){
-    const gg = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
-    vis = anello(gg/7, gg, 'giorni')+anello(h/24, h, 'ore')+anello(m/60, m, 'min');
-  } else if(sc){
-    vis = '<div class="big">'+sc.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</div>';
-  } else vis = '';
-  /* si riscrive solo se cambia: gli anelli si riempiono una volta, non a ogni minuto */
-  if(cdvis.dataset.v !== vis){ cdvis.dataset.v = vis; cdvis.innerHTML = vis; }
-  /* barra del tempo: una settimana che si riempie fino alla scadenza */
-  const barra = document.getElementById('barra-tempo');
-  barra.style.display = sc && ms>0 ? '' : 'none';
-  barra.classList.toggle('giorno', ms>0 && ms<86400000 && ms>=3*3600000);
-  barra.classList.toggle('ore', ms>0 && ms<3*3600000);
-  document.getElementById('barra-tempo-i').style.width =
-    (sc && ms>0 ? Math.min(100, Math.max(0, 100*(1 - ms/(7*86400000)))) : 0).toFixed(1)+'%';
-  document.getElementById('cd').classList.toggle('urgente', ms>0 && ms<86400000);
-
   const sa = g[1], iso = g[2];
-  renderBarra(g);
+  renderRisposta(g);
+  renderBarra();
   renderModuli(g);
   renderSalta(g);
   disegnaCampo(g);
   renderTesta(g);
-  renderLista(g);
   renderDifesa(g);
   renderSfida(g);
   renderRagiona(g);
@@ -2176,7 +2119,7 @@ const conModificatore = mod => MODULI[mod] && MODULI[mod].D >= 4;
    la difesa a quattro: senza il modificatore la difesa a tre sembrerebbe sempre meglio */
 const MODULI_4 = Object.keys(MODULI).filter(conModificatore);   // con la difesa a 4 o più (come dice Leghe: «almeno 4 difensori»)
 let modulo = '4-3-3', vistaGiornata = 'campo', moduliAperti = false;
-let campoDisegnato = '', titoloDisegnato = null, etichettaDisegnata = null, avvisoModuliDisegnato = null, listaDisegnata = null, panchinaDisegnata = null, testaDisegnato = null, testaId = null;
+let campoDisegnato = '', etichettaDisegnata = null, avvisoModuliDisegnato = null, panchinaDisegnata = null, testaDisegnato = null, testaId = null;
 
 /* probabili della giornata: percentuale media delle quattro redazioni.
    null se per quella squadra e quella giornata non sono ancora uscite. */
@@ -2616,7 +2559,45 @@ function punteggioVecchio(p, g){
   if(f) v += PESI[p.ruolo]*f.delta;
   return v;
 }
-function undici(g){ return undiciDi(mia, g, modulo); }
+function undiciConsiglio(g){ return undiciDi(mia, g, modulo); }
+/* le scelte fatte sulla carta «Schierala così»: coppie [titolare del consiglio, riserva al suo posto],
+   salvate per lega con la giornata. Se il telefono nega la memoria, valgono finché l'app è aperta */
+const SCELTE_MEM = {};
+const chiaveScelte = () => 'jarvis-scelte-'+(LEGA && LEGA.id || '');
+function leggiScelte(g){
+  let testo = SCELTE_MEM[chiaveScelte()];
+  if(testo === undefined){                          // si legge una volta sola, anche il «niente»
+    try{ testo = localStorage.getItem(chiaveScelte()); }catch(e){}
+    SCELTE_MEM[chiaveScelte()] = testo = testo || null;
+  }
+  try{ const x = JSON.parse(testo); return x.g === g[0] ? x.s.filter(Array.isArray) : []; }catch(e){ return []; }
+}
+function salvaScelte(g, s){
+  const testo = SCELTE_MEM[chiaveScelte()] = JSON.stringify({g:g[0], s});
+  try{ localStorage.setItem(chiaveScelte(), testo); }catch(e){}
+}
+/* le scelte che valgono adesso (titolare → riserva): il titolare è nel consiglio col modulo di adesso, la
+   riserva è disponibile e non già in campo. Le altre si ignorano ma restano salvate: qui si legge e basta */
+function scelteAttive(g, u = undiciConsiglio(g)){
+  const out = new Map(), prese = new Set();
+  leggiScelte(g).forEach(([pid, qid])=>{
+    const q = mia.find(x=>x.id===qid), titolari = q && u[q.ruolo] || [], p = titolari.find(x=>x.id===pid);
+    if(p && !out.has(p) && !prese.has(q) && !titolari.includes(q) && disponibile(q, g[2])){ out.set(p, q); prese.add(q); }
+  });
+  return out;
+}
+/* la formazione della Giornata: il consiglio con le scelte dell'utente */
+function undici(g){
+  const u = undiciConsiglio(g), s = scelteAttive(g, u);
+  if(!s.size) return u;
+  const v = {}; Object.keys(u).forEach(r=>v[r] = u[r].map(p=>s.get(p) || p));
+  return v;
+}
+/* chi è toccato da una scelta: entrato o uscito per mano dell'utente (col titolare che il consiglio voleva) */
+function sceltaSu(p, g){
+  for(const [fuori, dentro] of scelteAttive(g)) if(p === fuori || p === dentro) return {fuori, dentro};
+  return null;
+}
 
 /* tutte le combinazioni di k elementi, nell'ordine in cui arrivano */
 function combinazioni(a, k){
@@ -2729,7 +2710,7 @@ function avvisoModuli(g){
 function avvisoPortiere(g){
   const quattro = moduliSchierabili(g).find(conModificatore);
   if(conModificatore(modulo) || !quattro) return '';
-  const a = undiciDi(mia, g, modulo).P[0], b = undiciDi(mia, g, quattro).P[0];
+  const a = undici(g).P[0], b = undiciDi(mia, g, quattro).P[0];
   return a && b && a.id!==b.id ? 'In porta '+cognome(a)+': senza modificatore conta solo il suo voto. Con la difesa a quattro va '+cognome(b)+'.' : '';
 }
 /* la formazione in piccolo: portiere in basso, poi difesa, centrocampo e attacco, coi colori dei ruoli */
@@ -2742,8 +2723,8 @@ function disegnoModulo(q){
 }
 const NUM_PAROLE = ['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici'];
 const REPARTI_VISTA = [['P','Porta'],['D','Difesa'],['C','Centrocampo'],['A','Attacco']];
-function titoloUndici(g){
-  const u = undici(g), tutti = [].concat(u.P, u.D, u.C, u.A);
+function titoloUndici(g, u = undici(g)){
+  const tutti = [].concat(u.P, u.D, u.C, u.A);
   if(!tutti.length) return 'Zero sicuri';
   if(tutti.every(p=>finalePartita(p.club, g[1]))) return 'Giornata finita';
   const r = tutti.filter(p=>motivoCampo(p, g).stato).length, s = tutti.length - r;
@@ -2751,15 +2732,9 @@ function titoloUndici(g){
   const sx = s === 1 ? 'Uno sicuro' : sn.charAt(0).toUpperCase() + sn.slice(1) + ' sicuri';
   return r ? sx + ', ' + rn + ' da guardare' : sx;
 }
-function titoloBarra(g){
-  const t = titoloUndici(g);
-  if(vistaGiornata !== 'panchina' || t === 'Giornata finita') return t;
-  return chiEntra(g).length ? 'Chi entra, e per chi' : 'Nessuno a rischio';
-}
 function applicaVista(rimisura){
-  const vc = document.getElementById('vista-campo'), vl = document.getElementById('lista'), vp = document.getElementById('vista-panchina');
+  const vc = document.getElementById('vista-campo'), vp = document.getElementById('vista-panchina');
   if(vc) vc.hidden = vistaGiornata !== 'campo';
-  if(vl) vl.hidden = vistaGiornata !== 'lista';
   if(vp) vp.hidden = vistaGiornata !== 'panchina';
   document.querySelectorAll('#viste button').forEach(b=>{
     if(b.setAttribute) b.setAttribute('aria-pressed', String(b.dataset.vista === vistaGiornata));
@@ -2767,10 +2742,10 @@ function applicaVista(rimisura){
   if(rimisura && vistaGiornata === 'campo') pareggiaTarghe();
 }
 function scegliVista(v){
-  if(!['campo','lista','panchina'].includes(v) || v === vistaGiornata) return;
+  if(!['campo','panchina'].includes(v) || v === vistaGiornata) return;
   vistaGiornata = v;
   applicaVista(true);
-  if(D && D.g) renderBarra(prossima());
+  if(D && D.g) renderBarra();
 }
 function applicaModuliAperti(){
   const box = document.getElementById('modulo'), btn = document.getElementById('mod-apri');
@@ -2781,9 +2756,7 @@ function toggleModuli(){
   moduliAperti = !moduliAperti;
   applicaModuliAperti();
 }
-function renderBarra(g){
-  const titolo = titoloBarra(g), elT = document.getElementById('viste-titolo');
-  if(elT && titolo !== titoloDisegnato){ titoloDisegnato = titolo; elT.textContent = titolo; }
+function renderBarra(){
   const elM = document.getElementById('mod-etichetta');
   if(elM && modulo !== etichettaDisegnata){ etichettaDisegnata = modulo; elM.textContent = modulo; }
   applicaModuliAperti();
@@ -2794,28 +2767,25 @@ function etichettaCampo(p, g, entrati){
   const entra = !stato && !finalePartita(p.club, g[1]) && entrati && entrati.has(p.id);
   return {t: entra ? 'entra lui' : t, stato, entra};
 }
-function rigaVista(p, g, destra, ord, entrati){
-  const m = avversarioClub(p.club, g[1]), {t, stato, entra} = etichettaCampo(p, g, entrati), chi = cognome(p);
-  const pq = stato ? percheRischio(p, g) : '';
-  const av = m ? '<span class="gv-av">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b></span>' : '';
-  const et = pq ? '<span class="gv-st-riga"><span class="gv-st">'+t+'</span><span class="gv-mo gv-pq">'+pq+'</span></span>'
-    : t ? '<span class="'+(entra ? 'gv-st ok' : stato ? 'gv-st' : 'gv-mo')+'">'+t+'</span>' : '';
-  return '<button type="button" class="gv-riga'+(ord ? ' con-ord' : '')+'" data-id="'+p.id+'">'+
+function controChi(p, g){
+  const m = avversarioClub(p.club, g[1]), f = forza(p, g);
+  if(!m) return '<span class="gv-vs"></span>';
+  const segno = !f ? '<i></i>'
+    : f.delta >= .2 ? '<i class="facile" role="img" aria-label="partita facile">▲</i>'
+    : f.delta <= -.2 ? '<i class="dura" role="img" aria-label="partita dura">▼</i>'
+    : '<i class="pari" role="img" aria-label="partita nella media">●</i>';
+  return '<span class="gv-vs">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b><span>'+(m.casa ? 'casa' : 'fuori')+'</span>'+segno+'</span>';
+}
+function rigaVista(p, g, ord, cls){
+  const {t, stato} = motivoCampo(p, g), chi = cognome(p);
+  const et = stato ? '<span class="gv-st">'+t+'</span>' : t.startsWith('finita ') ? '<span class="gv-mo">'+t+'</span>' : '';
+  const c = 'gv-riga'+(cls ? ' '+cls : ord ? ' res' : '');
+  return '<button type="button" class="'+c+'" data-id="'+p.id+'">'+
     (ord ? '<span class="gv-ord">'+ord+'°</span>' : '')+
     maglia(p.club)+
     '<span class="gv-chi"><b class="gv-nome">'+chi+'</b>'+et+'</span>'+
-    (destra !== undefined ? destra : av)+
+    controChi(p, g)+
   '</button>';
-}
-function renderLista(g){
-  const box = document.getElementById('lista');
-  if(!box) return;
-  const u = undici(g), entrati = entratiInCampo(g);
-  const rep = REPARTI_VISTA.filter(([r])=>u[r] && u[r].length).map(([r, nome])=>
-    '<div class="gv-rep"><div class="gv-rep-t">'+nome+'</div>'+u[r].map(p=>rigaVista(p, g, undefined, undefined, entrati)).join('')+'</div>'
-  ).join('');
-  const html = '<div class="carta gv-carta">'+(rep || '<div class="vuoto">Nessun titolare disponibile.</div>')+'</div>';
-  if(html !== listaDisegnata){ listaDisegnata = html; box.innerHTML = html; }
 }
 let moduliDisegnati = '';
 function renderModuli(g){
@@ -2823,7 +2793,7 @@ function renderModuli(g){
   if(!box) return;
   const cons = moduloConsigliato(g), schierabili = moduliSchierabili(g);
   const html = Object.keys(MODULI).map(m=>{
-    const t = totaleModulo(g, m), tre = !conModificatore(m), si = schierabili.includes(m);
+    const t = m===modulo ? attesoUndici(undici(g), m, g) : totaleModulo(g, m), tre = !conModificatore(m), si = schierabili.includes(m);
     return '<button data-m="'+m+'" class="'+(m===modulo ? 'on' : si ? '' : 'off')+'"'+(si ? '' : ' disabled')+' aria-pressed="'+(m===modulo)+'">'+
       (m===cons ? '<i class="cons">CONSIGLIATA</i>' : '')+disegnoModulo(MODULI[m])+
       '<b class="mn">'+m+'</b><hr><span class="mt">'+(si ? num(t.tot) : etichettaVuoti(postiVuoti(mancaModulo(g, m))))+'</span>'+(tre && si ? '<i class="nomod">NO MOD.</i>' : '')+'</button>';
@@ -2860,8 +2830,9 @@ function renderDifesa(g){
 }
 let saltaDisegnato = '';
 function saltiAttivi(g){
-  if(titoloUndici(g) === 'Giornata finita') return [];
-  const u = undici(g), inCampo = new Set([].concat(u.P, u.D, u.C, u.A).map(p=>p.id));
+  const u = undiciConsiglio(g);
+  if(titoloUndici(g, u) === 'Giornata finita') return [];
+  const inCampo = new Set([].concat(u.P, u.D, u.C, u.A).map(p=>p.id));
   return avvisi(g).filter(a=>a.esce != null && !inCampo.has(a.esce)).map(a=>{
     const p = players.find(x=>x.id===a.esce);
     if(!p) return null;
@@ -2928,62 +2899,33 @@ function disegnaCampo(g){
 
   renderPanchina(g);
 }
-function cartaEntra(x, g){
-  const mq = motivoCampo(x.q, g), pq = mq.stato ? percheRischio(x.q, g) : '';
-  const destra = x.insieme
-    ? '<div class="pc-gruppo"><div class="pc-maglie">'+
-        x.per.map(p=>'<button type="button" class="pc-mini" data-id="'+p.id+'" aria-label="'+cognome(p)+'">'+maglia(p.club)+'</button>').join('')+
-      '</div><span class="pc-tutti">'+(x.per.length === 2 ? 'tutti e due' : 'tutti')+'</span></div>'
-    : '<div class="pc-titolari">'+
-        x.per.map(p=>'<button type="button" class="pc-tit" data-id="'+p.id+'">'+maglia(p.club)+'<b class="pc-tit-nome">'+cognome(p)+'</b></button>').join('')+
-      '</div>';
-  return '<div class="carta pc-carta" style="--ca:'+luceClub(x.q.club)+'">'+
-    '<button type="button" class="pc-entra" data-id="'+x.q.id+'">'+maglia(x.q.club)+
-      '<span class="pc-chi"><b class="pc-nome">'+cognome(x.q)+'</b>'+
-        (mq.t ? '<span class="'+(mq.stato ? 'gv-st' : 'gv-mo')+'">'+mq.t+'</span>' : '')+
-        (pq ? '<span class="gv-mo gv-pq">'+pq+'</span>' : '')+
-      '</span></button>'+
-    '<span class="pc-per">per</span>'+destra+'</div>';
-}
 function renderPanchina(g){
   const box = document.getElementById('panchina');
   if(!box) return;
-  const finita = titoloUndici(g) === 'Giornata finita';
-  const entrate = finita ? [] : chiEntra(g);
-  const banco = panchina(g), ko = mia.filter(p=>!disponibile(p, g[2]));
+  const banco = panchina(g), ko = mia.filter(p=>!disponibile(p, g[2])), u = undici(g);
   const rep = REPARTI_VISTA.map(([r, nome])=>{
-    const l = banco.filter(p=>p.ruolo === r);
-    return !l.length ? '' : '<div class="gv-rep"><div class="gv-rep-t">'+nome+'</div>'+l.map((p, k)=>rigaVista(p, g, undefined, k + 1)).join('')+'</div>';
+    const t = u[r] || [], l = banco.filter(p=>p.ruolo === r);
+    return !t.length && !l.length ? '' : '<div class="gv-rep"><div class="gv-rep-t">'+nome+'</div>'+
+      (t.length ? '<div class="gv-sez">In campo</div>'+t.map(p=>rigaVista(p, g, 0, 'tit')).join('') : '')+
+      (l.length ? '<div class="gv-sez">In panchina</div>'+l.map((p, k)=>rigaVista(p, g, k + 1, 'res')).join('') : '')+'</div>';
   }).join('');
   const fuori = !ko.length ? '' : '<div class="gv-rep"><div class="gv-rep-t">Fuori</div>'+
     ko.map(p=>'<button type="button" class="gv-riga pc-fuori" data-id="'+p.id+'">'+maglia(p.club)+
       '<span class="gv-chi"><b class="gv-nome">'+cognome(p)+'</b><span class="gv-mo">'+motivoKo(p, g)+'</span></span></button>').join('')+'</div>';
-  const carte = entrate.length ? '<div class="pc-carte">'+entrate.map(x=>cartaEntra(x, g)).join('')+'</div>' : '';
-  const lista = '<div class="carta gv-carta">'+((rep || fuori) ? rep + fuori : '<div class="vuoto">Nessuna riserva.</div>')+'</div>';
-  const panHtml = carte + lista;
+  const panHtml = '<div class="carta gv-carta">'+((rep || fuori) ? rep + fuori : '<div class="vuoto">Nessuna riserva.</div>')+'</div>';
   if(panHtml !== panchinaDisegnata){ panchinaDisegnata = panHtml; box.innerHTML = panHtml; }
 }
 const ZIGZAG = 5;     // % del campo in su e in giù nelle file da cinque
-/* misure sul disegno vero: un nome troppo largo si rimpicciolisce (mai spezzato) e in una fila
-   le targhette sono alte uguali */
+/* misure sul disegno vero: un nome troppo largo si rimpicciolisce (mai spezzato) e dietro alle scritte
+   le linee del campo si spengono */
 function pareggiaTarghe(){
-  const g = [...document.getElementById('campo').querySelectorAll('.gioc')], q = Object.assign({P:1}, MODULI[modulo]);
+  const g = [...document.getElementById('campo').querySelectorAll('.gioc')];
   g.forEach(e=>{
     const nm = e.querySelector('.nm');
     const scritta = document.createRange(); scritta.selectNodeContents(nm);
-    nm.style.fontSize = e.querySelector('.targa').style.minHeight = '';
+    nm.style.fontSize = '';
     for(let px = parseFloat(getComputedStyle(nm).fontSize); px > 8 && scritta.getBoundingClientRect().width > nm.getBoundingClientRect().width + .1; ) nm.style.fontSize = (px -= .5)+'px';
   });
-  let i = 0;
-  for(const r of ['P','D','C','A']){
-    const fila = g.slice(i, i += q[r]);
-    /* a zig-zag le quote sono due: alte uguali fra loro quelle sopra, e fra loro quelle sotto */
-    for(const giu of [false, true]){
-      const pari = fila.filter(e=>e.classList.contains('giu') === giu).map(e=>e.querySelector('.targa'));
-      const alta = Math.max(0, ...pari.map(t=>t.offsetHeight));
-      if(alta) pari.forEach(t=>t.style.minHeight = alta+'px');
-    }
-  }
   const buchi = document.querySelector('#dietro g'), C = document.getElementById('campo'), W = C.clientWidth, H = C.clientHeight;
   /* misure di impaginazione, non di schermo: durante l'entrata le maglie sono in movimento */
   if(buchi && W) buchi.innerHTML = g.map(e=>{
@@ -2995,8 +2937,8 @@ function pareggiaTarghe(){
 if(window.ResizeObserver) new ResizeObserver(pareggiaTarghe).observe(document.getElementById('campo'));
 /* panchina nell'ordine da inserire: nella lega entra il primo panchinaro dello
    stesso ruolo, quindi per ogni ruolo prima chi rende di più */
-function panchina(g){
-  const u = undici(g), scelti = new Set([].concat(u.P,u.D,u.C,u.A).map(p=>p.id));
+function panchina(g, u = undici(g)){
+  const scelti = new Set([].concat(u.P,u.D,u.C,u.A).map(p=>p.id));
   return mia.filter(p=>disponibile(p,g[2]) && !scelti.has(p.id))
             .sort((a,b)=>ORD[a.ruolo]-ORD[b.ruolo] || punteggio(b,g)-punteggio(a,g));
 }
@@ -3033,21 +2975,20 @@ function prospettiva(pos){
 function pianoCampo(){
   const pt = (x,y) => PROSP(x,y).map(v=>v.toFixed(2)).join(','),
         poli = (a,f) => '<polygon points="'+a.map(q=>pt(q[0],q[1])).join(' ')+'" '+f+'/>',
-        tratto = 'fill="none" stroke="#F2FFF4" stroke-opacity=".5" stroke-width="1.1" vector-effect="non-scaling-stroke"',
+        tratto = 'fill="none" stroke="#F7F2E4" stroke-opacity=".28" stroke-width="1.1" vector-effect="non-scaling-stroke"',
         linea = a => '<polyline points="'+a.map(q=>pt(q[0],q[1])).join(' ')+'" '+tratto+'/>',
         /* un arco di ellisse tra due angoli in radianti, nelle misure del campo */
         arco = (x, y, rx, ry, da, a) => Array.from({length:33}, (_, i)=>{ const t = da + (a-da)*i/32; return [x+rx*Math.cos(t), y+ry*Math.sin(t)]; }),
-        punto = y => '<ellipse cx="50" cy="'+y+'" rx=".8" ry=".48" fill="#F2FFF4" fill-opacity=".6"/>',
+        punto = y => '<ellipse cx="50" cy="'+y+'" rx=".8" ry=".48" fill="#F7F2E4" fill-opacity=".36"/>',
         tutto = f => '<rect width="100" height="100" fill="'+f+'"/>';
   let o = '';
   for(let k=0;k<10;k++){
     const y0 = 100*Math.pow(k/10,1.25), y1 = 100*Math.pow((k+1)/10,1.25);
-    o += poli([[-40,y0],[140,y0],[140,y1],[-40,y1]], 'fill="'+(k%2 ? '#1F6A36' : '#19592E')+'"');
+    o += poli([[-40,y0],[140,y0],[140,y1],[-40,y1]], 'fill="'+(k%2 ? '#10321E' : '#0D2B19')+'"');
   }
-  /* il taglio incrociato, appena accennato; poi la luce: dall'alto, e i due fari negli angoli */
-  for(let k=1;k<8;k+=2) o += poli([[4+k*11.5,0],[15.5+k*11.5,0],[15.5+k*11.5,100],[4+k*11.5,100]], 'fill="#fff" fill-opacity=".022"');
-  o += tutto('url(#gFaro)') + tutto('url(#gFondo)') +
-       [6, 94].map(x=>'<ellipse cx="'+x+'" cy="0" rx="34" ry="30" fill="url(#gColpo)"/>').join('');
+  /* il taglio incrociato, appena accennato; poi la luce calda dall'alto e i bordi sfumati */
+  for(let k=1;k<8;k+=2) o += poli([[4+k*11.5,0],[15.5+k*11.5,0],[15.5+k*11.5,100],[4+k*11.5,100]], 'fill="#fff" fill-opacity=".012"');
+  o += tutto('url(#gFaro)') + tutto('url(#gFondo)');
   /* le linee stanno in un gruppo a parte: dietro le targhette si spengono (pareggiaTarghe) */
   o += '<mask id="dietro" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g></g></mask><g mask="url(#dietro)">'+linea([[4,3],[96,3],[96,97],[4,97],[4,3]]) + linea([[4,50],[96,50]]) + linea(arco(50,50,13,9,0,6.2832)) + punto(50);
   /* le due aree, con area piccola, dischetto, lunetta e angoli */
@@ -3120,8 +3061,8 @@ function percheRischio(p, g){
    preferisce uno dei due. Le frasi dicono solo numeri dei dati, a un decimale */
 const RUOLI_TESTA = ['P','D','C','A'];
 const deci = x => Math.round(x*10);   // i decimi: 6,54 e 6,46 sono entrambi 6,5
-function cambiDi(g){
-  const u = undici(g), pan = panchina(g), fine = (p, q) => finalePartita(p.club, g[1]) && finalePartita(q.club, g[1]);
+function cambiDi(g, u = undici(g)){
+  const pan = panchina(g, u), fine = (p, q) => finalePartita(p.club, g[1]) && finalePartita(q.club, g[1]);
   const coppie = [];
   RUOLI_TESTA.forEach(r=>{
     const A = (u[r]||[]).filter(p=>motivoCampo(p,g).stato).sort((a,b)=>punteggio(a,g)-punteggio(b,g)),
@@ -3141,8 +3082,8 @@ function cambiDi(g){
 }
 /* chi entra per chi: per ogni ruolo con titolari a rischio, il primo panchinaro entra per tutti
    i titolari a rischio del ruolo; con due o più a rischio, il secondo «se mancano tutti e due» */
-function chiEntra(g){
-  const u = undici(g), pan = panchina(g), out = [];
+function chiEntra(g, u = undici(g)){
+  const pan = panchina(g, u), out = [];
   RUOLI_TESTA.forEach(r=>{
     const A = (u[r]||[]).filter(p=>motivoCampo(p,g).stato).sort((a,b)=>punteggio(a,g)-punteggio(b,g)),
           B = pan.filter(q=>q.ruolo===r);
@@ -3164,6 +3105,7 @@ function confronto(p, q, g){
   const meglioNum = (a, b) => a==null || b==null || a===b ? null : a>b ? 'a' : 'b';
   const ap = gi(p), aq = gi(q), ua = andamento(p).slice(-4).map(s=>s.v ? s.v[1] : null), ub = andamento(q).slice(-4).map(s=>s.v ? s.v[1] : null);
   const dietro = p.ruolo==='P' || p.ruolo==='D';
+  const scelta = sceltaSu(p, g), sua = scelta && (scelta.fuori===q || scelta.dentro===q) ? scelta : null;   // solo la coppia scelta
   /* quale spiega la scelta: prima il voto di chi sta in campo, poi l'atteso (base o partita), poi la titolarità */
   let key = null;
   if(dietro && inCampo && vp && vq && punteggio(p, g) < punteggio(q, g) && deci(vp.media) > deci(vq.media)) key = 'voto';
@@ -3184,6 +3126,7 @@ function confronto(p, q, g){
     {k:'contro', a:fp ? {club:fp.avv, casa:fp.campo==='casa'} : null, b:fq ? {club:fq.avv, casa:fq.campo==='casa'} : null,
      meglio:fp && fq && Math.abs(fp.delta-fq.delta) >= 0.2-1e-9 ? (fp.delta>fq.delta ? 'a' : 'b') : null}
   ];
+  if(sua) key = null;
   if(key==='voto') righe.push({k:'voto', a:num(vp.media), b:num(vq.media), meglio:'a'});
   if(key){ const i = righe.findIndex(r=>r.k===key); righe.unshift(...righe.splice(i, 1)); }
   let titoloOut = 'Si equivalgono';
@@ -3200,6 +3143,8 @@ function confronto(p, q, g){
   if(key==='voto'){ titoloOut = titCon('alza il voto in difesa', 'Alza il voto in difesa');
     pieni.push('Con la difesa a quattro contano i voti alti: da lui ci si aspetta '+num(vp.media)+', da '+cognome(q)+' '+num(vq.media)+'.'); }
   if(!key) pieni.push('Nessun dato da solo li separa.');
+  /* c'è di mezzo una scelta dell'utente: nessun motivo che la faccia passare per una preferenza di Jarvis */
+  if(sua){ titoloOut = 'Scelta tua'; pieni.length = 0; pieni.push('Jarvis schiererebbe '+cognome(sua.fuori)+'.'); }
   if(motivoCampo(p, g).stato) pieni.push('Se non gioca, entra '+cognome(q)+'.');
   return {righe, titolo:titoloOut, testo:pieni.join(' '), decisiva:key};
 }
@@ -3233,6 +3178,192 @@ function boxConfronto(p, q, g){
   }).join('');
   return '<div class="tat-verdetto"><div class="tat-titolo">'+c.titolo+'</div><p class="tat-testo">'+c.testo+'</p></div>'+
     '<div class="tat-righe">'+righe+'</div>';
+}
+/* «Schierala così»: la risposta in alto. Prima i titolari a rischio, poi le scelte vicine; le righe
+   seguono il consiglio (la formazione si passa come argomento), così restano ferme mentre si sceglie */
+function contro(p, g){ const m = avversarioClub(p.club, g[1]); return m ? m.avv+(m.casa ? ' in casa' : ' fuori') : ''; }
+/* un ballottaggio al massimo per titolare: la riserva sana con la differenza (col segno) di fantavoto
+   atteso più bassa, fino a .15; le riserve già usate nei rischi non ricompaiono */
+function scelteVicine(g, u){
+  const pan = panchina(g, u), att = p => { const a = attesoModello('fantavoto', p, g); return a ? a.media : null; };
+  const sano = p => !motivoCampo(p, g).stato && !finalePartita(p.club, g[1]) && att(p) != null;
+  const usate = new Set(cambiDi(g, u).filter(c=>motivoCampo(c.p, g).stato).map(c=>c.q));
+  chiEntra(g, u).filter(x=>x.insieme).forEach(x=>usate.add(x.q));
+  const out = [];
+  RUOLI_TESTA.forEach(r=>(u[r]||[]).filter(sano).forEach(p=>{
+    const c = pan.filter(q=>q.ruolo===r && sano(q) && !usate.has(q)).map(q=>({p, q, d:att(p)-att(q)}))
+      .filter(x=>x.d <= .15).sort((a,b)=>a.d-b.d)[0];
+    if(c) out.push(c);
+  }));
+  return out.sort((a,b)=>a.d-b.d);
+}
+/* la riserva ha il fantavoto atteso più alto: si dice, e poi cosa la supera nel consiglio (punteggio:
+   titolarità; in porta e difesa col modificatore anche il voto). Se non si ricava, niente motivo */
+function percheResta(p, q, g, va, vb){
+  const dietro = p.ruolo==='P' || p.ruolo==='D', fp = forza(p, g), fq = forza(q, g);
+  let t = cognome(q)+' ha il fantavoto atteso più alto: '+num(vb)+' contro '+num(va);
+  if(fp && fq && num(fp.val)!==num(fq.val) && (dietro ? fq.val < fp.val : fq.val > fp.val))
+    t += ', e '+conArticolo(fq.avv)+' '+(dietro ? 'segna meno' : 'subisce di più')+' ('+num(fq.val)+' a partita '+(fq.campo==='casa' ? 'in casa' : 'fuori')+')';
+  t += '.';
+  const tp = titolarita(p, g), tq = titolarita(q, g), a = votoAtteso(p, g), b = votoAtteso(q, g);
+  if(punteggio(p, g) > punteggio(q, g) && tp && tq && tp.perc > tq.perc)
+    t += ' Jarvis tiene '+cognome(p)+': '+(tp.stato==='s' ? 'stimato' : 'è dato')+' titolare '+alPerc(tp.perc)+', '+cognome(q)+' '+alPerc(tq.perc)+'.';
+  else if(dietro && conModificatore(modulo) && a && b && num(a.media)!==num(b.media) && a.media > b.media)
+    t += ' Jarvis tiene '+cognome(p)+' per il voto in difesa: '+num(a.media)+' contro '+num(b.media)+'.';
+  return t;
+}
+/* il pro e il contro di un ballottaggio: gol dell'avversario a partita (forza().val) contro il voto
+   atteso in porta (votoAtteso) e il fantavoto atteso altrove (attesoModello). Senza dato la frase si accorcia */
+function percheScelta(p, q, g){
+  const fa = attesoModello('fantavoto', p, g), fb = attesoModello('fantavoto', q, g);
+  if(fa && fb && fb.media > fa.media && num(fa.media) !== num(fb.media)) return percheResta(p, q, g, fa.media, fb.media);
+  const P = p.ruolo==='P', dietro = P || p.ruolo==='D';
+  const atteso = x => { const a = P ? votoAtteso(x, g) : attesoModello('fantavoto', x, g); return a && Number.isFinite(a.media) ? a.media : null; };
+  const gol = x => { const f = forza(x, g); return f && Number.isFinite(f.val) ? f : null; };
+  const fp = gol(p), fq = gol(q), vp = atteso(p), vq = atteso(q), cosa = P ? 'voto' : 'fantavoto';
+  const il = f => conArticolo(f.avv), Il = f => il(f).replace(/^./, c=>c.toUpperCase());
+  const verbo = dietro ? 'segna' : 'subisce';
+  /* +1: la partita è meglio per p, -1: per q, 0: pari (al decimale che si legge) */
+  const partita = !fp || !fq ? null : num(fp.val)===num(fq.val) ? 0 : (dietro ? fp.val < fq.val : fp.val > fq.val) ? 1 : -1;
+  const resa = vp===null || vq===null ? null : num(vp)===num(vq) ? 0 : vp > vq ? 1 : -1;
+  const frasePartita = () => { const [a, b] = partita > 0 ? [fp, fq] : [fq, fp];
+    return Il(a)+' '+verbo+(dietro ? ' meno' : ' di più')+' ('+num(a.val)+' a partita '+(a.campo==='casa' ? 'in casa' : 'fuori')+')'; };
+  const fraseResa = () => { const [x, a, b] = resa > 0 ? [p, vp, vq] : [q, vq, vp];
+    return 'da '+cognome(x)+' ci si aspetta un '+cosa+' più alto: '+num(a)+' contro '+num(b); };
+  const Maiusc = t => t.replace(/^./, c=>c.toUpperCase());
+  if(partita === null) return resa === null ? '' : resa ? Maiusc(fraseResa())+'.' : Maiusc(cosa)+' atteso uguale: '+num(vp)+'.';
+  if(resa === null) return partita ? frasePartita()+'.' : 'Gli avversari '+(dietro ? 'segnano' : 'subiscono')+' uguale ('+num(fp.val)+' a partita).';
+  if(partita && resa && partita !== resa) return frasePartita()+', ma '+fraseResa()+'.';
+  if(partita && resa){ const [x, a, b, va, vb] = resa > 0 ? [p, fp, fq, vp, vq] : [q, fq, fp, vq, vp];
+    return 'Meglio in tutto '+cognome(x)+': '+il(a)+' '+verbo+' '+num(a.val)+' a partita contro '+num(b.val)+', '+cosa+' atteso '+num(va)+' contro '+num(vb)+'.'; }
+  if(partita) return frasePartita()+'; '+cosa+' atteso uguale: '+num(vp)+'.';
+  const pari = 'Gli avversari '+(dietro ? 'segnano' : 'subiscono')+' uguale ('+num(fp.val)+' a partita)';
+  return resa ? pari+'; '+fraseResa()+'.' : pari+', '+cosa+' atteso uguale: '+num(vp)+'.';
+}
+let riAperta = null, riAltri = false, riDisegnata = '';
+/* chi ha già giocato non si scambia più: una scelta che lo riguarda resta com'è */
+const haGiocato = (p, g) => {       // finita, o già iniziata (senza orario non è iniziata)
+  if(!p) return false;
+  const ora = oraPartita(p.club, g[1]);
+  return !!finalePartita(p.club, g[1]) || !!ora && ora <= oggi();
+};
+function casiRisposta(g, u, attive){
+  const bloccati = new Set([...attive].filter(x=>x.some(p=>haGiocato(p, g))).flat());
+  const ferma = p => haGiocato(p, g) || bloccati.has(p);      // si toglie prima di raggruppare e di contare
+  const perRiserva = new Map();
+  cambiDi(g, u).filter(c=>motivoCampo(c.p, g).stato && !ferma(c.p) && !ferma(c.q)).forEach(({p, q})=>perRiserva.set(q, (perRiserva.get(q) || []).concat(p)));
+  const entra = chiEntra(g, u);
+  const rischi = [...perRiserva].map(([q, A])=>{
+    const poi = entra.find(x=>x.insieme && x.q.ruolo === q.ruolo && !ferma(x.q));
+    const perche = A.map(p=>{ const d = percheRischio(p, g); return cognome(p)+': '+motivoCampo(p, g).t+(d ? ' ('+d+')' : ''); }).join('. ')+'.'+
+      (poi ? ' Se mancano tutti e due, poi '+cognome(poi.q)+'.' : '');
+    return {k:'r'+q.id, A, q, rischio:true, perche};
+  });
+  const vicine = scelteVicine(g, u).filter(x=>!ferma(x.p) && !ferma(x.q)).slice(0, Math.max(0, 6 - rischi.length))
+    .map(({p, q})=>({k:'s'+p.id, A:[p], q, rischio:false, perche:percheScelta(p, q, g)}));
+  return rischi.concat(vicine);
+}
+function casoHtml(c, g, attive){
+  const sigla = p => { const m = avversarioClub(p.club, g[1]); return m ? 'vs '+m.avv.slice(0,3).toUpperCase() : ''; };
+  const tua = p => !c.A.includes(p) && c.A.some(a=>attive.get(a) === p);
+  /* riga doppia: chi dei due esce per scelta si spegne, e il sostituto dice al posto di chi */
+  const esce = c.A.length > 1 ? c.A.find(a=>attive.get(a) === c.q) : null;
+  const entrati = [...attive.values()];
+  const lato = (p, maglie) => {
+    const scelta = !tua(p) ? '' : '<em>'+(esce ? 'per '+cognome(esce) : 'scelta tua')+'</em>';
+    const sotto = [c.rischio ? '' : sigla(p), scelta].filter(Boolean).join(' · ');
+    const punto = c.rischio && c.A.includes(p) && p !== esce || entrati.includes(p) && motivoCampo(p, g).stato;
+    return '<span class="ri-lato'+(tua(p) ? ' tua' : p === esce ? ' fuori' : '')+'">'+(maglie ? maglia(p.club) : '')+'<span class="ri-n"><b>'+cognome(p)+
+      (punto ? '<i class="ri-punto" role="img" aria-label="in dubbio"></i>' : '')+'</b>'+
+      (sotto ? '<small>'+sotto+'</small>' : '')+'</span></span>';
+  };
+  const aperta = riAperta === c.k;
+  const sinistra = c.A.length === 1 ? lato(c.A[0], true)
+    : '<span class="ri-lato">'+c.A.map((p, i)=>(i ? '<span class="ri-mezzo">e</span>' : '')+lato(p, false)).join('')+'</span>';
+  const riga = '<button type="button" class="ri-riga" data-riga="'+c.k+'" aria-expanded="'+aperta+'">'+sinistra+
+    '<span class="ri-mezzo">'+(c.rischio ? '→' : 'o')+'</span>'+lato(c.q, true)+'<span class="ri-fr" aria-hidden="true">›</span></button>';
+  let det = '';
+  if(aperta){
+    const gio = p => {
+      const a = attesoModello('fantavoto', p, g), t = titolarita(p, g), c100 = !!t && Number.isFinite(t.perc);
+      return '<button type="button" class="ri-gio" data-id="'+p.id+'"><span><b>'+cognome(p)+'</b><small>'+contro(p, g)+'</small></span>'+
+        '<span><b>'+(a ? num(a.media) : '—')+'</b><small>atteso</small></span>'+
+        '<span><b>'+(c100 ? t.perc+'%' : '—')+'</b><small>'+(!c100 ? 'non si sa' : t.stato==='c' ? 'panchina' : 'titolare')+'</small></span></button>';
+    };
+    const tasto = (p, q, acceso) => '<button type="button" data-scegli="'+p.id+':'+q.id+'" aria-pressed="'+acceso+'">'+cognome(q)+'</button>';
+    /* il sostituto è già in campo per un'altra scelta: sceglierlo qui la annulla, e si dice prima */
+    const altro = [...attive.keys()].find(x=>attive.get(x) === c.q), avviso = altro && c.A.some(a=>a !== altro)
+      ? '<p class="ri-perche">'+cognome(c.q)+' è già in campo al posto di '+cognome(altro)+': se lo metti al posto di '+c.A.filter(a=>a !== altro).map(cognome).join(' o ')+', rientra '+cognome(altro)+'.</p>' : '';
+    det = '<div class="ri-det">'+c.A.concat(c.q).map(gio).join('')+(c.perche ? '<p class="ri-perche">'+c.perche+'</p>' : '')+avviso+
+      c.A.map(p=>'<div class="ri-tasti">'+tasto(p, p, !attive.has(p))+tasto(p, c.q, attive.get(p) === c.q)+'</div>').join('')+'</div>';
+  }
+  return '<div class="ri-caso'+(c.rischio ? '' : ' scelta')+(c.A.length > 1 ? ' doppia' : '')+'">'+riga+det+'</div>';
+}
+function renderRisposta(g){
+  const box = document.getElementById('risposta');
+  if(!box) return;
+  const sc = scadenza(g), ms = sc ? sc-oggi() : 0;
+  const gg = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
+  const manca = gg ? gg+(gg===1 ? ' giorno e ' : ' giorni e ')+h+(h===1 ? ' ora' : ' ore') : h+' h '+m+' min';
+  const quandoBreve = sc && sc.toLocaleString('it-IT',{weekday:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}).replace(',','');
+  const scad = !sc ? 'scadenza: '+(D.orari ? 'orario non ancora ufficiale' : 'orari non disponibili') : ms>0 ? 'entro '+quandoBreve+' · '+manca : 'formazione chiusa';
+  const u = undiciConsiglio(g), attive = scelteAttive(g, u);
+  const casi = casiRisposta(g, u, attive), altri = casi.length - 4;
+  if(altri <= 0) riAltri = false;
+  if(!casi.some(c=>c.k === riAperta)) riAperta = null;
+  const mostra = riAltri ? casi : casi.slice(0,4);
+  const piede = (altri > 0 ? '<button type="button" data-altri aria-expanded="'+riAltri+'">'+(riAltri ? 'Meno' : altri === 1 ? 'Un altro ballottaggio' : 'Altri '+altri+' ballottaggi')+'</button>' : '')+
+    ([...attive].some(x=>!x.some(p=>haGiocato(p, g))) ? '<button type="button" data-torna>Torna al consiglio</button>' : '');
+  const html = '<div class="carta ri"><div class="ri-testa"><h2 class="ri-t">Schierala così</h2><span class="ri-sc" id="ri-sc"></span></div>'+
+    (mostra.map(c=>casoHtml(c, g, attive)).join('') || '<div class="ri-zero">Nessun dubbio</div>')+
+    (piede ? '<div class="ri-piede">'+piede+'</div>' : '')+'</div>';
+  if(html !== riDisegnata){
+    const attivo = document.activeElement;
+    const sel = attivo && box.contains && box.contains(attivo) && attivo.dataset ? selRisposta(attivo) : '';
+    riDisegnata = html; box.innerHTML = html;
+    if(sel) fuocoRisposta(box, sel);
+  }
+  const elS = document.getElementById('ri-sc');
+  elS.textContent = scad;
+  elS.classList.toggle('ambra', ms>0 && ms<864e5);
+}
+/* il fuoco dentro la carta: lo stesso tasto, se c'è ancora; se no la prima riga, o la carta */
+function selRisposta(b){
+  const d = b.dataset;
+  return d.riga ? '[data-riga="'+d.riga+'"]' : d.scegli ? '[data-scegli="'+d.scegli+'"]' : d.id ? '[data-id="'+d.id+'"]' :
+    b.hasAttribute('data-altri') ? '[data-altri]' : '[data-torna]';
+}
+function fuocoRisposta(box, sel){
+  if(!box.querySelector) return null;
+  const el = box.querySelector(sel) || box.querySelector('[data-riga]');
+  if(!el) box.setAttribute('tabindex', '-1');
+  (el || box).focus({preventScroll:true});
+  return el;
+}
+function toccaRisposta(ev){
+  const b = ev.target.closest('button');
+  if(!b) return;
+  if(b.dataset.id) return apriGiocatore(+b.dataset.id);
+  const g = prossima(), k = b.dataset.riga, scegli = b.dataset.scegli;
+  const sel = selRisposta(b), altri = b.hasAttribute('data-altri'), torna = !k && !scegli && !altri;
+  /* «Torna al consiglio» sparisce col tocco: resta ferma la barra del modulo, col campo sotto */
+  const fermo = () => (torna ? document.getElementById('viste-barra') : null);
+  const prima = (fermo() || b).getBoundingClientRect().top;
+  if(k) riAperta = riAperta === k ? null : k;
+  else if(scegli){
+    const [p, q] = scegli.split(':').map(Number);
+    const s = leggiScelte(g).filter(([a, c])=>a !== p && c !== q);     // la stessa riserva mai due volte in campo
+    if([p, q].some(id=>haGiocato(mia.find(x=>x.id===id), g))) return renderGiornata();     // fischio d'inizio arrivato con la riga ancora a schermo
+    if(p !== q) s.push([p, q]);
+    salvaScelte(g, s);
+  } else if(altri){ riAltri = !riAltri; if(!riAltri) riAperta = null; }
+  else salvaScelte(g, leggiScelte(g).filter(x=>x.some(id=>haGiocato(mia.find(p=>p.id===id), g))));
+  renderGiornata();
+  const dopo = fuocoRisposta(document.getElementById('risposta'), sel);
+  if(dopo && k && riAperta === k) dopo.nextElementSibling.classList.add('nuovo');
+  /* ciò che sta sotto il dito resta fermo, anche se si chiude una riga sopra */
+  const ancora = fermo() || dopo;
+  if(ancora) window.scrollBy({top:ancora.getBoundingClientRect().top - prima, behavior:'instant'});
 }
 function focusTabTesta(box){
   const tab = box && box.querySelector ? box.querySelector('.tat-tab[aria-selected="true"]') : null;
@@ -3282,13 +3413,15 @@ function postoVuoto(r, pos, i){
 }
 function cella(p, g, pos, i, entrati){
   const m = avversarioClub(p.club, g[1]), {t, stato, entra} = etichettaCampo(p, g, entrati), chi = cognome(p);
+  const finita = !stato && !entra && t.startsWith('finita ');
+  const sotto = (stato || entra || finita)
+    ? '<span class="av2'+(entra ? ' ok' : finita ? ' fin' : '')+'">'+t+'</span>' : '';
+  const avv = m ? '<span class="cx">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b><i>'+(m.casa ? 'casa' : 'fuori')+'</i></span>' : '';
   return '<button class="gioc'+(pos.w<19?' stretta':'')+(pos.giu?' giu':'')+'" data-id="'+p.id+'" aria-label="'+
-    [chi, m ? 'contro '+conArticolo(m.avv) : '', t].filter(Boolean).join(', ')+
+    [chi, m ? 'contro '+conArticolo(m.avv)+(m.casa ? ' in casa' : ' fuori casa') : '', t].filter(Boolean).join(', ')+
     '" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+';--sc:'+pos.sc.toFixed(2)+'">'+
-    '<span class="sagoma"><span class="ombra"></span>'+magliaGrande(p.club)+
-      (m ? '<span class="av">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b></span>' : '')+'</span>'+
-    '<span class="targa"><span class="nm'+(chi.length>9?' lungo':'')+'">'+chi+'</span>'+
-      (t ? '<span class="'+(entra ? 'st ok' : stato ? 'st' : 'mo')+'">'+t+'</span>' : '')+'</span>'+
+    '<span class="sagoma"><span class="ombra"></span>'+magliaGrande(p.club)+(stato ? '<span class="segno" aria-hidden="true">!</span>' : '')+'</span>'+
+    '<span class="targa"><span class="nm'+(chi.length>9?' lungo':'')+'">'+chi+'</span>'+sotto+avv+'</span>'+
   '</button>';
 }
 
@@ -3334,7 +3467,7 @@ function vociKo(p, g){
   if(m && !p.via) voci.push(['Salta', pieno(m.casa ? p.club+' – '+m.avv : m.avv+' – '+p.club, o ? oraBreve(o) : '')]);
   /* se non fosse fuori: il suo fantavoto atteso contro il meno forte dei titolari del suo ruolo */
   if(p.team === ME && !p.via){
-    const u = undici(g), stima = x => { const a = attesoModello('fantavoto', x, g); return a ? a.media : fmStimata(x); };
+    const u = undiciConsiglio(g), stima = x => { const a = attesoModello('fantavoto', x, g); return a ? a.media : fmStimata(x); };
     const ultimo = (u[p.ruolo] || []).slice().sort((a, b)=>stima(a) - stima(b))[0];
     if(ultimo) voci.push(['Senza l\'assenza', pieno(stima(p) > stima(ultimo) ? 'sarebbe tra i titolari' : 'resterebbe in panchina',
       'atteso '+num(stima(p))+' contro '+num(stima(ultimo))+' di '+ultimo.nome)]);
@@ -3470,7 +3603,7 @@ function stemma(nome){
 function sfidaDati(g){
   const av = avversarioLega(g);
   const somma = u => [].concat(u.P,u.D,u.C,u.A).reduce((s,p)=>s+punteggio(p,g), 0);
-  const mio = undiciDi(mia, g, modulo);
+  const mio = undici(g);
   const rosaLoro = players.filter(p=>p.team===av.nome);
   const conMod = (u, m) => { if(!conModificatore(m) || !u.P.length || u.D.length < 4) return 0;
                              const x = modificatoreAtteso(u.P[0], u.D, SIMULAZIONI_SCELTA, g); return x ? x.atteso : 0; };
@@ -3509,6 +3642,7 @@ function golDa(tot){
   return n;
 }
 let CAMPIONI_FV = {}, SFIDE = {};
+const chiaveSfida = g => g[0]+':'+modulo+[...scelteAttive(g)].map(([p, q])=>':'+p.id+'>'+q.id).join('')+(CALCOLO_VECCHIO ? ':prima' : '');
 /* fantavoti simulati di un giocatore: voto (arrotondato a mezzi punti, come esce) più i
    bonus, con media e ampiezza che rendono giusti il fantavoto atteso e il suo ballo */
 function campioneFantavoti(p, n, g){
@@ -3556,7 +3690,7 @@ function esitoSfida(tMio, tLoro){
 }
 function probabilitaSfida(g){
   if(!D.mod) return null;
-  const chiave = g[0] + ':' + modulo + (CALCOLO_VECCHIO ? ':prima' : '');
+  const chiave = chiaveSfida(g);
   if(chiave in SFIDE) return SFIDE[chiave];
   const s = sfidaDati(g), n = SIMULAZIONI;
   const tm = totaliSquadra(s.mio.u, g, n), tl = totaliSquadra(s.loro.u, g, n);
@@ -3668,7 +3802,7 @@ const normNome = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,
    Si accoppiano per giornata di Serie A (le giornate di lega sono sfalsate: G8 = BF 4, QI 3) */
 function salvaBloccoLega(g){
   try{
-    const s = sfidaDati(g), ps = SFIDE[g[0]+':'+modulo+(CALCOLO_VECCHIO ? ':prima' : '')];
+    const s = sfidaDati(g), ps = SFIDE[chiaveSfida(g)];
     const lista = u => [].concat(u.P, u.D, u.C, u.A).map(p=>[p.ruolo, p.nome, p.club]);
     localStorage.setItem('jarvis-sfida-'+(LEGA && LEGA.id || ''), JSON.stringify({sa:g[1], g:g[0], id:LEGA && LEGA.id || '', lega:LEGA && LEGA.nome || '',
       squadra:ME, avv:s.avv, modulo, loroModulo:s.loro.modulo, vero:!!s.loro.vero, io:lista(s.mio.u), loro:lista(s.loro.u),
@@ -3784,7 +3918,7 @@ function dossierDi(g, dubbio){
     'Regole: moduli '+Object.keys(MODULI).join(', ')+' · modificatore difesa solo con almeno 4 difensori, portiere incluso · gol a '+SOGLIE_GOL.slice(0,5).join(', ')+'…',
     '',
     'Moduli (valore atteso, * = consigliato): '+moduli,
-    'Il mio undici '+modulo+(modulo===cons ? ' (consigliato)' : ' (scelto nell\'app; il consigliato è '+cons+')')+':',
+    'Il mio undici '+modulo+(modulo===cons ? ' (consigliato)' : ' (scelto nell\'app; il consigliato è '+cons+')')+(scelteAttive(g).size ? ', con le mie scelte' : '')+':',
     tutti(u).map(riga).join('\n'),
     d ? 'Difesa: modificatore atteso '+(d.m.atteso>=0.05 ? '+' : '')+num(d.m.atteso)+', fascia più probabile '+etichettaFascia(d.alta.bonus)+' ('+pc(d.alta.prob)+')' : '',
     (()=>{ const sq = D.news && D.news.squadre || {}, club = [...new Set(tutti(u).map(p=>p.club))].filter(c=>sq[c] && sq[c].length);
@@ -3836,7 +3970,7 @@ function renderRagiona(g){
 function oraPartita(club, sa){
   const o = D.orari && D.orari[String(sa)];
   const m = o && o.ufficiale && o.partite && o.partite.find(x=>x[0]===club || x[1]===club);
-  return m ? new Date(m[2]) : null;
+  return m && m[2] ? new Date(m[2]) : null;
 }
 /* risultato della partita del club, se è finita (gol in orari.json dal 28/10/2026): «1–3», casa prima */
 function finalePartita(club, sa){
@@ -4592,6 +4726,13 @@ function fraseGiocatore(p, g){
   if(fin) return {t:'Finita '+fin, cls:'', mo:''};
   const u = undici(g), mc = motivoCampo(p, g);
   const maiusc = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  const sua = sceltaSu(p, g);
+  if(sua && p === sua.dentro){
+    if(!mc.stato) return {t:'Gioca, scelta tua', cls:'ok', mo:''};
+    const d = percheRischio(p, g);
+    return {t:'Gioca, scelta tua', cls:'rischio', mo:maiusc(mc.t)+(d ? ': '+d : '')};
+  }
+  if(sua) return {t:'In panchina, scelta tua', cls:'pan scelta', mo:'Jarvis lo schiererebbe'};
   if([].concat(u.P, u.D, u.C, u.A).includes(p)){
     if(!mc.stato) return {t:'Gioca', cls:'ok', mo:maiusc(mc.t)};
     return {t:maiusc(mc.t)+', ma rischialo', cls:'rischio', mo:maiusc(percheRischio(p, g))};
@@ -4816,7 +4957,7 @@ function avvisi(g){
   /* chi salta o torna in dubbio: gli stati li tiene il giro delle notifiche in consigli.json, rispetto al modulo
      consigliato; «n» conta le volte, così la seconda ha un codice suo. Senza stati, solo l'undici di adesso */
   const voce = D.consigli && D.consigli[String(g[0])], stati = voce && voce.stati;
-  const scelti = [].concat(...Object.values(stati && MODULI[voce.modulo] ? undiciDi(mia, g, voce.modulo) : undici(g)));
+  const scelti = [].concat(...Object.values(stati && MODULI[voce.modulo] ? undiciDi(mia, g, voce.modulo) : undiciConsiglio(g)));
   const livello = stati && sc && sc>ora && sc-ora < 24*3600000 ? 'urgente' : 'attenzione';
   const volte = e => !e ? 1 : Math.max(1, (e.n || 0) + (e.s==='ok' && sc && sc>ora ? 1 : 0));   // a scadenza passata nessun codice nuovo
   const inForse = (p, c)=>{
@@ -5161,7 +5302,8 @@ function toccaGiocatore(ev){
   const n = t ? t.closest('[data-id]') : null;
   if(n) apriGiocatore(+n.dataset.id);
 }
-['avviso-salta','campo','lista','sfida','quando','panchina','rosa'].forEach(id=>{ document.getElementById(id).onclick = toccaGiocatore; });
+['avviso-salta','campo','sfida','quando','panchina','rosa'].forEach(id=>{ document.getElementById(id).onclick = toccaGiocatore; });
+document.getElementById('risposta').onclick = toccaRisposta;
 document.getElementById('testa').onclick = ev=>{
   const t = ev.target && ev.target.closest ? ev.target : null;
   const tab = t ? t.closest('[data-tab-id]') : null;
@@ -5271,7 +5413,7 @@ if(typeof window.addEventListener==='function'){
     lente.style.transform = 'translateX('+qui*100+'%)';
   });
   /* pulsanti di vetro: si illuminano nel punto in cui li tocchi */
-  const LUMINOSI = '.aggiorna, .countdown a.ics, .chiudi, .campanella';
+  const LUMINOSI = '.aggiorna, a.ics, .chiudi, .campanella';
   document.addEventListener('pointerdown', e=>{
     const b = e.target && e.target.closest ? e.target.closest(LUMINOSI) : null;
     if(!b) return;

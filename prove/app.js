@@ -45,7 +45,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     addEventListener() {}, click() {}, focus() {}, blur() {}, querySelectorAll: () => [],
     offsetHeight: 0, getBoundingClientRect() { return { top: 0, bottom: 0 }; }
   });
-  const vb = ['campo', 'lista', 'panchina'].map(v => {
+  const vb = ['campo', 'panchina'].map(v => {
     const b = nodo('_vb_' + v); b.dataset.vista = v; return b;
   });
   const ctx = {
@@ -98,14 +98,15 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'get players(){return players},get STIME(){return STIME},get CALCOLO_VECCHIO(){return CALCOLO_VECCHIO},' +
     'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
-    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,luceClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,cambiDi,confronto,chiEntra,conArticolo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA},' +
+    'apriGiocatore,chiudiFogli,saltiAttivi,undiciConsiglio:typeof undiciConsiglio==="function"?undiciConsiglio:null,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,luceClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,cambiDi,confronto,chiEntra,conArticolo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA},' +
     'titoloUndici:typeof titoloUndici==="function"?titoloUndici:null,rigaVista:typeof rigaVista==="function"?rigaVista:null,scegliVista:typeof scegliVista==="function"?scegliVista:null,toggleModuli:typeof toggleModuli==="function"?toggleModuli:null,' +
     'boxConfronto:typeof boxConfronto==="function"?boxConfronto:null,renderTesta:typeof renderTesta==="function"?renderTesta:null,scegliTesta:typeof scegliTesta==="function"?scegliTesta:null,' +
-    'percheRischio:typeof percheRischio==="function"?percheRischio:null,alPerc:typeof alPerc==="function"?alPerc:null,vociKo:typeof vociKo==="function"?vociKo:null,' +
+    'percheResta,' +
+    'percheRischio:typeof percheRischio==="function"?percheRischio:null,alPerc:typeof alPerc==="function"?alPerc:null,vociKo:typeof vociKo==="function"?vociKo:null,cella:typeof cella==="function"?cella:null,postoVuoto:typeof postoVuoto==="function"?postoVuoto:null,' +
     'get testaId(){return typeof testaId!=="undefined"?testaId:null},' +
     'get vistaGiornata(){return typeof vistaGiornata!=="undefined"?vistaGiornata:null},get moduliAperti(){return typeof moduliAperti!=="undefined"?moduliAperti:null}};', ctx);
   await new Promise(r => setTimeout(r, 50));
-  if (attendi && el['cd'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
+  if (attendi && el['ics'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
   return { t: ctx.__t, el, doc: ctx.document, win: ctx };
 }
 
@@ -116,10 +117,6 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   let g = t.prossima();
   verifica('giornata di lega 1 (Serie A 5)', g[0] === 1 && g[1] === 5, 'G' + g[0] + ' / SA ' + g[1]);
   verifica('scadenza ven 18 set 20:30 ora italiana', t.scadenza(g).toISOString() === '2026-09-18T18:30:00.000Z', t.quando(t.scadenza(g)));
-  verifica('conto alla rovescia', el.cdt.textContent === '5 giorni 8h', el.cdt.textContent);
-  verifica('dettaglio sotto il conto', el.cdq.textContent.includes('Monza-Sassuolo'), el.cdq.textContent);
-  verifica('etichetta', el.cdk.textContent === 'Schieri la formazione entro', el.cdk.textContent);
-  verifica('non urgente a 5 giorni', !el.cd.classList.contains('urgente'));
   const u = t.undici(g), n = u.P.length + u.D.length + u.C.length + u.A.length;
   verifica('undici completo, difesa a 4', n === 11 && u.D.length === 4, n + ' giocatori, ' + u.D.length + ' difensori');
   verifica('date dei dati leggibili in intestazione', !/Invalid/.test(el.stamp.textContent), el.stamp.textContent);
@@ -127,15 +124,12 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
 
   console.log('\n2. Venerdì 18 settembre, 20:00 (mezz\'ora alla scadenza)');
   ({ t, el } = await avvia({ adesso: '2026-09-18T20:00:00+02:00' }));
-  verifica('conto alla rovescia', el.cdt.textContent === '0h 30m', el.cdt.textContent);
-  verifica('urgente', el.cd.classList.contains('urgente'));
+  verifica('scadenza ancora aperta a mezz\'ora', t.scadenza(t.prossima()) - new Date('2026-09-18T20:00:00+02:00') === 1800000);
 
   console.log('\n3. Venerdì 18 settembre, 20:31 (scaduta, giornata in corso)');
   ({ t, el } = await avvia({ adesso: '2026-09-18T20:31:00+02:00' }));
   g = t.prossima();
   verifica('resta la giornata 1', g[0] === 1, 'G' + g[0]);
-  verifica('etichetta "Formazione chiusa"', el.cdk.textContent === 'Formazione chiusa', el.cdk.textContent);
-  verifica('testo "chiusa"', el.cdt.textContent === 'chiusa', el.cdt.textContent);
 
   // ultima partita della SA 5: Milan-Lecce dom 20/9 18:45 UTC; la giornata cambia 2 ore dopo
   console.log('\n4. Cambio di giornata attorno all\'ultima partita');
@@ -164,13 +158,11 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   g = t.prossima();
   verifica('è la giornata con la Serie A 13', g[1] === 13, 'G' + g[0] + ' / SA ' + g[1]);
   verifica('nessuna scadenza inventata', t.scadenza(g) === null);
-  verifica('messaggio', el.cdt.textContent === 'orario non ancora ufficiale', el.cdt.textContent);
-  verifica('non urgente', !el.cd.classList.contains('urgente'));
 
   console.log('\n7. orari.json assente');
   ({ t, el } = await avvia({ adesso: '2026-09-13T12:00:00+02:00', senzaOrari: true }));
   verifica('l\'app parte comunque', !!t.D && t.mia.length === 25, t.mia.length + ' giocatori in rosa');
-  verifica('lo dice invece di stimare', el.cdt.textContent === 'orari non disponibili', el.cdt.textContent);
+  verifica('nessuna scadenza inventata', t.scadenza(t.prossima()) === null);
   verifica('giornata dal calendario', t.prossima()[0] === 1, 'G' + t.prossima()[0]);
 
   // da qui dati finti: i risultati non devono dipendere dal giorno in cui si prova
@@ -394,7 +386,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            banco.length + ' in panchina, ' + koN + ' fuori');
   verifica('numerata per ruolo', /<span class="gv-ord">1°<\/span>/.test(el.panchina.innerHTML) && /<span class="gv-ord">2°<\/span>/.test(el.panchina.innerHTML));
   verifica('una carta coi reparti, rigaVista e maglia per ogni panchinaro', /class="carta gv-carta"/.test(el.panchina.innerHTML)
-           && (el.panchina.innerHTML.match(/class="gv-riga con-ord"/g) || []).length === banco.length
+           && (el.panchina.innerHTML.match(/class="gv-riga res"/g) || []).length === banco.length
            && (el.panchina.innerHTML.match(/data-id="/g) || []).length >= banco.length, banco.length);
 
   console.log('\n11quinquies. Statistiche del giorno dalle pagine pubbliche');
@@ -477,10 +469,23 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     verifica('nella fila da cinque i due bassi hanno la targhetta più larga', (el.campo.innerHTML.match(/class="gioc stretta giu"/g) || []).length === 2);
     verifica('file da tre alle stesse quote di sempre', tops.slice(1, 4).join(' ') === '60 62 60', tops.slice(1, 4).join(' '));
     const css = (html.match(/  #campo\{aspect-ratio[\s\S]*?\/\* barra in basso/) || [''])[0];
-    const alfa = n => +(html.match(new RegExp(n + ':rgba\\(20,26,23,(\\.\\d+)\\)')) || [0, NaN])[1];
-    verifica('sul campo lo stesso vetro dell\'app, più trasparente: niente placche quasi nere',
-             alfa('--vetro-campo') < alfa('--vetro-liquido') && !/rgba\(4,9,7/.test(css)
-             && (css.match(/background:var\(--vetro-campo\)/g) || []).length === 2);
+    const targaCss = (css.match(/#campo \.targa\{[^}]*\}/) || [''])[0];
+    verifica('sul campo nessuna targhetta di vetro né riquadri ambrati, niente data-v, !important, backdrop-filter o infinite',
+             !/--vetro-campo|data-v|!important|#campo \.av\b|#campo \.mo\b|#campo \.st\b|background-image:linear-gradient\(180deg,color-mix/.test(css)
+             && !/--vetro-campo/.test(html)
+             && /#campo\{[^}]*border:1px solid [^;]*var\(--oro\)[^;]*var\(--tema-b\)/.test(css)
+             && !!targaCss && !/(?:background|border|box-shadow|padding|filter):/.test(targaCss)
+             && /#campo \.targa::before\{/.test(css)
+             && !/backdrop-filter/.test(css) && !/infinite/.test(css));
+    const piano = el.campo.innerHTML.match(/<svg class="piano"[\s\S]*?<\/svg>/)?.[0] || '';
+    const gFaro = (html.match(/<radialGradient id="gFaro"[\s\S]*?<\/radialGradient>/) || [''])[0];
+    const gFondo = (html.match(/<linearGradient id="gFondo"[\s\S]*?<\/linearGradient>/) || [''])[0];
+    verifica('erba verde bosco profondo, luce dorata leggera, parte alta scura come il resto, linee bianco caldo tenui',
+             piano.includes('#10321E') && piano.includes('#0D2B19')
+             && !piano.includes('gColpo') && !piano.includes('#1F6A36') && !piano.includes('#19592E')
+             && piano.includes('#F7F2E4') && piano.includes('stroke-opacity=".28"')
+             && gFaro.includes('#F7D98B') && !gFaro.includes('#F4FFD9')
+             && /stop offset="0"[^>]*stop-opacity="\.\d+"/.test(gFondo));
   }
   verifica('con la difesa a tre niente riassunto del modificatore', !/Fascia più probabile/.test(el.difesa.innerHTML));
   t.scegliModulo('4-3-3');
@@ -567,11 +572,8 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   el.campo.classList.remove('entra');
   t.renderGiornata();
   verifica('non rientrano a ogni aggiornamento del minuto', !el.campo.classList.contains('entra'));
-  verifica('barra del tempo: 10 ore e mezza alla scadenza → 93,8% della settimana', el['barra-tempo-i'].style.width === '93.8%'
-           && el['barra-tempo'].classList.contains('giorno'), el['barra-tempo-i'].style.width);
   verifica('barre della titolarità in rosa', el.rosa.innerHTML.includes('class="barra b-t"><i style="width:95%">'));
   ({ el } = await avvia({ adesso: '2026-09-18T19:00:00+02:00' }));
-  verifica('ultime 3 ore: barra rossa', el['barra-tempo'].classList.contains('ore'));
   const sw = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8');
   verifica('senza rete: prima la rete, poi la copia salvata', /fetch\(r\)\.then/.test(sw) && /caches\.match\(chiave\)/.test(sw)
            && /index\.html/.test(sw) && /barlow-condensed-700\.woff2/.test(sw));
@@ -728,16 +730,115 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     }
     verifica('motivo coi dati veri: nessuna frase che i dati non dicono', !falsi.length, falsi.join(' / ') || t.mia.length + ' giocatori');
     const celle = el.campo.innerHTML.match(/<button class="gioc[\s\S]*?<\/button>/g) || [];
-    verifica('sotto ogni maglia nome e motivo (o stato) in una targhetta', celle.length === 11
-             && celle.every(c => /class="targa"><span class="nm[^"]*">[^<]+<\/span>(<span class="(mo|st)">[^<]+<\/span>)?<\/span>/.test(c)));
+    verifica('sotto ogni maglia nome sull\'erba e avversario (niente motivi a vista)', celle.length === 11
+             && celle.every(c => /class="targa"><span class="nm[^"]*">[^<]+<\/span>(<span class="av2[^"]*">[^<]+<\/span>)?(<span class="cx"><svg[\s\S]*?<b>[A-Z]{3}<\/b><i>(casa|fuori)<\/i><\/span>)?<\/span>/.test(c))
+             && !/class="(mo|st|av)\b/.test(el.campo.innerHTML));
     verifica('dal campo spariscono pallino, anello, stella e numero atteso', !/pallino|rischio|class="vl"|★|undefined|NaN/.test(el.campo.innerHTML));
-    verifica('ogni maglia in campo dice chi, contro chi e perché', celle.every(c => /aria-label="[^",]+, contro (il |la |l')[^",]+, [^"]+"/.test(c)));
+    verifica('ogni maglia in campo dice chi, contro chi (in/fuori casa) e perché nell\'aria-label',
+             celle.every(c => /aria-label="[^",]+, contro (il |la |l')[^",]+ (in|fuori) casa, [^"]+"/.test(c)));
   }
   {
     const { t, el } = await avvia({ adesso: giovedi, dati: { 'titolari.json': { ...prob5, titolari: {}, panchina: Object.fromEntries(base.p.map(a => [a[0], 40])) },
                                                           'squadre.json': null, 'infortuni.json': null, 'orari.json': null } });
-    verifica('chi è a rischio ha la pillola gialla al posto del motivo', (el.campo.innerHTML.match(/<span class="st">in bilico<\/span>/g) || []).length === 11
-             && !/class="mo"/.test(el.campo.innerHTML), [...el.campo.innerHTML.matchAll(/class="(mo|st)">([^<]*)/g)].map(m => m[2]).join(', '));
+    verifica('chi è a rischio ha «!» ambra sulla maglia e stato in ambra sotto il nome',
+             (el.campo.innerHTML.match(/<span class="segno"[^>]*>!<\/span>/g) || []).length === 11
+             && (el.campo.innerHTML.match(/<span class="av2">in bilico<\/span>/g) || []).length === 11
+             && !/class="(mo|st)\b/.test(el.campo.innerHTML), [...el.campo.innerHTML.matchAll(/class="av2[^"]*">([^<]*)/g)].map(m => m[1]).join(', '));
+  }
+
+  console.log('\n18bis. Campo sull\'erba: nomi senza riquadri, casi limite e stili a 375/320');
+  {
+    const campoCss = (html.match(/  #campo\{aspect-ratio[\s\S]*?\/\* barra in basso/) || [''])[0];
+    const pareggiaSrc = (html.match(/function pareggiaTarghe\(\)\{[\s\S]*?\n\}/) || [''])[0];
+    verifica('CSS #campo pulito: maglie grandi 76/64 (56/52 <=340px), nessuna regola duplicata da data-v, pareggiaTarghe senza minHeight',
+             /#campo \.sagoma\{width:calc\(76px \* var\(--sc,1\)\); height:calc\(76px \* var\(--sc,1\)\);/.test(campoCss)
+             && /#campo \.gioc\.stretta \.sagoma\{width:calc\(64px \* var\(--sc,1\)\); height:calc\(64px \* var\(--sc,1\)\);/.test(campoCss)
+             && !/minHeight/.test(pareggiaSrc) && /querySelector\('#dietro g'\)/.test(pareggiaSrc) && /getBoundingClientRect\(\)\.width/.test(pareggiaSrc));
+    verifica('.campo-voti e Rosa non toccati dalle regole #campo',
+             /\.campo-voti \{|\.campo-voti\{/.test(html) || /\.campo-voti\.?/.test(html) && /\.rc \.sagoma\{width:48px;/.test(html) && /\.campo-voti \.voto\{/.test(html));
+
+    ({ t, el } = await avvia({ adesso: giovedi, dati: { 'titolari.json': prob5, 'squadre.json': null, 'infortuni.json': null, 'voti.json': null } }));
+    Object.values(t.D.orari || {}).forEach(o => (o.partite || []).forEach(m => { m[3] = null; m[4] = null; }));
+    g = t.prossima();
+    const tuttiTit = Object.fromEntries(t.mia.map(p => [p.id, 95]));
+    t.D.prob = { ...prob5, titolari: tuttiTit };
+    // Motivo nascosto dalla vista ma presente in aria-label con casa/fuori
+    const pGol = t.undici(g).A[0];
+    const golBk = pGol.gol;
+    pGol.gol = 7;
+    t.renderGiornata();
+    const mGol = t.avversarioClub(pGol.club, g[1]);
+    const cellaGol = (el.campo.innerHTML.match(new RegExp('<button class="gioc[^"]*" data-id="' + pGol.id + '"[\\s\\S]*?<\\/button>')) || [''])[0];
+    verifica('motivo («già 7 gol») nascosto a vista ma tenuto nell\'aria-label con casa/fuori',
+             !cellaGol.includes('già 7 gol</span>')
+             && cellaGol.includes('aria-label="' + cognomeDi(pGol) + ', contro ' + t.conArticolo(mGol.avv) + (mGol.casa ? ' in casa' : ' fuori casa') + ', già 7 gol"')
+             && !cellaGol.includes('class="segno"'));
+    pGol.gol = golBk;
+
+    // Caso cattivo 1: giocatore senza avversario (squadra che non gioca) -> niente riga vuota né undefined
+    const pNoAvv = t.undici(g).D[0];
+    const fBk = t.D.f[String(g[1])];
+    t.D.f[String(g[1])] = fBk.filter(x => x[0] !== pNoAvv.club && x[1] !== pNoAvv.club);
+    t.renderGiornata();
+    const cellaNoAvv = (el.campo.innerHTML.match(new RegExp('<button class="gioc[^"]*" data-id="' + pNoAvv.id + '"[\\s\\S]*?<\\/button>')) || [''])[0];
+    verifica('giocatore senza avversario: niente .cx vuota né undefined, aria-label pulito',
+             !cellaNoAvv.includes('class="cx"') && !/undefined|NaN/.test(cellaNoAvv)
+             && /aria-label="[^",]+(?:, [^"]+)?"/.test(cellaNoAvv) && !/aria-label="[^"]*,\s*,/.test(cellaNoAvv));
+    t.D.f[String(g[1])] = fBk;
+
+    // Caso cattivo 2: giornata finita -> etichetta «finita X–Y» visibile (senza ! né ambra) e in aria-label
+    const orari5Bk = t.D.orari[String(g[1])];
+    t.D.orari[String(g[1])] = { ...orari5Bk, partite: [[pNoAvv.club, 'Genoa', '2026-09-20T18:00:00Z', 2, 1]] };
+    t.renderGiornata();
+    const cellaFin = (el.campo.innerHTML.match(new RegExp('<button class="gioc[^"]*" data-id="' + pNoAvv.id + '"[\\s\\S]*?<\\/button>')) || [''])[0];
+    verifica('giornata finita: «finita 2–1» resta visibile con .av2.fin (senza !) e in aria-label',
+             cellaFin.includes('<span class="av2 fin">finita 2–1</span>') && !cellaFin.includes('class="segno"') && cellaFin.includes('finita 2–1"'), cellaFin);
+    t.D.orari[String(g[1])] = orari5Bk;
+
+    // Caso cattivo 3: posto vuoto senza riquadro pesante
+    const vuotaHtml = t.postoVuoto('D', { x: 50, y: 65, w: 23, sc: 1 }, 1);
+    verifica('posto vuoto: stile coerente con .targa senza sfondo/bordo, mantiene .gioc.vuoto e .buco',
+             /class="gioc vuoto"/.test(vuotaHtml) && vuotaHtml.includes('<span class="buco">D</span>')
+             && vuotaHtml.includes('<span class="targa"><span class="nm">Nessuno</span></span>'));
+
+    // Caso cattivo 4 & 5: «Floriani Mussolini» in fila da 4 e da 5 (zig-zag stretta/giu), CSS 375 e 320 mai spezzato né tagliato
+    const pD = t.undici(g).D[0], dNomeBk = pD.nome;
+    pD.nome = 'Floriani Mussolini R.';
+    t.renderGiornata();
+    const cLungo4 = (el.campo.innerHTML.match(new RegExp('<button class="gioc[^"]*" data-id="' + pD.id + '"[\\s\\S]*?<\\/button>')) || [''])[0];
+    t.scegliModulo('3-5-2');
+    const u352 = t.undici(g);
+    const c1 = u352.C[0], c2 = u352.C[1], c1Bk = c1.nome, c2Bk = c2.nome;
+    c1.nome = 'Floriani Mussolini R.'; c2.nome = 'Floriani Mussolini G.';
+    t.renderGiornata();
+    const cellaC1 = (el.campo.innerHTML.match(new RegExp('<button class="gioc[^"]*" data-id="' + c1.id + '"[\\s\\S]*?<\\/button>')) || [''])[0];
+    const cellaC2 = (el.campo.innerHTML.match(new RegExp('<button class="gioc[^"]*" data-id="' + c2.id + '"[\\s\\S]*?<\\/button>')) || [''])[0];
+    const nmCss = (campoCss.match(/#campo \.nm\{[^}]*\}/) || [''])[0];
+    const media340 = (campoCss.match(/@media \(max-width:340px\)\{[\s\S]*?\n  \}/) || [''])[0];
+    verifica('«Floriani Mussolini» in fila da 4 e da 5 (zig-zag stretta/giu): classe .nm.lungo, intero, mai spezzato/tagliato, CSS <=340px',
+             cLungo4.includes('<span class="nm lungo">Floriani Mussolini</span>') && !cLungo4.includes('stretta')
+             && cellaC1.includes('class="gioc stretta"') && cellaC1.includes('<span class="nm lungo">Floriani Mussolini</span>')
+             && cellaC2.includes('class="gioc stretta giu"') && cellaC2.includes('<span class="nm lungo">Floriani Mussolini</span>')
+             && /white-space:\s*normal/.test(nmCss) && /overflow:\s*visible/.test(nmCss) && /overflow-wrap:\s*normal/.test(nmCss)
+             && !/text-overflow:\s*ellipsis/.test(campoCss)
+             && /#campo \.nm\.lungo\{font-size:13px;\}/.test(media340) && /#campo \.gioc\.stretta \.nm\.lungo\{font-size:11\.5px;\}/.test(media340));
+    pD.nome = dNomeBk; c1.nome = c1Bk; c2.nome = c2Bk; t.scegliModulo('4-3-3');
+
+    // Caso cattivo 6: un dubbio che è anche «entra lui» (vince l'ambra con «!», niente verde)
+    const pEntra = t.undici(g).C[0], pOut = t.panchina(g).find(q => q.ruolo === 'C');
+    const out6Bk = [pEntra.out, pEntra.motivo];
+    pEntra.out = '31/12/2030'; pEntra.motivo = 'Distorsione';
+    t.renderGiornata();
+    const sost = t.undici(g).C.find(x => x.id === pOut.id);
+    t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [pEntra.id]: { s: 'ko', n: 1, per: String(pOut.id) } } } };
+    t.D.prob = { ...prob5, titolari: tuttiTit, dubbi: { [pOut.id]: 'affaticamento' } };
+    t.renderGiornata();
+    const cellaDubEntra = sost ? (el.campo.innerHTML.match(new RegExp('<button class="gioc[^"]*" data-id="' + sost.id + '"[\\s\\S]*?<\\/button>')) || [''])[0] : '';
+    verifica('un dubbio che è anche «entra lui»: resta «in dubbio» ambra con «!», niente «entra lui» verde',
+             cellaDubEntra.includes('<span class="segno" aria-hidden="true">!</span>')
+             && cellaDubEntra.includes('<span class="av2">in dubbio</span>')
+             && !cellaDubEntra.includes('entra lui') && !cellaDubEntra.includes('av2 ok'));
+    [pEntra.out, pEntra.motivo] = out6Bk; t.D.consigli = null; t.D.prob = null;
   }
 
   console.log('\n19. Notifiche di Jarvis');
@@ -861,7 +962,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   const conPartite = { ...orariVeri, aggiornato: '2026-09-17T08:00:00+00:00', giornate: { ...orariVeri.giornate,
     '5': { ...orariVeri.giornate['5'], partite: [[portiereU.club, 'Squadra finta', '2026-09-19T16:00:00+00:00']] } } };
   ({ t, el } = await avvia({ adesso: giovedi, dati: { ...senzaSorprese, 'orari.json': conPartite } }));
-  verifica('accanto alla maglia l\'avversario: magliettina e sigla, senza «vs» né «@»', /<span class="av"><svg[\s\S]*?<b>[A-Z]{3}<\/b><\/span>/.test(el.campo.innerHTML) && !/<em>(vs|@)<\/em>/.test(el.campo.innerHTML));
+  verifica('sotto la maglia l\'avversario: magliettina, sigla e casa/fuori, senza «vs» né «@»', /<span class="cx"><svg[\s\S]*?<b>[A-Z]{3}<\/b><i>(casa|fuori)<\/i><\/span>/.test(el.campo.innerHTML) && !/<em>(vs|@)<\/em>/.test(el.campo.innerHTML));
   verifica('«Quando giocano i tuoi»: la partita con i tuoi, senza ripetere la scadenza (è già in cima alla Giornata)',
            /Quando giocano i tuoi/.test(el.quando.innerHTML) && el.quando.innerHTML.includes(portiereU.nome)
            && !/Scadenza della formazione/.test(el.quando.innerHTML), portiereU.nome);
@@ -1371,7 +1472,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('password sbagliata: resta chiuso', await t.sblocca('non è questa la password') === false
            && /Non è la password giusta/.test(el['lucchetto-nota'].textContent) && !t.D);
   verifica('password giusta: si apre', await t.sblocca(PW34) === true);
-  for (let i = 0; i < 300 && !(t.D && el.cd); i++) await aspetta(10);
+  for (let i = 0; i < 300 && !(t.D && el.ics); i++) await aspetta(10);
   const tutti34 = u => [].concat(u.P, u.D, u.C, u.A).map(p => p.id).join(',');
   const g34 = t.prossima(), und34 = tutti34(t.undici(g34));
   const t034 = (await avvia({ adesso: giovedi, dati: { 'modello.json': modello34 } })).t;
@@ -2015,7 +2116,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            c44.testo.length + ' caratteri');
   }
 
-  console.log('\n45. Barra delle viste e Lista (pezzo 4a-1)');
+  console.log('\n45. Barra delle viste (Campo e Panchina)');
   {
   const senzaRisultati45 = () => Object.values(t.D.orari || {}).forEach(o => (o.partite || []).forEach(m => { m[3] = null; m[4] = null; }));
   const sporco45 = s => /undefined|NaN|null/.test(String(s));
@@ -2024,21 +2125,22 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   ({ t, el } = await avvia({ adesso: giovedi, dati: fermo45, memoria: mem45 }));
   senzaRisultati45(); t.renderGiornata(); g = t.prossima();
 
-  // Stato iniziale: Campo visibile, Lista e Panchina nascoste, tessere modulo chiuse, #testa dopo #campo
-  verifica('partenza: vista Campo, tessere modulo chiuse, #testa dopo #campo',
+  // Stato iniziale: Campo visibile, Panchina nascosta, nessun #lista né tasto Lista, tessere modulo chiuse, #testa dopo #campo
+  verifica('partenza: vista Campo, tessere modulo chiuse, #testa dopo #campo, niente #lista',
            t.vistaGiornata === 'campo' && t.moduliAperti === false
            && el.modulo && el.modulo.hidden === true && el['mod-apri'] && el['mod-apri'].getAttribute('aria-expanded') === 'false'
            && el['vista-campo'] && el['vista-campo'].hidden === false
-           && el.lista && el.lista.hidden === true && el['vista-panchina'] && el['vista-panchina'].hidden === true
+           && el.lista === undefined && el['vista-panchina'] && el['vista-panchina'].hidden === true
+           && !/id="lista"|data-vista="lista"|function renderLista|\.gv-st\.ok\b/.test(html)
+           && !/\['avviso-salta'[^\]]*'lista'/.test(html)
            && /id="vista-campo"[\s\S]*id="campo"[\s\S]*<div id="testa"><\/div>/.test(html),
            'vista=' + t.vistaGiornata + ' modAperti=' + t.moduliAperti);
 
   // Caso 3: niente probabili, niente modello, niente squadre -> nessun undefined/NaN/null
-  verifica('senza probabili/modello/squadre: nessun undefined, NaN o null in barra e Lista',
-           el['viste-titolo'] && el['viste-titolo'].textContent && !sporco45(el['viste-titolo'].textContent)
-           && el['mod-etichetta'] && !sporco45(el['mod-etichetta'].textContent)
+  verifica('senza probabili/modello/squadre: nessun undefined, NaN o null in barra e Panchina',
+           el['mod-etichetta'] && !sporco45(el['mod-etichetta'].textContent)
            && !sporco45(el.modulo.innerHTML) && !sporco45(el['moduli-avviso'].innerHTML)
-           && el.lista.innerHTML && !sporco45(el.lista.innerHTML));
+           && el.panchina.innerHTML && !sporco45(el.panchina.innerHTML));
 
   // Caso 1: 0, 1, 4, 10 titolari a rischio e modulo con un posto vuoto
   const u45 = t.undici(g), tit45 = [].concat(u45.P, u45.D, u45.C, u45.A);
@@ -2084,52 +2186,48 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && el['mod-apri'].getAttribute('aria-expanded') === 'false'
            && el['mod-etichetta'].textContent === '3-5-2');
 
-  // Lista: una carta sola, reparti Porta/Difesa/Centrocampo/Attacco, 11 button[data-id]
+  // Valore «lista» ignorato: si resta su Campo; passaggio a Panchina aggiorna hidden e aria-pressed senza localStorage
   if (t.scegliVista) t.scegliVista('lista');
-  verifica('passaggio a Lista: hidden aggiornati, aria-pressed giusto, niente localStorage',
-           t.vistaGiornata === 'lista' && el['vista-campo'].hidden === true
-           && el.lista.hidden === false && el['vista-panchina'].hidden === true
+  verifica('scegliVista(\'lista\') resta su Campo, niente schermo vuoto',
+           t.vistaGiornata === 'campo' && el['vista-campo'].hidden === false && el['vista-panchina'].hidden === true
+           && el._vb_campo.getAttribute('aria-pressed') === 'true' && el._vb_panchina.getAttribute('aria-pressed') === 'false');
+  if (t.scegliVista) t.scegliVista('panchina');
+  verifica('passaggio a Panchina: hidden aggiornati, aria-pressed giusto, niente localStorage',
+           t.vistaGiornata === 'panchina' && el['vista-campo'].hidden === true
+           && el['vista-panchina'].hidden === false
            && el._vb_campo.getAttribute('aria-pressed') === 'false'
-           && el._vb_lista.getAttribute('aria-pressed') === 'true'
-           && el._vb_panchina.getAttribute('aria-pressed') === 'false'
+           && el._vb_panchina.getAttribute('aria-pressed') === 'true'
            && !Object.keys(mem45).some(k => /vista/i.test(k) && !/rosa/.test(k)));
-  const listaHtml = el.lista.innerHTML;
-  verifica('Lista: una carta sola coi 4 reparti e 11 bottoni giocatore',
-           (listaHtml.match(/class="carta\b/g) || []).length === 1
-           && ['Porta', 'Difesa', 'Centrocampo', 'Attacco'].every(r => listaHtml.includes(r))
-           && (listaHtml.match(/<button[^>]*data-id="/g) || []).length === 11);
 
-  // Caso 4: aggiornamento del minuto con Lista e tessere aperte -> restano
+  // Caso 4: aggiornamento del minuto con Panchina e tessere aperte -> restano
   if (el['mod-apri'] && el['mod-apri'].onclick) el['mod-apri'].onclick();
   t.renderGiornata();
-  verifica('aggiornamento del minuto: vista Lista e tessere aperte restano',
-           t.vistaGiornata === 'lista' && t.moduliAperti === true && el.modulo.hidden === false && el.lista.hidden === false);
+  verifica('aggiornamento del minuto: vista Panchina e tessere aperte restano',
+           t.vistaGiornata === 'panchina' && t.moduliAperti === true && el.modulo.hidden === false && el['vista-panchina'].hidden === false);
 
-  // Caso 5: cambio modulo in Lista o Panchina -> aggiorna quella vista e non torna al Campo
+  // Caso 5: cambio modulo in Panchina -> aggiorna Panchina e al ritorno su Campo aggiorna anche il Campo
   t.scegliModulo('4-4-2');
-  const difMatch = el.lista.innerHTML.match(/Difesa<\/div>([\s\S]*?)Centrocampo/);
-  verifica('cambio modulo in Lista: resta in Lista e aggiorna la difesa a 4',
-           t.vistaGiornata === 'lista' && el.lista.hidden === false && difMatch && (difMatch[1].match(/data-id="/g) || []).length === 4);
-  if (t.scegliVista) t.scegliVista('panchina');
-  t.scegliModulo('4-3-3');
   verifica('cambio modulo in Panchina: resta in Panchina e aggiorna #panchina',
            t.vistaGiornata === 'panchina' && el['vista-panchina'].hidden === false && el['vista-campo'].hidden === true
-           && el.panchina.innerHTML.includes('gv-carta'));
+           && el.panchina.innerHTML.includes('gv-carta') && el['mod-etichetta'].textContent === '4-4-2');
 
-  // Tornando al Campo pareggiaTarghe() rimisura
+  // Tornando al Campo pareggiaTarghe() rimisura e il campo ha il modulo 4-4-2 (4 difensori)
   el.campo.clientWidth = 358; el.campo.clientHeight = 580;
   el._dietro_g.innerHTML = 'vecchio';
   if (t.scegliVista) t.scegliVista('campo');
-  verifica('tornando al Campo pareggiaTarghe() rimisura',
-           t.vistaGiornata === 'campo' && el['vista-campo'].hidden === false && el._dietro_g.innerHTML === '');
+  verifica('ritorno su Campo dopo cambio modulo in Panchina: campo aggiornato (4 difensori) e pareggiaTarghe() rimisura',
+           t.vistaGiornata === 'campo' && el['vista-campo'].hidden === false
+           && t.undici(g).D.length === 4 && el['mod-etichetta'].textContent === '4-4-2'
+           && el._dietro_g.innerHTML === '');
+  t.scegliModulo('4-3-3');
 
-  // Toccare un giocatore in Lista apre la scheda
-  const primo45 = t.undici(g).P[0];
-  if (el.lista.onclick) el.lista.onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(primo45.id) } } : null } });
-  verifica('tocco su una riga di Lista apre la scheda del giocatore',
-           el['foglio-corpo'].innerHTML.includes(primo45.nome));
+  // Toccare un giocatore in Panchina apre la scheda
+  const primoPan45 = t.panchina(g)[0];
+  if (el.panchina.onclick) el.panchina.onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(primoPan45.id) } } : null } });
+  verifica('tocco su una riga di Panchina apre la scheda del giocatore',
+           el['foglio-corpo'].innerHTML.includes(primoPan45.nome));
 
-  // Caso 7: giornata finita -> titolo «Giornata finita», Lista mostra il risultato
+  // Caso 7: giornata finita -> titolo «Giornata finita», Campo e Panchina mostrano il risultato
   t.D.orari = t.D.orari || {};
   const mFin45 = [];
   new Set(t.mia.map(p => p.club)).forEach(c => {
@@ -2138,10 +2236,10 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   });
   t.D.orari[String(g[1])] = { ufficiale: true, inizio: '2026-09-18T18:45:00Z', fine: '2026-09-20T18:45:00Z', partite: mFin45 };
   t.renderGiornata();
-  verifica('giornata finita: titolo «Giornata finita» senza rischi e Lista mostra finita X–Y',
-           el['viste-titolo'].textContent === 'Giornata finita' && !/guardare|sicur/i.test(el['viste-titolo'].textContent)
-           && /finita \d+–\d+/.test(el.lista.innerHTML) && !/class="gv-st"/.test(el.lista.innerHTML),
-           el['viste-titolo'].textContent);
+  verifica('giornata finita: nessuna riga nella carta, Campo e Panchina mostrano finita X–Y',
+           t.titoloUndici(g) === 'Giornata finita' && !/data-riga/.test(el.risposta.innerHTML)
+           && /finita \d+–\d+/.test(el.campo.innerHTML) && !/class="st"/.test(el.campo.innerHTML)
+           && /finita \d+–\d+/.test(el.panchina.innerHTML) && !/class="gv-st"/.test(el.panchina.innerHTML));
 
   // Caso 9: nomi lunghi e club lungo (Fiorentina) in rigaVista, più CSS 320px
   const pLungo = { id: 999991, nome: 'Floriani Mussolini R.', club: 'Fiorentina', ruolo: 'D', pgv: 5, mv: 6, fm: 6.2, quot: 10 };
@@ -2152,7 +2250,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('rigaVista con nomi lunghi («Floriani Mussolini», «Ekkelenkamp») e Fiorentina: interi e senza troncamenti',
            rLunga1.includes('Floriani Mussolini') && rLunga2.includes('Ekkelenkamp')
            && (!avFio || rLunga1.includes(avFio.avv.slice(0, 3).toUpperCase())));
-  const gvCss = (html.match(/\/\* ---- barra delle viste e lista ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  const gvCss = (html.match(/\/\* ---- barra delle viste ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
   verifica('CSS 320px: min-width:0 e a capo senza taglio',
            /min-width:\s*0/.test(gvCss) && /overflow-wrap:\s*break-word/.test(gvCss)
            && !/text-overflow:\s*ellipsis/.test(gvCss) && !/line-clamp/.test(gvCss));
@@ -2160,8 +2258,8 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   // Caso 8: seconda lega (?lega=qi) -> colori suoi, nessun colore fisso BF nel nuovo CSS
   ({ t, el, doc } = await avvia({ adesso: giovedi, search: '?lega=qi', dati: fermo45 }));
   const taQi = doc.documentElement.style.getPropertyValue('--tema-a'), tbQi = doc.documentElement.style.getPropertyValue('--tema-b');
-  verifica('altra lega (?lega=qi): barra e Lista funzionano, colori suoi e nessun colore fisso BF nel nuovo CSS',
-           t.LEGA && t.LEGA.id === 'qi' && el['viste-titolo'].textContent.length > 0 && el.lista.innerHTML.includes('Porta')
+  verifica('altra lega (?lega=qi): barra, Campo e Panchina funzionano, colori suoi e nessun colore fisso BF nel nuovo CSS',
+           t.LEGA && t.LEGA.id === 'qi' && el.risposta.innerHTML.includes('Schierala così') && el.panchina.innerHTML.includes('Porta')
            && taQi && taQi !== '#EF2B2D' && tbQi && tbQi !== '#009E49'
            && !/#EF2B2D|#009E49|#FCD116|--bf-/.test(gvCss), (t.LEGA && t.LEGA.id) + ' ' + taQi + '/' + tbQi);
 
@@ -2183,6 +2281,359 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            gvCss.includes('--vetro-liquido') && gvCss.includes('Big Shoulders Display') && gvCss.includes('Space Grotesk')
            && gvCss.includes('--motivo') && /min-height:\s*44px/.test(gvCss)
            && !/(?:^|[;\s{])filter\s*:/.test(gvCss) && !/infinite/.test(gvCss));
+  }
+
+  console.log('\n45b. La risposta in alto: «Schierala così» e le scelte');
+  {
+  const mod = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'modello.json'), 'utf8'));
+  const fermo = { 'modello.json': null, 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null, 'titolari-storico.json': null, 'voti.json': null };
+  const conMod = Object.assign({}, fermo, { 'modello.json': mod });
+  const giov = '2026-09-17T12:00:00+02:00', mem = {};
+  let g, u, win;
+  const senzaFinali = () => Object.values(t.D.orari || {}).forEach(o => (o.partite || []).forEach(m => { m[3] = null; m[4] = null; }));
+  const dubbi = (...pp) => { t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {}, dubbi: Object.fromEntries(pp.map(p => [p.id, 'in dubbio'])) }; t.renderGiornata(); };
+  const apri = async (opz) => {
+    ({ t, el, doc, win } = await avvia(Object.assign({ adesso: giov, dati: fermo, memoria: mem }, opz)));
+    senzaFinali(); t.renderGiornata(); g = t.prossima();
+  };
+  const tocca = (dataset, attr) => el.risposta.onclick({ target: { closest: () => ({ dataset, hasAttribute: a => a === attr, getBoundingClientRect: () => ({ top: 0 }) }) } });
+  const scegli = (p, q) => tocca({ scegli: p.id + ':' + q.id });
+  const carta = () => el.risposta.innerHTML;
+  const ids = x => [].concat(x.P, x.D, x.C, x.A).map(p => p.id);
+  const inCampo = p => ids(t.undici(g)).filter(i => i === p.id).length;
+  const sporco = s => /undefined|NaN|null/.test(String(s));
+
+  await apri();
+  const sez = (html.match(/<section id="s-giornata"[\s\S]*?<\/section>/) || [''])[0];
+  verifica('#risposta subito prima della barra delle viste, via il titolo «Otto sicuri…»',
+           /<div id="risposta"><\/div>\s*<div class="viste-barra" id="viste-barra">/.test(sez) && !/viste-titolo|titoloBarra/.test(html));
+  verifica('testa della carta: «Schierala così» e scadenza con giorni e ore',
+           carta().includes('Schierala così') && el['ri-sc'].textContent === 'entro ven 20:30 · 1 giorno e 8 ore' && !el['ri-sc'].classList.contains('ambra'), el['ri-sc'].textContent);
+  dubbi();
+  verifica('7. nessun dubbio e nessuna scelta: «Nessun dubbio», niente piede',
+           carta().includes('Nessun dubbio') && !/data-torna|data-altri|ri-riga/.test(carta()));
+
+  u = t.undici(g);
+  const p = u.C[0], q = t.panchina(g).find(x => x.ruolo === 'C'), p2 = u.C[1];
+  dubbi(p);
+  const chiave = 'r' + q.id;
+  verifica('riga del dubbio chiusa, senza tasti', carta().includes('data-riga="' + chiave + '" aria-expanded="false"') && !carta().includes('data-scegli'));
+  tocca({ riga: chiave });
+  verifica('il tocco apre la riga con i due tasti', carta().includes('aria-expanded="true"') && carta().includes('data-scegli="' + p.id + ':' + q.id + '" aria-pressed="false"')
+           && carta().includes('data-scegli="' + p.id + ':' + p.id + '" aria-pressed="true"') && !sporco(carta()));
+  const avvisiPrima = JSON.stringify([t.avvisi(g), t.saltiAttivi(g)]), consiglio = ids(t.undici(g)).join();
+  scegli(p, q);
+  verifica('scegliendo cambia l\'undici, il campo e la panchina; il consiglio resta',
+           inCampo(q) === 1 && !inCampo(p) && el.campo.innerHTML.includes('data-id="' + q.id + '"') && !el.campo.innerHTML.includes('data-id="' + p.id + '"')
+           && t.panchina(g).some(x => x.id === p.id) && ids(t.undiciConsiglio(g)).join() === consiglio);
+  verifica('la riga resta ferma, coi tasti girati, «scelta tua» e «Torna al consiglio»',
+           carta().includes('data-riga="' + chiave + '" aria-expanded="true"') && carta().includes('data-scegli="' + p.id + ':' + q.id + '" aria-pressed="true"')
+           && carta().includes('scelta tua') && carta().includes('data-torna'));
+  verifica('12. notifiche e «chi salta» identici con la scelta', JSON.stringify([t.avvisi(g), t.saltiAttivi(g)]) === avvisiPrima);
+  verifica('la sfida segue la scelta', el.sfida.innerHTML.includes('data-id="' + q.id + '"') && !el.sfida.innerHTML.includes('data-id="' + p.id + '"'));
+  t.apriGiocatore(q.id);
+  const schQ = el['foglio-corpo'].innerHTML;
+  t.apriGiocatore(p.id);
+  const schP = el['foglio-corpo'].innerHTML;
+  t.chiudiFogli();
+  verifica('scheda: «Gioca, scelta tua» e «In panchina, scelta tua · Jarvis lo schiererebbe»',
+           schQ.includes('Gioca, scelta tua') && schP.includes('In panchina, scelta tua') && schP.includes('Jarvis lo schiererebbe'));
+  const cf = t.confronto(q, p, g);
+  verifica('Testa a testa su una scelta: «Scelta tua», nessuna preferenza inventata', cf.titolo === 'Scelta tua' && cf.testo.startsWith('Jarvis schiererebbe ') && cf.decisiva === null, cf.titolo + ' | ' + cf.testo);
+  scegli(p, q); scegli(p, q);
+  verifica('11. tocchi ripetuti: una volta sola in campo', inCampo(q) === 1 && ids(t.undici(g)).length === 11);
+  el.risposta.innerHTML = 'segno';
+  t.renderGiornata();
+  verifica('9. il ridisegno del minuto non riscrive la carta se non cambia nulla', carta() === 'segno');
+  scegli(p, p);
+  verifica('tasto del titolare: torna lui, via «Torna al consiglio»', inCampo(p) === 1 && !inCampo(q) && !carta().includes('data-torna') && carta().includes('aria-expanded="true"'));
+  scegli(p, q);
+
+  await apri();
+  dubbi(p);
+  verifica('la scelta resta dopo una ricarica', inCampo(q) === 1 && !inCampo(p));
+  await apri({ search: '?lega=qi' });
+  verifica('4. cambio lega: le scelte non passano all\'altra', ids(t.undici(g)).join() === ids(t.undiciConsiglio(g)).join() && !carta().includes('data-torna'));
+  await apri();
+  dubbi(p);
+  const Q = t.mia.find(x => x.id === q.id), P = t.mia.find(x => x.id === p.id);
+  Q.out = '31/12/2030'; t.renderGiornata();
+  const senzaQ = !inCampo(q) && inCampo(p) === 1 && !carta().includes('data-torna');
+  Q.out = null; t.renderGiornata();
+  verifica('5. riserva indisponibile: scelta ignorata, non persa', senzaQ && inCampo(q) === 1);
+  t.D.prob = null; P.out = '31/12/2030'; t.renderGiornata();
+  const senzaP = !inCampo(p) && ids(t.undici(g)).join() === ids(t.undiciConsiglio(g)).join();
+  P.out = null; dubbi(p);
+  verifica('5. titolare tolto dal consiglio: ignorata, poi rivale', senzaP && inCampo(q) === 1 && !inCampo(p));
+
+  const kS = Object.keys(mem).find(k => k.startsWith('jarvis-scelte-')), buona = mem[kS];
+  mem[kS] = '{rotto'; await apri();
+  const rotta = !inCampo(q);
+  mem[kS] = JSON.stringify(Object.assign(JSON.parse(buona), { g: 99 })); await apri();
+  const altraG = !inCampo(q);
+  mem[kS] = '{"g":1,"s":[null,5]}'; await apri();
+  verifica('6. JSON rotto, di un\'altra giornata o storto: come se non ci fosse', rotta && altraG && !inCampo(q) && /jarvis-scelte-./.test(kS));
+  delete mem[kS];
+  await apri();
+  dubbi(p);
+  const vietato = () => { throw new Error('negato'); };
+  ({ t, el, win } = await avvia({ adesso: giov, dati: fermo }));
+  win.localStorage = { getItem: vietato, setItem: vietato };
+  senzaFinali(); t.renderGiornata(); g = t.prossima(); dubbi(p);
+  scegli(p, q);
+  verifica('6. localStorage negato: la scelta vale in memoria', inCampo(q) === 1 && !inCampo(p));
+
+  await apri();
+  u = t.undici(g);
+  const qA = t.panchina(g).find(x => x.ruolo === 'A'), pA = u.A[2];
+  scegli(pA, qA);
+  t.scegliModulo('4-4-2');
+  const fuoriModulo = ids(t.undici(g)).join() === ids(t.undiciConsiglio(g)).join();
+  t.scegliModulo('4-3-3');
+  verifica('3. cambio modulo: la scelta non vale, al ritorno rivale', fuoriModulo && inCampo(qA) === 1 && !inCampo(pA));
+  tocca({}, 'data-torna');
+  verifica('«Torna al consiglio» cancella le scelte', inCampo(pA) === 1 && !inCampo(qA) && !carta().includes('data-torna'));
+
+  dubbi(p, p2);
+  tocca({ riga: chiave });
+  verifica('2. riga doppia: due coppie di tasti', (carta().match(/ri-tasti/g) || []).length === 2 && carta().includes('doppia'));
+  scegli(p, q); scegli(p2, q);
+  verifica('1-2. la stessa riserva entra per uno solo, i tasti lo mostrano',
+           inCampo(q) === 1 && inCampo(p) === 1 && !inCampo(p2)
+           && carta().includes('data-scegli="' + p.id + ':' + q.id + '" aria-pressed="false"') && carta().includes('data-scegli="' + p2.id + ':' + q.id + '" aria-pressed="true"'));
+
+  /* 8. giornata iniziata: la scelta già fatta resta, non si propone né si disfa */
+  const clubQ = t.mia.find(x => x.id === q.id).club;
+  t.D.orari[String(g[1])].partite.forEach(m => { if (m[0] === clubQ || m[1] === clubQ) { m[3] = 1; m[4] = 0; } });
+  t.renderGiornata();
+  const ferma = inCampo(q) === 1 && !carta().includes('data-riga="' + chiave + '"') && !carta().includes(':' + q.id + '"') && !carta().includes('data-torna');
+  tocca({}, 'data-torna');
+  verifica('8. chi ha giocato non si propone né si scambia; la scelta fatta resta', ferma && inCampo(q) === 1);
+
+  await apri({ adesso: '2026-09-18T15:00:00+02:00' });
+  const sotto = el['ri-sc'].textContent === 'entro ven 20:30 · 5 h 30 min' && el['ri-sc'].classList.contains('ambra');
+  await apri({ adesso: '2026-09-18T20:35:00+02:00' });
+  const chiusa = el['ri-sc'].textContent === 'formazione chiusa' && !el['ri-sc'].classList.contains('ambra');
+  await apri({ senzaOrari: true });
+  verifica('scadenza: ambra sotto le 24 ore, chiusa, orari non disponibili a parole', sotto && chiusa && el['ri-sc'].textContent === 'scadenza: orari non disponibili', el['ri-sc'].textContent);
+
+  delete mem[kS];
+  await apri({ dati: conMod });
+  u = t.undici(g);
+  dubbi(u.P[0], u.D[0], u.C[0], u.A[0]);
+  const righe = () => (carta().match(/data-riga=/g) || []).length;
+  const n = righe(), altri = carta().match(/data-altri aria-expanded="false">(?:Altri (\d+) ballottaggi|Un altro ballottaggio)</);
+  tocca({}, 'data-altri');
+  verifica('fino a 4 righe, poi «Altri N»; prima i dubbi', n === 4 && !!altri && righe() === 4 + +(altri[1] || 1)
+           && carta().indexOf('data-riga="r') < carta().indexOf('data-riga="s') && !sporco(carta()), n + ' + ' + (altri && altri[1]));
+
+  /* 10. ruolo scoperto */
+  t.mia.filter(x => x.ruolo === 'C').slice(2).forEach(x => { x.out = '31/12/2030'; });
+  let err = null;
+  try { t.D.prob = null; t.renderGiornata(); } catch (e) { err = String(e); }
+  verifica('10. undici incompleto: la carta si disegna', !err && carta().includes('Schierala così') && !sporco(carta()), err);
+
+  /* seconda lettura (26/12) */
+  const pulisci = async opz => { delete mem[kS]; await apri(opz); u = t.undici(g); };
+  const partita = x => t.D.orari[String(g[1])].partite.find(m => m[0] === x.club || m[1] === x.club);
+  const inizia = x => { partita(x)[2] = '2026-09-17T09:00:00+00:00'; };
+  const stessa = (a, b) => partita(a) === partita(b);
+  const distinti = () => ids(t.undici(g)).length === 11 && new Set(ids(t.undici(g))).size === 11;
+  let fuoco = null;
+  const nodiFinti = sel => carta().includes(sel.slice(1, -1)) ? { sel, focus(o) { fuoco = [sel, o]; }, getBoundingClientRect: () => ({ top: 30 }),
+    nextElementSibling: { classList: { add() {} } } } : null;
+  const panca = r => t.panchina(g).filter(x => x.ruolo === r);
+
+  await pulisci();
+  let pc = u.C[0], qc = panca('C')[0];
+  dubbi(pc); inizia(qc); t.renderGiornata();
+  const nonOfferta = !carta().includes('data-riga="r' + qc.id + '"');
+  partita(qc)[2] = null; t.renderGiornata();
+  const senzaOra = carta().includes('data-riga="r' + qc.id + '"');
+  inizia(qc); t.D.orari[String(g[1])].ufficiale = false; t.renderGiornata();
+  verifica('2a. partita iniziata senza risultato: non si propone; senza orario non è iniziata',
+           nonOfferta && senzaOra && carta().includes('data-riga="r' + qc.id + '"'), [nonOfferta, senzaOra].join());
+  t.D.orari[String(g[1])].ufficiale = true; partita(qc)[2] = '2026-09-19T16:00:00+00:00';
+  scegli(pc, qc); inizia(qc); t.renderGiornata();
+  verifica('2a. scelta salvata su chi è in campo adesso: resta sul campo, non si disfa',
+           inCampo(qc) === 1 && !inCampo(pc) && !carta().includes('data-torna'));
+  await pulisci();
+  pc = u.C[0]; qc = panca('C')[0]; inizia(qc);
+  scegli(pc, qc);
+  verifica('2a. tasto rimasto a schermo dopo il fischio d\'inizio: non cambia nulla', !inCampo(qc) && inCampo(pc) === 1);
+
+  await pulisci();
+  pc = u.C[0]; qc = panca('C')[0];
+  let pc2 = u.C[1];
+  scegli(pc, qc);
+  const cf2 = t.confronto(pc2, pc, g);
+  verifica('2b. «Scelta tua» solo sulla coppia scelta, nei due versi', cf2.titolo !== 'Scelta tua' && !cf2.testo.includes('Jarvis schiererebbe')
+           && t.confronto(pc, qc, g).titolo === 'Scelta tua' && t.confronto(qc, pc, g).titolo === 'Scelta tua', cf2.titolo);
+
+  await pulisci({ dati: conMod });
+  let conVoto = 0, provate = 0;
+  ['P', 'D'].forEach(r => t.mia.filter(d => d.ruolo === r).forEach(d => {
+    t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: clubs, titolari: Object.fromEntries(t.mia.map(x => [x.id, x === d ? 5 : 95])), panchina: {}, dubbi: {} };
+    t.undiciConsiglio(g)[r].forEach(f => {
+      scegli(f, d);
+      if (inCampo(d) === 1 && !inCampo(f)) { provate++; if (t.confronto(d, f, g).righe.some(x => x.k === 'voto')) conVoto++; }
+      scegli(f, f);
+    });
+  }));
+  verifica('2b. su una scelta nessuna riga del voto', provate > 0 && conVoto === 0, conVoto + ' su ' + provate);
+
+  await pulisci();
+  pc = u.C.find(a => u.C.some(b => !stessa(a, b) && panca('C').length && !stessa(a, panca('C')[0])));
+  qc = panca('C')[0];
+  pc2 = u.C.find(b => !stessa(pc, b));
+  dubbi(pc, pc2); inizia(pc); t.renderGiornata();
+  tocca({ riga: 'r' + qc.id });
+  verifica('3. riga doppia con uno che ha giocato: l\'altro resta proposto',
+           carta().includes('data-scegli="' + pc2.id + ':' + qc.id + '"') && !carta().includes('data-scegli="' + pc.id + ':'));
+
+  await pulisci({ dati: conMod });
+  dubbi(u.P[0], u.D[0], u.C[0], u.A[0]);
+  el.risposta.querySelector = nodiFinti;
+  fuoco = null; win.scrollY = 100;
+  tocca({}, 'data-altri'); tocca({}, 'data-altri');
+  verifica('4. «Altri»/«Meno» restano fermi sotto il dito', win.scrollY === 160 && fuoco && fuoco[0] === '[data-altri]', win.scrollY);
+  u = t.undici(g);
+  scegli(u.A[2], panca('A')[0]);
+  doc.getElementById('viste-barra').getBoundingClientRect = () => ({ top: carta().includes('data-torna') ? 500 : 456 });
+  fuoco = null; win.scrollY = 100;
+  tocca({}, 'data-torna');
+  verifica('4. «Torna al consiglio»: la barra del modulo non salta e il fuoco va a una riga',
+           win.scrollY === 56 && fuoco && fuoco[0] === '[data-riga]' && fuoco[1].preventScroll, win.scrollY + ' ' + (fuoco && fuoco[0]));
+  scegli(u.A[2], panca('A')[0]);
+  let suCarta = null;
+  el.risposta.querySelector = () => null;
+  el.risposta.focus = o => { suCarta = o; };
+  tocca({}, 'data-torna');
+  verifica('4. niente a cui darlo: il fuoco va alla carta', !!suCarta && suCarta.preventScroll && el.risposta.attrs.tabindex === '-1');
+
+  await pulisci();
+  pc = u.C[0]; qc = panca('C')[0];
+  dubbi(pc);
+  el.risposta.querySelector = nodiFinti; el.risposta.contains = () => true;
+  doc.activeElement = { dataset: { riga: 'r' + qc.id }, hasAttribute: () => false };
+  fuoco = null; dubbi(pc, u.A[0]);
+  verifica('4. giro del minuto col contenuto cambiato: il fuoco torna dov\'era',
+           fuoco && fuoco[0] === '[data-riga="r' + qc.id + '"]' && fuoco[1].preventScroll);
+  doc.activeElement = null;
+
+  await pulisci();
+  let letture = 0;
+  win.localStorage = { getItem: k => { if (k.startsWith('jarvis-scelte-')) letture++; return null; }, setItem() {} };
+  t.undici(g); t.undici(g); t.renderGiornata();
+  verifica('5. senza scelte salvate non si rilegge la memoria', letture === 0, letture);
+  pc = u.C[0]; qc = panca('C')[0];
+  scegli(pc, qc);
+  const dopoScelta = inCampo(qc) === 1;
+  tocca({}, 'data-torna');
+  verifica('5. dopo una scelta e un ritorno il valore è quello nuovo', dopoScelta && !inCampo(qc) && inCampo(pc) === 1);
+
+  await pulisci();
+  pc = u.C[0]; qc = panca('C')[0];
+  scegli(pc, qc); dubbi(qc);
+  t.apriGiocatore(qc.id);
+  let sch = el['foglio-corpo'].innerHTML; t.chiudiFogli();
+  verifica('6. entrato per scelta ma in dubbio: niente verde, il rischio è detto',
+           sch.includes('gio-frase rischio">Gioca, scelta tua') && /in dubbio/i.test(sch) && !sch.includes('gio-frase ok'));
+
+  await pulisci({ dati: conMod });
+  const molti = () => dubbi(u.P[0], u.D[0], u.C[0], u.A[0]);
+  molti();
+  tocca({}, 'data-altri');
+  const prima7 = carta().match(/data-riga="(r\d+)"/)[1];
+  tocca({ riga: prima7 });
+  dubbi();
+  molti();
+  verifica('7. sparite le righe: «Altri» torna chiuso e nessuna riga resta aperta',
+           !carta().includes('data-altri aria-expanded="true"') && !carta().includes('data-riga="' + prima7 + '" aria-expanded="true"'));
+
+  await pulisci();
+  pc = u.C[0]; qc = panca('C')[0];
+  dubbi(pc); tocca({ riga: (carta().match(/data-riga="(r\d+)"/) || [])[1] });
+  verifica('8. percentuale assente: «non si sa», non «titolare»', carta().includes('<b>—</b><small>non si sa</small>') && !carta().includes('<b>—</b><small>titolare</small>'));
+  await pulisci({ dati: { 'titolari.json': null, 'infortuni.json': null } });
+  let dette = [];
+  t.mia.forEach(a => t.mia.forEach(b => {
+    const x = t.titolarita(a, g);
+    if (a !== b && a.ruolo === b.ruolo && x && x.stato === 's') { const f = t.percheResta(a, b, g, 6, 7); if (/titolare/.test(f)) dette.push(f); }
+  }));
+  verifica('8. titolarità stimata: «stimato titolare», mai «è dato»', dette.length > 0 && dette.every(f => /: stimato titolare al/.test(f) && !f.includes('è dato')), dette.length);
+
+  await pulisci({ dati: conMod });
+  t.scegliModulo('3-4-3');
+  u = t.undici(g);
+  const altro = panca('P').find(x => x.id !== t.undiciDi(t.mia, g, '4-3-3').P[0].id);
+  scegli(u.P[0], altro);
+  const avvP = t.avvisoPortiere(g);
+  verifica('9. l\'avviso parla del portiere in campo', avvP.startsWith('In porta ' + cognomeDi(altro) + ':'), avvP);
+  t.scegliModulo('4-3-3');
+
+  const bottoni = (html.match(/\.ri-piede button\{[^}]*\}/) || [''])[0];
+  verifica('10. tasti del piede almeno 44×44, testo ancora ai due bordi',
+           /min-width:44px/.test(bottoni) && /min-height:44px/.test(bottoni) && /text-align:left/.test(bottoni) && /\[data-torna\]\{[^}]*text-align:right/.test(html));
+
+  await pulisci();
+  pc = u.C[0]; pc2 = u.C[1]; qc = panca('C')[0];
+  scegli(pc, qc); scegli(pc2, qc);
+  verifica('11. stessa riserva su due posti di fila: va al posto nuovo, undici diversi',
+           t.undici(g).C[1].id === qc.id && t.undici(g).C[0].id === pc.id && inCampo(qc) === 1 && distinti());
+  dubbi(pc); tocca({ riga: 'r' + qc.id });
+  el.risposta.innerHTML = 'segno';
+  t.renderGiornata();
+  const uguale = carta() === 'segno';
+  dubbi(pc, u.A[0]);
+  verifica('11. giro del minuto con una riga aperta: resta aperta', uguale && carta().includes('data-riga="r' + qc.id + '" aria-expanded="true"'));
+
+  /* collaudo sulla carta (26/12) */
+  const riga = k => (carta().match(new RegExp('<button type="button" class="ri-riga" data-riga="' + k + '"[\\s\\S]*?</button>')) || [''])[0];
+  const lati = k => riga(k).split(/(?=<span class="ri-lato)/).filter(x => x.includes('<b>'));
+  const lato = (k, x) => lati(k).find(h => h.includes('<b>' + cognomeDi(x))) || '';
+  const punto = '<i class="ri-punto" role="img" aria-label="in dubbio"></i>';
+  await pulisci();
+  pc = u.C[0]; pc2 = u.C[1]; qc = panca('C')[0];
+  let k = 'r' + qc.id;
+  dubbi(pc, pc2);
+  const intatta = riga(k);
+  const versi = [[pc2, pc], [pc, pc2]].map(([via, resta]) => {
+    scegli(via, qc);
+    return lato(k, via).startsWith('<span class="ri-lato fuori">') && !lato(k, via).includes('ri-punto')
+      && lato(k, resta).startsWith('<span class="ri-lato">') && lato(k, resta).includes(punto)
+      && lato(k, qc).includes('<small><em>per ' + cognomeDi(via) + '</em></small>') && !riga(k).includes('scelta tua');
+  });
+  verifica('12. riga doppia: si vede chi esce, nei due versi', versi.join() === 'true,true'
+           && /\.ri-lato\.fuori b\{color:var\(--dim\);?\}/.test(html) && /\.ri-n small\{[^}]*overflow-wrap:break-word/.test(html), versi.join());
+  scegli(pc, pc);
+  verifica('12. senza scelte la riga doppia è quella di prima', riga(k) === intatta && !riga(k).includes('fuori'));
+
+  const frase = (q, x, y) => '<p class="ri-perche">' + cognomeDi(q) + ' è già in campo al posto di ' + cognomeDi(x) + ': se lo metti al posto di ' + cognomeDi(y) + ', rientra ' + cognomeDi(x) + '.</p><div class="ri-tasti">';
+  const avvisi13 = () => (carta().match(/è già in campo al posto di/g) || []).length;
+  tocca({ riga: k });
+  if (!carta().includes('ri-det')) tocca({ riga: k });
+  const nessuna = avvisi13() === 0;
+  scegli(pc2, qc);
+  verifica('13. riga doppia: avviso prima del tocco, una frase sola', nessuna && avvisi13() === 1 && carta().includes(frase(qc, pc2, pc)), avvisi13());
+  dubbi(pc);
+  if (!carta().includes('ri-det')) tocca({ riga: k });
+  const altrove = avvisi13() === 1 && carta().includes(frase(qc, pc2, pc));
+  scegli(pc, qc);
+  verifica('13. scelta in un\'altra riga: avviso; sulla riga della scelta stessa no', altrove && avvisi13() === 0 && carta().includes('ri-det'), [altrove, avvisi13()].join());
+
+  await pulisci();
+  pc = u.C[0]; qc = panca('C')[0]; k = 'r' + qc.id;
+  dubbi(pc); scegli(pc, qc);
+  const sano = !lato(k, qc).includes('ri-punto');
+  dubbi(pc, qc);
+  verifica('15. entrato per scelta e a rischio: pallino ambra anche nella carta', sano && lato(k, qc).includes(punto) && lato(k, pc).includes(punto), riga(k).length);
+
+  await pulisci({ dati: conMod });
+  dubbi(u.P[0], u.D[0], u.C[0], u.A[0]);
+  const tasto14 = (carta().match(/data-altri aria-expanded="false">([^<]*)</) || [])[1];
+  verifica('14. il tasto dice «ballottaggi»', /^(Altri \d+ ballottaggi|Un altro ballottaggio)$/.test(tasto14) && /'Un altro ballottaggio'/.test(html), tasto14);
+  delete mem[kS];
   }
 
   console.log('\n46. Testa a testa (pezzo 4a-2)');
@@ -2438,7 +2889,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   const sporco47 = s => /undefined|NaN|null/.test(String(s));
   const fermo47 = { 'modello.json': null, 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null, 'titolari-storico.json': null, 'voti.json': null };
   const tatCss47 = (html.match(/\/\* ---- testa a testa ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
-  const panCss47 = (html.match(/\/\* ---- barra delle viste e lista ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  const panCss47 = (html.match(/\/\* ---- barra delle viste ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
   const allCss47 = tatCss47 + '\n' + panCss47;
 
   // 0a, 0c, 0d: Testa a testa ritocchi CSS
@@ -2490,56 +2941,54 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   t.D.prob = null;
   t.renderGiornata();
   t.scegliVista('panchina');
-  verifica('Caso 1 (0 rischi): titolo «Nessuno a rischio» e nessuna carta chiEntra',
-           el['viste-titolo'].textContent === 'Nessuno a rischio' && !/pc-carta/.test(el.panchina.innerHTML),
-           el['viste-titolo'].textContent);
+  verifica('Caso 1 (0 rischi): nessuna carta chiEntra',
+           !/pc-carta/.test(el.panchina.innerHTML));
 
   const ruolo3 = ['D', 'C', 'A'].find(r => u47[r].length >= 3 && pan47.filter(q => q.ruolo === r).length >= 2);
   const [t1, t2, t3] = u47[ruolo3];
   const [b1, b2] = pan47.filter(q => q.ruolo === ruolo3);
 
-  // 1 rischio
+  // 1 rischio: il titolo usa chiEntra, ma le carte «per» in Panchina sono state tolte
   t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
                dubbi: { [t1.id]: 'in dubbio' } };
   t.renderGiornata();
-  verifica('Caso 1 (1 rischio): titolo «Chi entra, e per chi», 1 carta per b1 con cognome giallo di t1',
-           el['viste-titolo'].textContent === 'Chi entra, e per chi'
-           && (el.panchina.innerHTML.match(/class="carta pc-carta"/g) || []).length === 1
+  verifica('Caso 1 (1 rischio): chiEntra segnala b1 per t1, nessuna carta pc-carta in Panchina',
+           t.chiEntra(g).some(x => x.q.id === b1.id && x.per.some(p => p.id === t1.id))
+           && !/pc-carta/.test(el.panchina.innerHTML)
            && el.panchina.innerHTML.includes(cognomeDi(b1))
-           && el.panchina.innerHTML.includes(cognomeDi(t1))
-           && !el.panchina.innerHTML.includes('tutti'));
+           && el.panchina.innerHTML.includes(cognomeDi(t1)));
 
-  // 2 rischi nello stesso ruolo -> b1 per entrambi, b2 con «tutti e due»
+  // 2 rischi nello stesso ruolo -> chiEntra resta intatta
   t.D.prob.dubbi = { [t1.id]: 'in dubbio', [t2.id]: 'in dubbio' };
   t.renderGiornata();
-  verifica('Caso 1 (2 rischi stesso ruolo): 2 carte (b1 per t1 e t2; b2 con «tutti e due»)',
-           (el.panchina.innerHTML.match(/class="carta pc-carta"/g) || []).length === 2
-           && el.panchina.innerHTML.includes(cognomeDi(b2))
-           && el.panchina.innerHTML.includes('tutti e due')
-           && !/pc-tutti">tutti</.test(el.panchina.innerHTML));
+  verifica('Caso 1 (2 rischi stesso ruolo): chiEntra restituisce 2 voci (b1 e b2 con insieme=true), nessuna carta pc-carta',
+           t.chiEntra(g).length === 2
+           && t.chiEntra(g).some(x => x.q.id === b2.id && x.insieme)
+           && !/pc-carta/.test(el.panchina.innerHTML));
 
-  // 3 rischi nello stesso ruolo -> b1 per i tre, b2 con «tutti»
+  // 3 rischi nello stesso ruolo -> chiEntra restituisce 2 voci
   t.D.prob.dubbi = { [t1.id]: 'in dubbio', [t2.id]: 'in dubbio', [t3.id]: 'in dubbio' };
   t.renderGiornata();
-  verifica('Caso 1 (3 rischi stesso ruolo): 2 carte (b1 per tutti e 3; b2 con «tutti», non «tutti e due»)',
-           (el.panchina.innerHTML.match(/class="carta pc-carta"/g) || []).length === 2
-           && /pc-tutti">tutti</.test(el.panchina.innerHTML)
-           && !el.panchina.innerHTML.includes('tutti e due'));
+  verifica('Caso 1 (3 rischi stesso ruolo): chiEntra restituisce 2 voci (b2 per 3 titolari), nessuna carta pc-carta',
+           t.chiEntra(g).length === 2
+           && t.chiEntra(g).some(x => x.q.id === b2.id && x.per.length === 3)
+           && !/pc-carta/.test(el.panchina.innerHTML));
 
-  // Tocco su riserva e su titolare nelle carte «per» apre la scheda
+  // Tocco su riserva e su titolare in Panchina apre la scheda
   el.panchina.onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(b1.id) } } : null } });
-  verifica('tocco su q nella carta «per» apre la scheda di q', el['foglio-corpo'].innerHTML.includes(b1.nome));
+  verifica('tocco su q in Panchina apre la scheda di q', el['foglio-corpo'].innerHTML.includes(b1.nome));
   el.panchina.onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(t1.id) } } : null } });
-  verifica('tocco su titolare nella carta «per» apre la scheda del titolare', el['foglio-corpo'].innerHTML.includes(t1.nome));
+  verifica('tocco su titolare in Panchina apre la scheda del titolare', el['foglio-corpo'].innerHTML.includes(t1.nome));
 
-  // Caso 2: tutti i panchinari fuori, panchina vuota -> nessun errore, si vede «Fuori»
+  // Caso 2: tutti i panchinari fuori, panchina vuota -> nessun errore, si vede «In campo» e «Fuori», non «In panchina»
   const panAll47 = t.panchina(g), outBackup47 = panAll47.map(p => [p, p.out, p.motivo]);
   panAll47.forEach(p => { p.out = '31/12/2030'; p.motivo = 'Infortunato'; });
   let err47_2 = null;
   try { t.renderGiornata(); } catch (e) { err47_2 = String(e); }
-  verifica('Caso 2: tutti i panchinari fuori, panchina vuota -> nessun errore e si vede «Fuori»',
+  verifica('Caso 2: tutti i panchinari fuori, panchina vuota -> nessun errore, si vede «In campo» e «Fuori», non «In panchina»',
            !err47_2 && t.panchina(g).length === 0 && el.panchina.innerHTML.includes('Fuori')
-           && !el.panchina.innerHTML.includes('Porta') && !el.panchina.innerHTML.includes('pc-carta'),
+           && el.panchina.innerHTML.includes('In campo') && !el.panchina.innerHTML.includes('In panchina')
+           && !el.panchina.innerHTML.includes('pc-carta'),
            err47_2 || 'ok');
   outBackup47.forEach(([p, o, m]) => { p.out = o; p.motivo = m; });
 
@@ -2588,7 +3037,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   t.mia.forEach(p => { p.pgv = 0; });
   t.renderGiornata();
   verifica('Caso 4: senza probabili/modello/squadre/motivo -> nessun undefined, NaN o null in #panchina',
-           el.panchina.innerHTML.length > 0 && !sporco47(el.panchina.innerHTML) && !sporco47(el['viste-titolo'].textContent));
+           el.panchina.innerHTML.length > 0 && !sporco47(el.panchina.innerHTML) && !sporco47(el.risposta.innerHTML));
   koBackup47.forEach(([p, o, m]) => { p.out = o; p.motivo = m; });
 
   // Caso 14: motivo riserva coerente con etichetta; indisponibile solo in «Fuori»
@@ -2622,27 +3071,21 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   });
   t.D.orari[String(g[1])] = { ufficiale: true, inizio: '2026-09-18T18:45:00Z', fine: '2026-09-20T18:45:00Z', partite: mFin47 };
   t.renderGiornata();
-  verifica('Caso 11: giornata finita in Panchina -> titolo «Giornata finita», nessuna carta chiEntra, righe col risultato',
-           el['viste-titolo'].textContent === 'Giornata finita'
+  verifica('Caso 11: giornata finita in Panchina -> nessuna carta chiEntra, righe col risultato',
+           t.titoloUndici(g) === 'Giornata finita'
            && !/pc-carta/.test(el.panchina.innerHTML)
            && /finita \d+–\d+/.test(el.panchina.innerHTML)
            && !/class="gv-st"/.test(el.panchina.innerHTML));
 
-  // Caso 10 & 12: CSS 320px carte «per» e titolo barra su una riga / stessa altezza
-  verifica('Caso 10: carte «per» a 320px con min-width:0, flex-wrap e overflow-wrap:break-word senza sovrapposizioni',
-           /\.pc-carta\{[^}]*minmax\(0,/.test(panCss47)
-           && /\.pc-titolari\{[^}]*flex-wrap:\s*wrap/.test(panCss47)
-           && /\.pc-tit-nome\{[^}]*overflow-wrap:\s*break-word/.test(panCss47));
-  verifica('Caso 12: titolo barra con clamp e min-height riservata per non spostare i tasti',
-           /h2\.viste-titolo\{[^}]*min-height:\s*1\.05em/.test(panCss47)
-           && /h2\.viste-titolo\{[^}]*line-height:\s*1\.05/.test(panCss47));
+  verifica('Caso 12: titolo Testa a testa con clamp e min-height riservata',
+           /#testa > h2\{[^}]*min-height:\s*1\.05em/.test(panCss47)
+           && /#testa > h2\{[^}]*line-height:\s*1\.05/.test(panCss47));
 
   // Verifiche extra: CSS orfano rimosso (#kobox, .pb-*, .ko-conta), stile liquid glass, seconda lega, rigaPanchina rimossa
   verifica('pulizia orfani: nessun #kobox, .pb-reparto, .pb-riga, .ko-conta, rigaPanchina in index.html',
            !/id="kobox"/.test(html) && !/\.pb-reparto|\.pb-riga|\.ko-conta/.test(html) && !/function rigaPanchina/.test(html));
-  verifica('stile Panchina: liquid glass (--vetro-liquido, una sfocatura per carta), fonts, >=44px, no filter/infinite, no colori BF',
-           panCss47.includes('--vetro-liquido') && !/\.pc-carta[^}]*backdrop-filter/.test(panCss47)
-           && panCss47.includes('#FFC145') && /min-height:\s*44px/.test(panCss47)
+  verifica('stile Panchina: fonts, >=44px, no filter/infinite, no colori BF',
+           panCss47.includes('#FFC145') && /min-height:\s*44px/.test(panCss47)
            && !/(?:^|[;\s{])filter\s*:/.test(panCss47) && !/infinite/.test(panCss47)
            && !/#EF2B2D|#009E49|#FCD116|--bf-/.test(allCss47));
   ({ t, el } = await avvia({ adesso: giovedi, search: '?lega=qi', dati: fermo47 }));
@@ -2651,19 +3094,154 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            t.LEGA && t.LEGA.id === 'qi' && el.panchina.innerHTML.includes('gv-carta') && !sporco47(el.panchina.innerHTML));
   }
 
+  console.log('\n47bis. Panchina In campo / In panchina, avversario ▲●▼ e via #cd');
+  {
+  const senzaRis47b = () => Object.values(t.D.orari || {}).forEach(o => (o.partite || []).forEach(m => { m[3] = null; m[4] = null; }));
+  const sporco47b = s => /undefined|NaN|null/.test(String(s));
+  const fermo47b = { 'modello.json': null, 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null, 'titolari-storico.json': null, 'voti.json': null };
+
+  // Caso 1: forza() === null -> nessun segno inventato, colonna allineata; squadra che non gioca -> span.gv-vs vuoto
+  ({ t, el } = await avvia({ adesso: giovedi, dati: fermo47b }));
+  senzaRis47b(); g = t.prossima(); t.renderGiornata(); t.scegliVista('panchina');
+  const htmlNoSq = el.panchina.innerHTML;
+  verifica('47bis-1a. senza squadre.json: nessun ▲/●/▼ inventato, nessun undefined, .gv-vs presente per allineamento',
+           htmlNoSq.includes('In campo') && htmlNoSq.includes('In panchina')
+           && htmlNoSq.includes('class="gv-vs"') && !/[▲●▼]/.test(htmlNoSq) && !sporco47b(htmlNoSq));
+
+  const pNoPlay = t.undici(g).D[0], origClubNP = pNoPlay.club;
+  pNoPlay.club = 'ClubInesistente';
+  const rNoPlay = t.rigaVista(pNoPlay, g, 0, 'tit');
+  pNoPlay.club = origClubNP;
+  verifica('47bis-1b. squadra che non gioca: class="gv-riga tit", nessun undefined e <span class="gv-vs"></span> vuoto',
+           rNoPlay.includes('class="gv-riga tit"') && rNoPlay.includes('<span class="gv-vs"></span>') && !sporco47b(rNoPlay), rNoPlay);
+
+  // Caso 2: reparto senza riserve e panchina tutta vuota
+  const u47b = t.undici(g), pan47b = t.panchina(g);
+  const panP = pan47b.filter(p => p.ruolo === 'P'), bkP = panP.map(p => [p, p.out]);
+  panP.forEach(p => { p.out = '31/12/2030'; });
+  t.renderGiornata();
+  const portaHtml = (el.panchina.innerHTML.match(/<div class="gv-rep"><div class="gv-rep-t">Porta<\/div>[\s\S]*?<\/div>(?=<div class="gv-rep">|$)/) || [''])[0];
+  verifica('47bis-2a. reparto Porta senza riserve: mostra «In campo» e non «In panchina»',
+           portaHtml.includes('In campo') && !portaHtml.includes('In panchina'));
+  bkP.forEach(([p, o]) => { p.out = o; });
+
+  const bkAll = pan47b.map(p => [p, p.out]);
+  pan47b.forEach(p => { p.out = '31/12/2030'; });
+  let errVuota = null;
+  try { t.renderGiornata(); } catch (e) { errVuota = String(e); }
+  verifica('47bis-2b. panchina vuota: nessun errore, «In campo» presente, «In panchina» assente, «Fuori» presente',
+           !errVuota && el.panchina.innerHTML.includes('In campo') && !el.panchina.innerHTML.includes('In panchina')
+           && el.panchina.innerHTML.includes('Fuori'), errVuota || 'ok');
+  bkAll.forEach(([p, o]) => { p.out = o; });
+
+  // Caso 3 & 4: segno ▲/●/▼ per ruolo con aria-label (difesa vs attacco) e dati reali
+  const clubs47b = [...new Set(t.players.map(p => p.club))];
+  const mkSq = (gf, gs) => {
+    const squadre = {};
+    clubs47b.forEach(c => squadre[c] = { attuale: { casa: [10, gf * 10, gs * 10, 0], fuori: [10, gf * 10, gs * 10, 0] },
+                                         precedente: { casa: [19, 19, 19, 0], fuori: [19, 19, 19, 0] } });
+    return { aggiornato: '2026-09-17T09:30:00+00:00', squadre,
+             campionato_precedente: { casa: [190, 190, 190, 0], fuori: [190, 190, 190, 0] } };
+  };
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { ...fermo47b, 'squadre.json': mkSq(0.2, 0.2) } }));
+  senzaRis47b(); g = t.prossima(); t.renderGiornata();
+  const rP0 = t.rigaVista(t.undici(g).P[0], g, 0, 'tit');
+  const rD0 = t.rigaVista(t.undici(g).D[0], g, 0, 'tit');
+  const rC0 = t.rigaVista(t.undici(g).C[0], g, 0, 'tit');
+  const rA0 = t.rigaVista(t.undici(g).A[0], g, 0, 'tit');
+  verifica('47bis-3a. avversario che segna e subisce 0,2 (media 1,0): P/D ▲ facile, C/A ▼ dura, con role="img" aria-label',
+           rP0.includes('class="facile" role="img" aria-label="partita facile">▲</i>')
+           && rD0.includes('class="facile" role="img" aria-label="partita facile">▲</i>')
+           && rC0.includes('class="dura" role="img" aria-label="partita dura">▼</i>')
+           && rA0.includes('class="dura" role="img" aria-label="partita dura">▼</i>'));
+
+  ({ t } = await avvia({ adesso: giovedi, dati: { ...fermo47b, 'squadre.json': mkSq(2.0, 2.0) } }));
+  senzaRis47b(); g = t.prossima();
+  verifica('47bis-3b. avversario che segna e subisce 2,0 (media 1,0): P/D ▼ dura, C/A ▲ facile',
+           t.rigaVista(t.undici(g).D[0], g, 0, 'tit').includes('aria-label="partita dura">▼</i>')
+           && t.rigaVista(t.undici(g).A[0], g, 0, 'tit').includes('aria-label="partita facile">▲</i>'));
+
+  ({ t } = await avvia({ adesso: giovedi, dati: { ...fermo47b, 'squadre.json': mkSq(1.0, 1.0) } }));
+  senzaRis47b(); g = t.prossima();
+  verifica('47bis-3c. avversario nella media (1,0): ● partita nella media con aria-label',
+           t.rigaVista(t.undici(g).D[0], g, 0, 'tit').includes('role="img" aria-label="partita nella media">●</i>'));
+
+  // Verifica su dati reali (squadre.json caricato da avvia): delta ha il segno giusto per ruolo
+  ({ t, el } = await avvia({ adesso: giovedi }));
+  g = t.prossima();
+  const realAll = [].concat(Object.values(t.undici(g)).flat(), t.panchina(g));
+  const realCheck = realAll.map(p => ({ p, f: t.forza(p, g) })).filter(x => x.f);
+  const realOk = realCheck.length > 0 && realCheck.every(({ p, f }) =>
+    (p.ruolo === 'P' || p.ruolo === 'D') ? f.dietro && Math.abs(f.delta - (f.media - f.val)) < 1e-9
+                                         : !f.dietro && Math.abs(f.delta - (f.val - f.media)) < 1e-9);
+  const esD = realCheck.find(x => x.p.ruolo === 'D' && Math.abs(x.f.delta) >= 0.2) || realCheck.find(x => x.p.ruolo === 'D');
+  const esA = realCheck.find(x => x.p.ruolo === 'A' && Math.abs(x.f.delta) >= 0.2) || realCheck.find(x => x.p.ruolo === 'A');
+  verifica('47bis-3d. dati reali: forza().delta coerente col ruolo (es. D e A)',
+           realOk, [esD && (esD.p.ruolo+' vs '+esD.f.avv+' val='+esD.f.val.toFixed(2)+' med='+esD.f.media.toFixed(2)+' delta='+esD.f.delta.toFixed(2)),
+                    esA && (esA.p.ruolo+' vs '+esA.f.avv+' val='+esA.f.val.toFixed(2)+' med='+esA.f.media.toFixed(2)+' delta='+esA.f.delta.toFixed(2))].filter(Boolean).join(' | '));
+
+  // Caso 5: pillole di stato «in dubbio» (in campo) e «al rientro» (in panchina) restano visibili nella riga
+  senzaRis47b();
+  const tDub = t.undici(g).D[0], rDub = t.panchina(g).find(p => p.ruolo === 'D');
+  const votiBk = t.D.voti;
+  const sa4 = Object.keys(t.D.f || t.D.orari || {}).map(Number).sort((a, b) => a - b).filter(sa => t.avversarioClub(rDub.club, sa)).slice(0, 4);
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
+               dubbi: { [tDub.id]: 'in dubbio' } };
+  t.D.voti = Object.fromEntries(sa4.map((sa, i) => [String(sa), Object.fromEntries(
+    t.mia.filter(p => p !== rDub || i === 3).map(p => [String(p.id), [6.5, 6.5]]))]));
+  t.renderGiornata();
+  verifica('47bis-5. etichette di stato «in dubbio» (in campo) e «al rientro» (in panchina) restano nella riga',
+           /<button[^>]*class="gv-riga tit"[^>]*>[\s\S]*?<span class="gv-st">in dubbio<\/span>/.test(el.panchina.innerHTML)
+           && /<button[^>]*class="gv-riga res"[^>]*>[\s\S]*?<span class="gv-st">al rientro<\/span>/.test(el.panchina.innerHTML)
+           && !/\.gv-riga\.(tit|res)\s+\.gv-st\s*\{[^}]*display:\s*none/.test(html),
+           [tDub.id, rDub.id, sa4.join(',')].join(' | '));
+  // Ordine per reparto, 1°/2° invariati (sui dati effettivamente disegnati)
+  const bancoOrd = t.panchina(g).filter(p => p.ruolo === 'D');
+  const dSec = (el.panchina.innerHTML.split('<div class="gv-rep-t">Difesa</div>')[1] || '').split('<div class="gv-rep">')[0];
+  const dRes = (dSec.split('In panchina')[1] || '');
+  const dIds = [...dRes.matchAll(/data-id="(\d+)"/g)].map(m => Number(m[1]));
+  verifica('47bis-ord. In panchina conserva ordine per reparto e numerazione 1°/2°',
+           dIds.length === bancoOrd.length && dIds.every((id, i) => id === bancoOrd[i].id)
+           && dRes.includes('<span class="gv-ord">1°</span>') && (bancoOrd.length < 2 || dRes.includes('<span class="gv-ord">2°</span>')),
+           dIds.join(',') + ' vs ' + bancoOrd.map(p => p.id).join(','));
+  t.D.voti = votiBk;
+  el.panchina.onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(tDub.id) } } : null } });
+  verifica('47bis-tap. tocco su riga In campo apre scheda del giocatore', el['foglio-corpo'].innerHTML.includes(tDub.nome));
+  t.chiudiFogli();
+
+  // Caso 6: nessun rimando orfano a #cd, anello, cartaEntra, .pc-*; #ics dopo #quando; niente .replace('class="gv-riga'
+  const senzaCd = !/id="(?:cd|cdk|cdstato|cdvis|cdq|cdt|barra-tempo|barra-tempo-i)"/.test(html)
+    && !/getElementById\(['"](?:cd|cdk|cdstato|cdvis|cdq|cdt|barra-tempo|barra-tempo-i)['"]\)/.test(html)
+    && !/function anello\(|function cartaEntra\(|\.pc-carte|\.pc-carta|\.countdown|\.barra-tempo|\.anelli\b|\.solo-lettura|@keyframes g-riempi|\.gv-av\b/.test(html)
+    && !/\.replace\('class="gv-riga/.test(html)
+    && /function chiEntra\(/.test(html);
+  const icsPosOk = /<div id="quando"><\/div>\s*<a class="ics" id="ics" href="#">Aggiungi le scadenze al calendario<\/a>/.test(html)
+    && /a\.ics\{[^}]*display:inline-flex/.test(html);
+  verifica('47bis-6. pulizia #cd/anello/cartaEntra/.pc-* e #ics subito dopo #quando (chiEntra intatta, no .replace)',
+           senzaCd && icsPosOk);
+
+  // Caso 7: orari non disponibili -> #ics invariato
+  ({ t, el } = await avvia({ adesso: '2026-09-13T12:00:00+02:00', senzaOrari: true }));
+  verifica('47bis-7. orari.json assente: #ics mantiene link webcal',
+           el.ics.href === 'webcal://manzochinaglia.github.io/JARVIS/dati/jarvis.ics');
+
+  verifica('47bis-9. il ● «nella media»: classe sua, più chiaro e grande come ▲▼, colonne ferme',
+           html.includes('<i class="pari" role="img" aria-label="partita nella media">●</i>')
+           && /\.gv-vs i\.pari\{font-size:1[3-5]px; color:var\(--dim\);\}/.test(html));
+
+  // Caso 8: CSS 320px per .gv-riga.tit/.res e .gv-vs
+  const gvCss47b = (html.match(/\/\* ---- barra delle viste ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  verifica('47bis-8. CSS Panchina: .gv-sez, .gv-riga.tit/.res con minmax(0,1fr), .gv-vs 4 colonne, min-height 44px',
+           /\.gv-sez\{/.test(gvCss47b)
+           && /\.gv-riga\.tit\{[^}]*minmax\(0,1fr\)/.test(gvCss47b)
+           && /\.gv-riga\.res\{[^}]*minmax\(0,1fr\)/.test(gvCss47b)
+           && /\.gv-vs\{[^}]*grid-template-columns:20px 30px 34px 11px/.test(gvCss47b)
+           && /\.gv-riga\{[^}]*min-height:44px/.test(gvCss47b)
+           && !/#EF2B2D|#009E49|#FCD116|--bf-/.test(gvCss47b));
+  }
+
   console.log('\n48. Scheda del giocatore e avviso «X salta, entra Y» (pezzo 4b-2)');
   {
-  const panCss48 = (html.match(/\/\* ---- barra delle viste e lista ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
-  verifica('0a. Panchina a 320px: .pc-nome non spezza dentro la parola e colonna entra più larga / font ridotto sotto 340px',
-           /\.pc-nome\{[^}]*overflow-wrap:\s*normal/.test(panCss48)
-           && (!/\.pc-nome\{[^}]*overflow-wrap:\s*break-word/.test(panCss48))
-           && (/@media\s*\(max-width:\s*340px\)[^}]*\.pc-nome\{[^}]*font-size:\s*1\dpx/.test(html)
-               || /\.pc-carta\{[^}]*minmax\(0,\s*1\.[456]/.test(panCss48)));
-  verifica('0b. .pc-mini e .pc-tit larghi almeno 44px senza margine negativo, spazi ridotti a 320px',
-           !/\.pc-mini\s*\+\s*\.pc-mini\s*\{[^}]*margin-left:\s*-/.test(panCss48)
-           && /\.pc-mini\{[^}]*min-width:\s*44px/.test(panCss48)
-           && /\.pc-tit\{[^}]*min-width:\s*44px/.test(panCss48)
-           && /@media\s*\(max-width:\s*340px\)[\s\S]*\.pc-titolari\{[^}]*gap:/.test(panCss48));
   verifica('0c. apriNonDisponibili rimossa da index.html',
            !/apriNonDisponibili/.test(html));
   verifica('0d. statoPush e suo commento dicono browser e non Safari; altri commenti Safari intatti',
@@ -2950,18 +3528,16 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            el['foglio-corpo'].innerHTML.includes(qIn1.nome));
   t.chiudiFogli();
 
-  // Pillola verde «entra lui» in campo e in Lista, e se a rischio vince il giallo
-  verifica('Campo e Lista: chi è entrato per lui ha pillola verde «entra lui» al posto del motivo',
-           /class="st ok">entra lui</.test(el.campo.innerHTML)
-           && /class="gv-st ok">entra lui</.test(el.lista.innerHTML));
+  // Stato verde «entra lui» in campo senza «!», e se a rischio vince l'ambra con «!»
+  verifica('Campo: chi è entrato per lui ha «entra lui» in verde senza «!»',
+           /class="av2 ok">entra lui</.test(el.campo.innerHTML) && !/class="segno"/.test(el.campo.innerHTML));
   t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
                dubbi: { [qIn1.id]: 'affaticato' } };
   t.renderGiornata();
-  verifica('Campo e Lista: se chi entra è a sua volta a rischio, il giallo vince su «entra lui»',
-           !/class="st ok">entra lui</.test(el.campo.innerHTML)
-           && !/class="gv-st ok">entra lui</.test(el.lista.innerHTML)
-           && el.campo.innerHTML.includes('<span class="st">in dubbio</span>')
-           && el.lista.innerHTML.includes('<span class="gv-st">in dubbio</span>'));
+  verifica('Campo: se chi entra è a sua volta a rischio, l\'ambra con «!» vince su «entra lui»',
+           !/class="av2 ok">entra lui</.test(el.campo.innerHTML)
+           && el.campo.innerHTML.includes('<span class="av2">in dubbio</span>')
+           && el.campo.innerHTML.includes('<span class="segno" aria-hidden="true">!</span>'));
   t.D.prob = null;
   t.renderGiornata();
 
@@ -2980,17 +3556,16 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   const salta352 = el['avviso-salta'].innerHTML;
   verifica('Modulo cambiato a mano (entra fuori campo): mostra solo «X salta» senza freccia né entra lui, e avvisi() non cambia',
            salta352.includes(cognomeDi(dOut5) + ' salta') && !salta352.includes(', entra ') && !salta352.includes('→')
-           && !/entra lui/.test(el.campo.innerHTML) && !/entra lui/.test(el.lista.innerHTML)
+           && !/entra lui/.test(el.campo.innerHTML)
            && t.avvisi(g).some(a => a.esce === dOut5.id && a.entra === dEntra5.id));
   el['avviso-salta'].onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(dOut5.id) } } : null } });
   verifica('Modulo cambiato a mano: tocco su «X salta» solo apre la scheda di X',
            el['foglio-corpo'].innerHTML.includes(dOut5.nome));
   t.chiudiFogli();
   t.scegliModulo('4-3-3');
-  verifica('Modulo rimesso com\'era (4-3-3): torna «X salta, entra Y» e pillola verde',
+  verifica('Modulo rimesso com\'era (4-3-3): torna «X salta, entra Y» e stato verde «entra lui»',
            el['avviso-salta'].innerHTML.includes(cognomeDi(dOut5) + ' salta, entra ' + cognomeDi(dEntra5))
-           && /class="st ok">entra lui</.test(el.campo.innerHTML)
-           && /class="gv-st ok">entra lui</.test(el.lista.innerHTML));
+           && /class="av2 ok">entra lui</.test(el.campo.innerHTML));
 
   // 2) «esce» torna in campo col modulo cambiato (4-3-3 -> 4-5-1 su centrocampista) con due salti di cui uno solo ancora valido
   const u451_5 = t.undiciDi(t.mia, g, '4-5-1');
@@ -3011,7 +3586,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   t.D.consigli[String(g[0])].stati = { [cEsce5.id]: { s: 'dubbio', n: 1, per: String(cEntra5.id) } };
   t.renderGiornata();
   verifica('Salto unico con esce ancora in campo -> nessuna carta #avviso-salta né entra lui',
-           el['avviso-salta'].innerHTML === '' && !/entra lui/.test(el.campo.innerHTML) && !/entra lui/.test(el.lista.innerHTML));
+           el['avviso-salta'].innerHTML === '' && !/entra lui/.test(el.campo.innerHTML));
   dOut5.out = dOutBak5[0]; dOut5.motivo = dOutBak5[1];
   t.D.prob = null;
   t.scegliModulo('4-3-3');
@@ -3175,23 +3750,21 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
 
   // Ritocchi grafici 1-9: vetro, titolo Testa a testa, 320px, viste-pill, stacchi, confronto, luci, text-wrap, scheda
   const tatCss48 = (html.match(/\/\* ---- testa a testa ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
-  const visteCss48 = (html.match(/\/\* ---- barra delle viste e lista ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  const visteCss48 = (html.match(/\/\* ---- barra delle viste ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
   verifica('Ritocchi 1-9 CSS: backwards, #testa > h2, 345px tat-tabs, viste-pill::before, gap:5px, tat-meno 700, luci, text-wrap, scheda senza riquadri',
            /section\.on > \*\{[^}]*backwards;/.test(html)
-           && /#testa > h2,\s*h2\.viste-titolo\{/.test(visteCss48)
+           && /#testa > h2\{/.test(visteCss48)
            && /@media \(max-width:345px\)\{[\s\S]*?\.tat-tabs\{margin:0 -8px 14px; gap:0;\}[\s\S]*?\.tat-tab\{padding:0 6px;\}[\s\S]*?\.tat-tab \.maglia\{width:16px; height:16px;\}/.test(tatCss48)
            && /\.viste-pill\{[^}]*isolation:isolate/.test(visteCss48)
            && /\.viste-pill::before\{[^}]*inset:3px 0/.test(visteCss48)
            && /\.viste-pill button\[aria-pressed="true"\]::before\{/.test(visteCss48)
            && /\.salta-chi\{[^}]*gap:5px/.test(saltaCss48)
            && /\.gv-chi\{[^}]*gap:5px/.test(visteCss48)
-           && /\.pc-chi\{[^}]*gap:5px/.test(visteCss48)
            && /\.tat-val\.tat-meno\{color:rgba\(241,243,239,\.72\); font-weight:700;\}/.test(tatCss48)
            && /\.tat-bars\{[^}]*gap:4px;[^}]*max-width:96px/.test(tatCss48)
            && /\.tat-bar i\{[^}]*max-width:18px/.test(tatCss48)
            && saltaCss48.includes('46%') && saltaCss48.includes('36%')
            && saltaCss48.includes('rgba(241,243,239,.85)')
-           && visteCss48.includes('48%')
            && /\.salta-tit\{[^}]*text-wrap:balance/.test(saltaCss48)
            && /\.salta-mo\{[^}]*text-wrap:pretty/.test(saltaCss48)
            && /\.tat-titolo\{[^}]*text-wrap:balance/.test(tatCss48)
@@ -3203,7 +3776,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && /\.gio-vs-g\[aria-current="true"\]\{color:#fff;\}/.test(gioCss48));
   }
 
-  console.log('\n49. Motivi in Lista/Panchina/Scheda, articolo alPerc, indisponibili in scheda e frase voto');
+  console.log('\n49. Motivi in Panchina/Scheda, articolo alPerc, indisponibili in scheda e frase voto');
   {
   const fermo49 = { 'modello.json': null, 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null, 'titolari-storico.json': null, 'voti.json': null };
   ({ t, el } = await avvia({ adesso: giovedi, dati: fermo49 }));
@@ -3275,7 +3848,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            bilC === 'in panchina nelle probabili' && bil8 === "titolare all'8%" && bilR0 === 'titolare allo 0%' && nonRischio === '',
            [bilC, bil8, bilR0, JSON.stringify(nonRischio)].join(' | '));
 
-  // 3. Lista, Panchina e cartaEntra: .gv-mo.gv-pq presente per stato, assente per entra lui, Campo invariato
+  // 3. Panchina: solo la pillola dello stato, il perché sta nella carta e nella scheda
   const u49 = t.undici(g), pan49 = t.panchina(g);
   const t49a = u49.D[0], t49b = u49.D[1], r49a = pan49.find(q => q.ruolo === 'D');
   const altriPanD = pan49.filter(q => q.ruolo === 'D' && q !== r49a).map(q => [q, q.out]);
@@ -3285,22 +3858,21 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
                panchina: {},
                dubbi: { [t49a.id]: 'Lesione di grado intermedio del muscolo soleo', [t49b.id]: 'affaticamento' } };
   t.renderGiornata();
-  verifica('Lista e Panchina: pillola gialla seguita da <span class="gv-mo gv-pq">; Campo senza gv-pq',
-           el.lista.innerHTML.includes('<span class="gv-st">in dubbio</span><span class="gv-mo gv-pq">lesione</span>')
-           && el.panchina.innerHTML.includes('<span class="gv-st">in bilico</span><span class="gv-mo gv-pq">titolare all\'11%</span>')
-           && /class="carta pc-carta"[\s\S]*?<span class="gv-st">in bilico<\/span><span class="gv-mo gv-pq">titolare all'11%<\/span>/.test(el.panchina.innerHTML)
-           && !el.campo.innerHTML.includes('gv-pq') && !el.campo.innerHTML.includes('lesione'));
+  verifica('Panchina: pillola gialla senza motivo nascosto accanto; motivi solo in «Fuori»',
+           el.panchina.innerHTML.includes('<span class="gv-st">in bilico</span></span>')
+           && !el.panchina.innerHTML.split('>Fuori</div>')[0].includes('gv-mo')
+           && !el.campo.innerHTML.includes('lesione'));
   altriPanD.forEach(([q, o]) => { q.out = o; });
 
-  // entra lui NON ha gv-pq
+  // entra lui NON ha gv-pq (in Campo)
   t.D.prob = null;
   const out49 = t.undici(g).C[0], in49 = t.panchina(g).find(q => q.ruolo === 'C');
   const out49Bk = [out49.out, out49.motivo];
   out49.out = '31/12/2030'; out49.motivo = 'Distorsione';
   t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [out49.id]: { s: 'ko', n: 1, per: String(in49.id) } } } };
   t.renderGiornata();
-  verifica('Lista: «entra lui» non mostra .gv-pq',
-           /<span class="gv-st ok">entra lui<\/span>(?!<span class="gv-mo gv-pq">)/.test(el.lista.innerHTML));
+  verifica('Campo: «entra lui» non mostra .gv-pq',
+           el.campo.innerHTML.includes('<span class="av2 ok">entra lui</span>') && !el.campo.innerHTML.includes('gv-pq'));
   [out49.out, out49.motivo] = out49Bk; t.D.consigli = null;
 
   // 4. Scheda con «..., ma rischialo» e confronto: mostra .gio-motivo con alPerc; con avviso non duplica; testo intero in avviso
@@ -3375,9 +3947,9 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && cV49.testo.includes(', da ' + cognomeDi(dPan49) + ' '),
            cV49.testo);
 
-  verifica('Pulizia CSS/JS: nessun apriFuori, cartaKo, data-ko-id, .ko-* in index.html; .gv-pq presente',
+  verifica('Pulizia CSS/JS: nessun apriFuori, cartaKo, data-ko-id, .ko-*, .gv-pq in index.html',
            !/function apriFuori|function cartaKo|data-ko-id|\.ko-carta|\.ko-voce|\.ko-scheda/.test(html)
-           && /\.gv-pq/.test(html));
+           && !/gv-pq|gv-st-riga/.test(html));
 
   // Seconda lega (?lega=qi): indisponibile in Panchina + scheda
   ({ t, el } = await avvia({ adesso: giovedi, search: '?lega=qi', dati: fermo49 }));
