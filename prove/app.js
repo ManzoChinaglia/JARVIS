@@ -44,7 +44,9 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   });
   const ctx = {
     Date: FintaData, console, URLSearchParams, Promise, Object, String, Math, Set, JSON,
-    setInterval() {}, setTimeout: () => 0, clearTimeout() {}, webkitSpeechRecognition: sr,
+    setInterval() {}, clearTimeout() {}, webkitSpeechRecognition: sr,
+    // solo l'attesa massima del listone (8 s) scatta davvero, subito
+    setTimeout: (f, ms) => ms === 8000 ? setTimeout(f, 10) : 0,
     // il lavoro rimandato dopo il primo disegno (dopoIlPrimoDisegno) qui parte subito: il
     // setTimeout finto non esegue nulla, e senza questo il lavoro rimandato non verrebbe mai fatto
     requestIdleCallback: f => { f(); return 0; },
@@ -55,8 +57,10 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
       const f = url.split('?')[0], nome = f.replace(/^dati\//, '');
       if (senzaOrari && nome === 'orari.json') return { ok: false, status: 404 };
       if (nome === 'titolari-storico.json' && !(nome in dati)) return { ok: false, status: 404 };   // i dati veri cambiano ogni giornata
+      if (nome === 'listone.json' && !(nome in dati)) return { ok: false, status: 404 };   // il listone vero cambia col mercato
       if (nome in dati) {
         const v = dati[nome];
+        if (v === 'lento') return new Promise(() => {});
         return v === null ? { ok: false, status: 404 }
                           : { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(v)) };
       }
@@ -80,7 +84,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'get players(){return players},get STIME(){return STIME},get CALCOLO_VECCHIO(){return CALCOLO_VECCHIO},' +
     'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,apriNonDisponibili,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
-    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,probInviolata,bonusImbattuto,get LEGA(){return LEGA}};', ctx);
+    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,get LEGA(){return LEGA}};', ctx);
   await new Promise(r => setTimeout(r, 50));
   if (attendi && el['cd'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
   return { t: ctx.__t, el };
@@ -494,6 +498,25 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   ({ t, el } = await avvia({ adesso: '2026-09-13T12:00:00+02:00', dati: { 'titolari.json': null, 'infortuni.json': null } }));
   verifica('niente da segnalare: tutto tranquillo',/tutto tranquillo/.test(el.avvisi.innerHTML) && !el['badge-avvisi'].classList.contains('on'),
            t.avvisi(t.prossima()).map(a => a.titolo).join(' | ') || 'nessun avviso');
+
+  console.log('\n16bis. Chi salta o torna in dubbio, dagli stati salvati');
+  {
+    const consigli = stati => ({ giornate: { '1': { sa: 5, modulo: '4-3-3', stati } } });
+    const con = async (stati, prob) => (await avvia({ adesso: '2026-09-18T10:00:00+02:00', dati: { ...datiAvvisi, 'titolari.json': prob, 'consigli.json': consigli(stati) } })).t;
+    let t2 = await con({}, indisp5);
+    const dentro = t2.undiciDi(t2.mia, t2.prossima(), '4-3-3').D[0];
+    const suoi = x => x.avvisi(x.prossima()).filter(a => new RegExp('^(salta|dubbio|fuori)-' + d1 + '-').test(a.id));
+    t2 = await con({ [d1]: { s: 'ko', n: 2, per: String(dentro.id) } }, indisp5);
+    verifica('uscito: un avviso solo, «salta, dentro»', suoi(t2).length === 1 && suoi(t2)[0].id === 'salta-' + d1 + '-5-2' && suoi(t2)[0].livello === 'urgente'
+             && suoi(t2)[0].titolo === t2.mia.find(p => p.id === d1).nome + ' salta, dentro ' + dentro.nome && /^Squalificato/.test(suoi(t2)[0].testo),
+             suoi(t2).map(a => a.id + ' ' + a.titolo).join(' | '));
+    t2 = await con({ [d1]: { s: 'ko', n: 1, per: null } }, indisp5);
+    verifica('nessuno del ruolo entrato: «salta» e basta', suoi(t2).map(a => a.titolo).join() === t2.mia.find(p => p.id === d1).nome + ' salta');
+    t2 = await con({ [d1]: { s: 'ko', n: 1, per: null } }, { ...indisp5, indisponibili: {} });
+    verifica('rientrato: l\'avviso sparisce', suoi(t2).length === 0, suoi(t2).map(a => a.id).join());
+    t2 = await con(undefined, indisp5);
+    verifica('consiglio senza stati: come oggi', suoi(t2).map(a => a.id).join() === 'fuori-' + d1 + '-5');
+  }
 
   console.log('\n17. Movimento e senza rete');
   ({ t, el } = await avvia({ adesso: '2026-09-18T10:00:00+02:00', dati: { 'titolari.json': prob5, 'squadre.json': null, 'infortuni.json': null } }));
@@ -1483,6 +1506,124 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     verifica('nelle simulazioni il fantavoto del portiere tiene la media col bonus', c41 && Math.abs(m41 - a.media) < 0.15,
              m41 && m41.toFixed(2) + ' contro ' + a.media.toFixed(2));
   } else verifica('un portiere con il modello per provare l\'atteso', false);
+  console.log('\n42. Club di oggi e di allora (listone.json)');
+  {
+  const bf42 = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'base.json'), 'utf8'));
+  // cambi: {id: {squadra, prima, via}}; il resto del listone è uguale a base.json, più voci finte oltre le 400
+  const altre = Array.from({ length: 200 }, (_, k) => ({ id: 900000 + k, nome: 'Finto' + k, squadra: clubs[k % clubs.length] }));
+  const listone = (cambi = {}) => bf42.p.map(a => Object.assign({ id: a[0], nome: a[1], squadra: a[2] }, cambi[a[0]])).concat(altre);
+  const oraVera = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'orari.json'), 'utf8'));
+  const orariCon = modifica => { const o = JSON.parse(JSON.stringify(oraVera)); modifica(o.giornate); return o; };
+  const avvDi = (f, sa, c) => (f[sa].find(m => m.includes(c)) || []).find(x => x !== c);
+  const nomi = u => [].concat(u.P, u.D, u.C, u.A).map(p => p.id);
+  const ott = '2026-10-15T12:00:00+02:00';                       // giornata in corso: Serie A 7
+  const fermo = { 'titolari.json': null, 'infortuni.json': null, 'squadre.json': null, 'titolari-storico.json': null, 'voti.json': null };
+  ({ t } = await avvia({ adesso: ott, dati: fermo }));
+  g = t.prossima();
+  const tizio = t.undici(g).A[0], vecchio = tizio.club;
+  const nuovo = clubs.find(c => c !== vecchio && avvDi(bf42.f, 7, vecchio) !== c);
+  const base42 = JSON.parse(JSON.stringify(bf42));
+  const togli = (sa, c) => base42.f[sa] = base42.f[sa].filter(m => !m.includes(c));
+  togli(4, vecchio); togli(5, nuovo);                            // il vecchio riposa nella 4, il nuovo nella 5
+  const passato = { '4': { [tizio.id]: [6, 6] }, '5': { [tizio.id]: [6, 9] }, '6': { [tizio.id]: [6, 7] } };
+  const storico = { giornate: { '6': { squadre: [vecchio], t: { [tizio.id]: 90 }, p: {} } } };
+  ({ t, el } = await avvia({ adesso: ott, dati: { ...fermo, 'base.json': base42, 'voti.json': { giornate: passato }, 'titolari-storico.json': storico,
+    'listone.json': listone({ [tizio.id]: { squadra: nuovo, prima: [[vecchio, '2026-10-14']] } }) } }));
+  g = t.prossima();
+  let q = P(tizio.id);
+  t.apriGiocatore(q.id);
+  const scheda = el['foglio-corpo'].innerHTML, avv7 = avvDi(bf42.f, 7, nuovo);
+  verifica('trasferito: club, avversario di oggi e scheda della squadra nuova',
+           q.club === nuovo && t.avversarioClub(q.club, g[1]).avv === avv7 && scheda.includes('<div class="gio-sub">' + nuovo + ' ·') &&
+           scheda.includes(' ' + avv7), q.club + ' contro ' + avv7);
+  verifica('la maglia è quella della squadra nuova', scheda.includes(t.MAGLIE[nuovo][1]), nuovo);
+  const and = t.andamento(q).map(x => x.sa).join(',');
+  verifica('andamento: le giornate giocate con la vecchia (anche se la nuova riposava, non se riposava la vecchia)', and === '5,6', and);
+  const tit42 = t.titolarita(q, g);
+  verifica('titolarità dalle probabili passate: conta la squadra di allora', tit42 && tit42.stato === 's' && tit42.storico === 1 && tit42.perc === 90, JSON.stringify(tit42));
+  const p3 = t.prossimi3(q, g).map(x => x.avv).join(', ');
+  verifica('prossime 3: avversari della squadra nuova', p3 === [7, 8, 9].map(sa => avvDi(bf42.f, sa, nuovo)).join(', '), p3);
+
+  // 2. portiere: il +1 guarda i gol subiti dalla squadra di allora
+  const port = t.mia.find(p => p.ruolo === 'P'), pv = port.club;
+  const pn = clubs.find(c => c !== pv && ![5, 6].some(sa => avvDi(bf42.f, sa, pv) === c));
+  const gol = (gg, sa, c, n) => gg[sa].partite.forEach(m => { if (m[0] === c) m[4] = n; if (m[1] === c) m[3] = n; });
+  const orariP = orariCon(gg => { gol(gg, 5, pn, 2); gol(gg, 5, pv, 0); gol(gg, 6, pn, 0); gol(gg, 6, pv, 1); });
+  ({ t } = await avvia({ adesso: ott, dati: { ...fermo, 'orari.json': orariP, 'voti.json': { giornate: { '5': { [port.id]: [6, 6] }, '6': { [port.id]: [6, 6] } } },
+    'listone.json': listone({ [port.id]: { squadra: pn, prima: [[pv, '2026-10-14']] } }) } }));
+  const v5 = t.votoDi(P(port.id), 5), v6 = t.votoDi(P(port.id), 6);
+  verifica('portiere trasferito: imbattuto secondo la squadra di allora', v5[1] === 7 && v6[1] === 6, v5.join('/') + ' ' + v6.join('/'));
+
+  // 3. cambio visto a giornata in corso (SA 5 iniziata venerdì 18, cambio visto domenica 20)
+  const inCorso = { ...fermo, 'listone.json': listone({ [tizio.id]: { squadra: nuovo, prima: [[vecchio, '2026-09-20']] } }) };
+  const orariLunghi = orariCon(gg => gg['5'].fine = '2026-09-22T18:45:00+00:00');
+  const live = { ...inCorso, 'orari.json': orariLunghi };
+  ({ t } = await avvia({ adesso: '2026-09-20T22:50:00+02:00', dati: live }));
+  q = P(tizio.id);
+  verifica('giornata in corso al momento del cambio: ancora il club vecchio, dalla successiva il nuovo',
+           t.prossima()[1] === 5 && q.club === vecchio && t.clubA(q, 6) === nuovo && t.prossimi3(q, t.prossima())[1].avv === avvDi(bf42.f, 6, nuovo),
+           'SA ' + t.prossima()[1] + ' ' + q.club + ' poi ' + t.clubA(q, 6));
+  orariLunghi.giornate['5'].fine = oraVera.giornate['5'].fine;    // orari nuovi: la giornata in corso è la successiva
+  await t.aggiorna(true);
+  verifica('aggiorna(): cambiata la giornata in corso, cambia il club', t.prossima()[1] === 6 && q.club === nuovo, 'SA ' + t.prossima()[1] + ' ' + q.club);
+
+  // 4. due cambi, A→B→A; il giorno di Roma dell'inizio, e a pari giorno vale il club nuovo
+  const orari4 = orariCon(gg => gg['8'].inizio = '2026-10-23T22:30:00+00:00');   // a Roma è il 24
+  ({ t } = await avvia({ adesso: ott, dati: { ...fermo, 'orari.json': orari4,
+    'listone.json': listone({ [tizio.id]: { squadra: vecchio, prima: [[vecchio, '2026-09-19'], [nuovo, '2026-10-16']] } }) } }));
+  const giro = [4, 5, 6, 7].map(sa => t.clubA(P(tizio.id), sa));
+  verifica('due cambi: prima, in mezzo e dopo', giro.join() === [vecchio, vecchio, nuovo, vecchio].join(), giro.join(' '));
+  ({ t } = await avvia({ adesso: ott, dati: { ...fermo, 'orari.json': orari4,
+    'listone.json': listone({ [tizio.id]: { squadra: nuovo, prima: [[vecchio, '2026-10-24']] } }) } }));
+  verifica('conta il giorno di Roma: 22:30 UTC del 23 è già il 24', t.clubA(P(tizio.id), 8) === nuovo && t.clubA(P(tizio.id), 7) === vecchio, t.clubA(P(tizio.id), 8));
+
+  // 5. chi ha lasciato la Serie A
+  const NV = 'Non è più in Serie A';
+  const inf42 = { aggiornato: '2026-09-17T09:30:00+00:00', voci: {} };
+  bf42.p.filter(a => a[4] !== bf42.me).slice(0, 6).forEach(a => inf42.voci[a[0]] = { rientro: '30/11/2026', motivo: 'x' });
+  ({ t } = await avvia({ adesso: giovedi, dati: { ...fermo } }));
+  const via = t.undici(t.prossima()).C[0].id;
+  const prob42 = { ...prob5, titolari: { [via]: 95 }, panchina: {}, dubbi: { [via]: 'in dubbio' } };
+  for (const [nome, inf] of [['solo via', null], ['via e infortunato', { ...inf42, voci: { ...inf42.voci, [via]: { rientro: '30/10/2026', motivo: 'lesione' } } }]]) {
+    ({ t, el } = await avvia({ adesso: giovedi, dati: { ...fermo, 'titolari.json': prob42, 'infortuni.json': inf,
+      'listone.json': listone({ [via]: { via: true } }) } }));
+    g = t.prossima();
+    const fuori = () => !t.disponibile(P(via), g[2]) && !nomi(t.undici(g)).includes(via) && !t.panchina(g).some(p => p.id === via);
+    verifica(nome + ': fuori da undici e panchina, anche se in dubbio', fuori());
+    const ko = el.kobox.innerHTML, av = t.avvisi(g).find(a => a.id === 'fuori-' + via + '-' + g[1]);
+    verifica(nome + ': carta e avviso col motivo, rientro non previsto, niente «Salta» né «Senza l\'assenza»',
+             ko.includes(NV) && ko.includes('non previsto') && !/Salta|salta|Senza l'assenza|undefined|null|fino al/.test(ko) && av && av.testo === NV + '.',
+             av && av.testo);
+    t.apriGiocatore(via);
+    verifica(nome + ': nella scheda il motivo, non «In dubbio»', el['foglio-corpo'].innerHTML.includes(NV) && !el['foglio-corpo'].innerHTML.includes('In dubbio'));
+    verifica(nome + ': motivo nell\'elenco della rosa', el.rosa.innerHTML.includes('<span class="ko">' + NV + '</span>'));
+    if (inf) {
+      inf.voci = inf42.voci;               // il nuovo elenco infortuni non lo ha più
+      await t.aggiorna(true);
+      verifica('dopo aggiorna() è ancora fuori', P(via).out === null && fuori() && el.kobox.innerHTML.includes(NV));
+    }
+  }
+
+  // 6. senza un listone buono, o senza cambi: tutto come oggi
+  const foto = x => JSON.stringify([x.mia.map(p => [p.id, p.club, x.punteggio(p, x.prossima())]), nomi(x.undici(x.prossima()))]);
+  const come = foto((await avvia({ adesso: giovedi })).t);
+  const cambio = { [via]: { squadra: nuovo, prima: [[vecchio, '2026-09-01']], via: true } };
+  for (const [nome, file] of [['assente', null], ['di 10 voci', listone(cambio).filter(v => v.id === via).concat(listone().slice(0, 10).filter(v => v.id !== via).slice(0, 9))],
+                              ['non una lista', { voci: listone(cambio) }], ['senza quel giocatore', listone(cambio).filter(v => v.id !== via)],
+                              ['senza cambi', listone()], ['con voci rotte', listone().concat([null, 5, {}])], ['che non risponde', 'lento']]) {
+    ({ t } = await avvia({ adesso: giovedi, dati: { 'listone.json': file } }));
+    verifica('listone ' + nome + ': come oggi', foto(t) === come);
+  }
+
+  // 7. giornata senza orari: la data del calendario, o il club di oggi
+  ({ t, el } = await avvia({ adesso: ott, senzaOrari: true, dati: { ...fermo, 'voti.json': { giornate: { '1': { [tizio.id]: [6, 6] }, '6': { [tizio.id]: [6, 6] } } },
+    'listone.json': listone({ [tizio.id]: { squadra: nuovo, prima: [[vecchio, '2026-10-12']] } }) } }));
+  q = P(tizio.id);
+  t.apriGiocatore(q.id);
+  const sa6 = bf42.g.find(x => x[1] === 6)[2], s7 = [t.clubA(q, 6), t.clubA(q, 1), t.clubA(q, 99)];
+  verifica('senza orari: nessuna eccezione; data di lega, altrimenti club di oggi',
+           s7.join() === [sa6 < '2026-10-12' ? vecchio : nuovo, nuovo, nuovo].join(), s7.join(' '));
+  }
   console.log('\n' + (esiti - falliti) + '/' + esiti + ' verifiche superate');
   process.exit(falliti ? 1 : 0);
 })().catch(e => { console.error('ERRORE', e); process.exit(2); });

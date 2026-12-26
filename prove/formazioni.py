@@ -107,5 +107,201 @@ for p, valore in ((tit[0], '-1'), (tit[1], '-0.5')):
 ok, msg = fallisce(lambda: mod.importa(negativa, base))
 verifica('«-1» e «-0.5» sono voti, non nomi: la formazione si importa', not ok and mod.importa(negativa, base) == riga, msg)
 
+print('\n6. schiera.py --cosa-serve e --tutto (giornata intera, tutte le leghe)')
+import io, tempfile
+from contextlib import redirect_stdout
+spec_s = importlib.util.spec_from_file_location('schiera', os.path.join(REPO, 'scripts', 'schiera.py'))
+schiera = importlib.util.module_from_spec(spec_s)
+spec_s.loader.exec_module(schiera)
+veri = schiera.esegui, schiera.DATI, schiera.lega_cfg.DATI
+
+def scrivi(percorso, dato):
+    with open(percorso, 'w', encoding='utf-8') as f:
+        f.write(dato if isinstance(dato, str) else json.dumps(dato))
+
+def leggi(percorso):
+    with open(percorso, encoding='utf-8') as f:
+        return json.load(f)
+
+def mondo():
+    # dati finti: BF dalla 5ª di Serie A, QI dalla 6ª; Serie A 5-7 finite, la 8 no.
+    # Quindi BF ha finito le giornate di lega 1, 2, 3 e QI la 1 e la 2.
+    d = tempfile.mkdtemp(dir=radice.name)
+    dati, pagine = os.path.join(d, 'dati'), os.path.join(d, 'pagine')
+    os.makedirs(os.path.join(dati, 'qi'))
+    os.makedirs(pagine)
+    scrivi(os.path.join(dati, 'leghe.json'), {'predefinita': 'bf', 'leghe': [
+        {'id': 'bf', 'cartella': '', 'leghe_slug': 'lega-a', 'leghe_id': 111, 'prima_giornata_serie_a': 5},
+        {'id': 'qi', 'cartella': 'qi/', 'leghe_slug': 'lega-b', 'leghe_id': 222, 'prima_giornata_serie_a': 6}]})
+    scrivi(os.path.join(dati, 'orari.json'), {'giornate': {
+        str(n): {'ufficiale': True, 'fine': ('2000' if n <= 7 else '2999') + '-01-01T00:00:00+00:00'}
+        for n in range(1, 39)}})
+    for sotto in ('', 'qi'):
+        scrivi(os.path.join(dati, sotto, 'base.json'), {'g': [[n, 0, 0, []] for n in range(1, 11)]})
+        scrivi(os.path.join(dati, sotto, 'lega.json'), {'risultati': {'1': ['vecchio']}})
+        scrivi(os.path.join(dati, sotto, 'formazioni.json'), {'giornate': {'1': {}}})
+    schiera.DATI, schiera.lega_cfg.DATI = dati, dati
+    return dati, pagine
+
+def pagine_di(cartella, *nomi):
+    for n in nomi:
+        scrivi(os.path.join(cartella, n + '.txt'), 'testo')
+
+TUTTE = ['bf-classifica', 'bf-calendario', 'bf-g2', 'bf-g3', 'qi-classifica', 'qi-calendario', 'qi-g2']
+
+def lancia(*argomenti, guasti=(), calendario_rotto=(), ctrl_c=None):
+    # esegui finto (anche per il lucchetto): nessun processo vero; gli import scrivono nei dati finti
+    chiamate = []
+    def finto(comando):
+        if comando[0] == 'node':
+            chiamate.append(comando[-1])
+            return 1 if comando[-1] in guasti else 0
+        script = os.path.basename(comando[1])
+        if script.startswith('importa_'):
+            if not os.path.isabs(comando[2]):       # il processo vero parte dalla radice del repo
+                return 1
+            lid = comando[comando.index('--lega') + 1]
+            sotto = 'qi' if lid == 'qi' else ''
+            cosa = f'{lid}-classifica' if script == 'importa_lega.py' else f'{lid}-g{comando[3]}'
+        else:
+            cosa = script
+        chiamate.append(cosa)
+        if cosa == ctrl_c:
+            raise KeyboardInterrupt
+        if cosa in guasti:
+            return 1
+        if script.startswith('importa_') and '--prova' not in comando:
+            nome = 'lega.json' if script == 'importa_lega.py' else 'formazioni.json'
+            percorso = os.path.join(schiera.DATI, sotto, nome)
+            dato = leggi(percorso)
+            if script == 'importa_formazioni.py':
+                dato['giornate'][comando[3]] = {}
+            elif lid not in calendario_rotto:
+                for n in range(2, 4 if lid == 'bf' else 3):
+                    dato['risultati'][str(n)] = ['nuovo']
+            scrivi(percorso, dato)
+        return 0
+    schiera.esegui = finto
+    argv, uscita, codice = sys.argv, io.StringIO(), 0
+    sys.argv = ['schiera.py', *argomenti]
+    try:
+        with redirect_stdout(uscita):
+            schiera.main()
+    except SystemExit as e:
+        codice = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        uscita.write('' if isinstance(e.code, int) or e.code is None else str(e.code))
+    except KeyboardInterrupt:
+        codice = 'ctrl-c'
+    except Exception as e:
+        codice = repr(e)
+    finally:
+        sys.argv = argv
+    return codice, uscita.getvalue(), chiamate
+
+def riga(testo, lid):
+    return next((r for r in reversed(testo.splitlines()) if r.startswith(lid + ': ')), '')
+
+PROVE = ['lega.py', 'formazioni.py', 'privacy.py']
+with tempfile.TemporaryDirectory() as nome_radice:
+    radice = type('R', (), {'name': nome_radice})
+    dati, pagine = mondo()
+    codice, out, ch = lancia('--cosa-serve', pagine)
+    attese = ['/lega-a/classifica', '/lega-a/calendario', '/lega-a/view/competition/111/round/2',
+              '/lega-a/view/competition/111/round/3', '/lega-b/view/competition/222/round/2'] + [t + '.txt' for t in TUTTE]
+    verifica('cosa serve: pagine e nomi dei file delle due leghe', codice == 0 and all(a in out for a in attese), (codice, out))
+    verifica('cosa serve: BF fino alla 3, QI fino alla 2 (Serie A - prima + 1)',
+             '111/round/4' not in out and '222/round/3' not in out and 'round/1 ' not in out)
+    verifica('cosa serve: non lancia niente e non scrive niente', ch == [] and os.listdir(pagine) == [], ch)
+
+    scrivi(os.path.join(dati, 'base.json'), {'g': [[n, 0, 0, []] for n in range(1, 3)]})
+    codice, out, _ = lancia('--cosa-serve')
+    verifica('lega finita (calendario di 2 giornate): niente oltre la 2', '111/round/3' not in out and '111/round/2' in out, out)
+    scrivi(os.path.join(dati, 'base.json'), {'g': [[1, 0, 0, []]]})
+    scrivi(os.path.join(dati, 'qi', 'base.json'), {'g': [[1, 0, 0, []]]})
+    codice, out, _ = lancia('--cosa-serve')
+    verifica('niente da fare: «tutto aggiornato»', codice == 0 and 'tutto aggiornato' in out and '/lega-' not in out, out)
+
+    dati, pagine = mondo()
+    pagine_di(pagine, *TUTTE)
+    codice, out, ch = lancia('--tutto', pagine)
+    verifica('tutto: un solo apri e chiudi, classifica prima delle formazioni in ordine, poi le tre prove',
+             codice == 0 and ch == ['apri', 'bf-classifica', 'bf-g2', 'bf-g3', 'qi-classifica', 'qi-g2', 'chiudi'] + PROVE,
+             (codice, ch))
+    verifica('riassunto: una riga per lega con cosa è entrato',
+             all(x in riga(out, 'bf') for x in ('classifica e calendario', 'g2', 'g3')) and 'g2' in riga(out, 'qi'), out)
+    prima = [leggi(os.path.join(dati, n)) for n in ('lega.json', 'formazioni.json')]
+    codice, out, ch = lancia('--tutto', pagine)
+    verifica('seconda esecuzione: nessun errore, nessun doppione',
+             codice == 0 and prima == [leggi(os.path.join(dati, n)) for n in ('lega.json', 'formazioni.json')], (codice, out))
+
+    dati, pagine = mondo()
+    pagine_di(pagine, 'bf-classifica', 'bf-calendario', 'bf-g2', 'bf-g3')
+    codice, out, ch = lancia('--tutto', pagine)
+    verifica('file di una lega sola: importa quella', ch[:5] == ['apri', 'bf-classifica', 'bf-g2', 'bf-g3', 'chiudi'], ch)
+    verifica('... dice cosa manca dell\'altra, codice 1',
+             codice == 1 and all(x in riga(out, 'qi') for x in ('manca', 'classifica', 'calendario', 'g2')), out)
+
+    for solo, altro in (('classifica', 'calendario'), ('calendario', 'classifica')):
+        dati, pagine = mondo()
+        pagine_di(pagine, *[t for t in TUTTE if t != 'bf-' + altro])
+        codice, out, ch = lancia('--tutto', pagine)
+        verifica(f'{solo} senza {altro}: lega saltata con messaggio, formazioni importate, codice 1',
+                 codice == 1 and 'bf-classifica' not in ch and 'bf-g2' in ch and 'bf-g3' in ch
+                 and altro in riga(out, 'bf') and 'saltat' in riga(out, 'bf'), (codice, ch, out))
+
+    dati, pagine = mondo()
+    pagine_di(pagine, *TUTTE)
+    codice, out, ch = lancia('--tutto', pagine, calendario_rotto=('bf',))
+    verifica('calendario non plausibile (uscita 0, giornate assenti): non riuscita, codice 1, l\'altra passa',
+             codice == 1 and 'non riuscit' in riga(out, 'bf') and 'non riuscit' not in riga(out, 'qi'), out)
+    verifica('... e i risultati di prima restano', leggi(os.path.join(dati, 'lega.json'))['risultati'] == {'1': ['vecchio']})
+
+    dati, pagine = mondo()
+    pagine_di(pagine, *TUTTE)
+    codice, out, ch = lancia('--tutto', pagine, guasti=('bf-g2',))
+    verifica('una formazione fallisce: le altre passano, chiudi, codice 1',
+             codice == 1 and ch == ['apri', 'bf-classifica', 'bf-g2', 'bf-g3', 'qi-classifica', 'qi-g2', 'chiudi'] + PROVE
+             and 'non riuscit' in riga(out, 'bf') and 'g3' in riga(out, 'bf'), (codice, ch, out))
+
+    codice, out, ch = lancia('--tutto', pagine, guasti=('apri',))
+    verifica('apri fallisce: nessun import, nessun chiudi, codice 1', codice == 1 and ch == ['apri'], (codice, ch))
+    codice, out, ch = lancia('--tutto', pagine, ctrl_c='bf-g2')
+    verifica('Ctrl+C a metà: il lucchetto si richiude lo stesso', codice == 'ctrl-c' and ch[-1] == 'chiudi', (codice, ch))
+    codice, out, ch = lancia('--tutto', pagine, guasti=('chiudi',))
+    verifica('chiudi fallisce: lo dice, codice 1', codice == 1 and 'NON richiuso' in out, out)
+    codice, out, ch = lancia('--tutto', pagine, guasti=('privacy.py',))
+    verifica('una prova rossa: codice 1', codice == 1 and 'privacy.py' in out, out)
+
+    dati, pagine = mondo()
+    for cartella, nome in ((os.path.join(pagine, 'non-esiste'), 'inesistente'), (pagine, 'vuota')):
+        codice, out, ch = lancia('--tutto', cartella)
+        verifica(f'cartella {nome}: messaggio, codice 1, niente lucchetto', codice == 1 and out and ch == [], (codice, out))
+    codice, out, ch = lancia('--tutto')
+    verifica('--tutto senza cartella: messaggio, niente lucchetto', codice == 1 and ch == [], (codice, ch))
+    pagine_di(pagine, 'bf-gX', 'boh', 'zz-g2', *[t for t in TUTTE if t != 'bf-g2'])
+    scrivi(os.path.join(pagine, 'bf-g2.txt'), '\ufeff\r\n')
+    codice, out, ch = lancia('--tutto', pagine)
+    verifica('nomi sconosciuti e giornata non numerica: segnalati e ignorati',
+             all(n + '.txt' in out for n in ('bf-gX', 'boh', 'zz-g2')) and len([c for c in ch if '-g' in c]) == 2, (ch, out))
+    verifica('file vuoto: come mancante', codice == 1 and 'bf-g2' not in ch and 'manca g2' in riga(out, 'bf'), (codice, out))
+
+    dati, pagine = mondo()
+    pagine_di(pagine, *TUTTE)
+    prima = leggi(os.path.join(dati, 'lega.json'))
+    codice, out, ch = lancia('--tutto', pagine, '--prova')
+    verifica('--prova: import in prova, nessun chiudi, nessuna prova, niente scritto',
+             codice == 0 and ch == ['apri', 'bf-classifica', 'bf-g2', 'bf-g3', 'qi-classifica', 'qi-g2']
+             and leggi(os.path.join(dati, 'lega.json')) == prima, (codice, ch))
+    dati, pagine = mondo()
+    pagine_di(pagine, *TUTTE)
+    qui = os.getcwd()
+    os.chdir(pagine)
+    try:
+        codice, out, _ = lancia('--tutto', '.')
+    finally:
+        os.chdir(qui)
+    verifica('cartella relativa: agli import arrivano percorsi assoluti', codice == 0, (codice, out))
+schiera.esegui, schiera.DATI, schiera.lega_cfg.DATI = veri
+
 print(f'\n{esiti - falliti}/{esiti} verifiche superate')
 sys.exit(1 if falliti else 0)

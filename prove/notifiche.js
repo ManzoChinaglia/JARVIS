@@ -3,7 +3,7 @@
 process.env.TZ = 'Europe/Rome';
 const fs = require('fs'), os = require('os'), path = require('path');
 const REPO = process.argv[2] || path.join(__dirname, '..');
-const { main, MASSIMO, opzioniPush, chiavePubblica } = require(path.join(REPO, 'scripts', 'notifiche.js'));
+const { main, MASSIMO, opzioniPush, chiavePubblica, aggiornaStati } = require(path.join(REPO, 'scripts', 'notifiche.js'));
 
 let esiti = 0, falliti = 0;
 function verifica(nome, cond, dettaglio) {
@@ -148,6 +148,155 @@ async function conLog(opzioni) {
   await main({ ...canali(p, { iscrizione: '' }), adesso: new Date('2026-09-18T21:00:00+02:00').getTime(), dati: dati(1) });
   cs = JSON.parse(fs.readFileSync(consigli, 'utf8'));
   verifica('dopo la scadenza resta l\'ultimo salvato prima', cs.giornate['1'].salvato === primaVolta);
+
+  console.log('\n5ter. Chi salta o torna in dubbio');
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'salta-'));
+    const reg = path.join(dir, 'notifiche.json'), file = path.join(dir, 'consigli.json');
+    const nome = id => (base.p.find(a => String(a[0]) === String(id)) || [])[1];
+    const ruolo = id => base.p.find(a => String(a[0]) === String(id))[3];
+    /* le probabili di Serie A 5: tutti i miei titolari al 90%, con le variazioni del giro */
+    const prob = ({ ko = [], dubbi = [], panchina = [], perc = {} } = {}) => {
+      const titolari = {}, pan = {}, indisponibili = {}, d = {};
+      miei.forEach(a => { titolari[a[0]] = 90; });
+      Object.assign(titolari, perc);
+      panchina.forEach(id => { delete titolari[id]; pan[id] = 0; });
+      ko.forEach(id => { indisponibili[id] = { motivo: 'Infortunato' }; });
+      dubbi.forEach(id => { d[id] = 'in forte dubbio'; });
+      return { ...dati(0), 'titolari.json': { aggiornato: '2026-09-18T07:00:00+00:00', giornata: 5,
+               squadre: [...new Set(miei.map(a => a[2]))], titolari, panchina: pan, indisponibili, dubbi: d } };
+    };
+    let ora = venerdi;
+    const giro = async (mod, errore) => {
+      const p = pushFinto(errore);
+      await main({ iscrizione: iscr('uno'), chiave: 'k', spedisci: p.spedisci, registro: reg, consigli: file, adesso: ora += 60000, dati: prob(mod) });
+      const voce = JSON.parse(fs.readFileSync(file, 'utf8')).giornate['1'];
+      return { voce, p, di: id => p.spediti.filter(x => new RegExp('^(salta|dubbio|fuori)-' + id + '-').test(x.id)) };
+    };
+    const da0 = async () => { fs.rmSync(reg, { force: true }); fs.rmSync(file, { force: true }); ora = venerdi;
+      await giro(); return giro(); };      // due giri: il secondo smaltisce gli avvisi generali oltre il tetto
+    const undiciDiVoce = v => v.undici[v.modulo].map(String);
+    let g0 = await da0();
+    const att = undiciDiVoce(g0.voce).filter(id => ruolo(id) === 'A'), x = att[att.length - 1];
+    verifica('il consiglio salva modulo e stati dei titolari', !!g0.voce.modulo && undiciDiVoce(g0.voce).every(id => g0.voce.stati[id].s === 'ok' && g0.voce.stati[id].n === 0));
+
+    // 1. in dubbio e tolto nello stesso giro
+    let r = await giro({ dubbi: [x], panchina: [x] });
+    const entrato = undiciDiVoce(r.voce).find(id => !undiciDiVoce(g0.voce).includes(id) && ruolo(id) === 'A');
+    verifica('1. in dubbio e fuori dall\'undici: un avviso solo, con chi entra', !undiciDiVoce(r.voce).includes(x) && !!entrato
+             && r.di(x).length === 1 && r.di(x)[0].id === 'salta-' + x + '-5-1' && r.di(x)[0].titolo === nome(x) + ' salta, dentro ' + nome(entrato)
+             && r.di(x)[0].testo === 'In forte dubbio.' && r.di(x)[0].livello === 'urgente', JSON.stringify(r.di(x).map(a => [a.id, a.titolo, a.testo])));
+    verifica('e nel registro solo codici, senza nomi', !fs.readFileSync(reg, 'utf8').includes(nome(x)));
+    r = await giro({ dubbi: [x], panchina: [x] });
+    verifica('6. giro ripetuto sugli stessi dati: niente doppioni', r.di(x).length === 0 && r.voce.stati[x].per === entrato);
+
+    // 2. ok → dubbio → ok → dubbio, restando nell'undici
+    g0 = await da0();
+    const tutti = [];
+    for (const mod of [{ dubbi: [x] }, { dubbi: [x] }, { dubbi: [x] }, {}, { dubbi: [x] }]) tutti.push(...(await giro(mod)).di(x).map(a => a.id));
+    verifica('2. due passaggi in dubbio: due codici; tre giri di fila: uno solo', tutti.join() === 'dubbio-' + x + '-5,dubbio-' + x + '-5-2', tutti.join());
+
+    // 3. dubbio nell'undici, poi fuori
+    g0 = await da0();
+    r = await giro({ dubbi: [x] });
+    const prima = r.di(x);
+    r = await giro({ ko: [x] });
+    verifica('3. da in dubbio a fuori: secondo avviso «salta», senza «non gioca»', prima.length === 1 && prima[0].titolo === nome(x) + ' in dubbio'
+             && r.di(x).length === 1 && r.di(x)[0].id === 'salta-' + x + '-5-1' && /^Infortunato, salta/.test(r.di(x)[0].testo), r.di(x).map(a => a.id + ' ' + a.titolo).join(' | '));
+
+    // 4. ne escono due dello stesso ruolo
+    g0 = await da0();
+    const due = undiciDiVoce(g0.voce).filter(id => ruolo(id) === 'D').slice(-2);
+    r = await giro({ ko: due });
+    const titoli = due.map(id => (r.di(id)[0] || {}).titolo || '');
+    const dentro = titoli.map(t => t.split(' salta, dentro ')[1]).filter(Boolean);
+    verifica('4. due fuori: ognuno il suo avviso, nessun nome ripetuto', titoli.every(t => / salta/.test(t)) && new Set(dentro).size === dentro.length && dentro.length > 0, titoli.join(' | '));
+
+    // 5. soli punti
+    g0 = await da0();
+    r = await giro({ perc: { [x]: 1 } });
+    verifica('5. fuori per i soli punti: nessun avviso', !undiciDiVoce(r.voce).includes(x) && r.di(x).length === 0 && r.voce.stati[x].s === 'ok', r.di(x).map(a => a.id).join());
+
+    // 6. invio fallito
+    g0 = await da0();
+    r = await giro({ ko: [x] }, 500);
+    const fallito = r.p.spediti.length;
+    r = await giro({ ko: [x] });
+    verifica('6. invio fallito: al giro dopo l\'avviso parte, una volta sola', fallito === 0 && r.di(x).length === 1 && (await giro({ ko: [x] })).di(x).length === 0);
+
+    // dopo la scadenza
+    const salvati = JSON.stringify(r.voce.stati);
+    ora = new Date('2026-09-18T21:00:00+02:00').getTime();
+    r = await giro({ dubbi: [att[0]], ko: [x] });
+    verifica('dopo la scadenza gli stati non cambiano', JSON.stringify(r.voce.stati) === salvati);
+
+    // ... e chi torna in dubbio a scadenza passata non ha un codice nuovo
+    g0 = await da0();
+    r = await giro({ dubbi: [x] }); r = await giro();
+    ora = new Date('2026-09-18T21:00:00+02:00').getTime();
+    r = await giro({ dubbi: [x] });
+    verifica('dopo la scadenza nessun secondo avviso', r.di(x).length === 0, r.di(x).map(a => a.id).join());
+
+    // 8. file vecchio, rotto, voce rotta
+    for (const [come, testo] of [['senza stati', JSON.stringify({ giornate: { '1': { sa: 5, undici: g0.voce.undici } } })], ['rotto', '{{{'],
+                                 ['null', 'null'], ['voce rotta', '{"giornate":{"1":{"stati":{"' + x + '":null},"modulo":"9-9-9"}}}']]) {
+      fs.rmSync(reg, { force: true }); fs.writeFileSync(file, testo); ora = venerdi;
+      let err = null;
+      try { r = await giro({ dubbi: [x] }); } catch (e) { err = e.message; }
+      verifica('8. consigli ' + come + ': come oggi', !err && r.di(x).map(a => a.id).join() === 'dubbio-' + x + '-5', err || r.di(x).map(a => a.id).join());
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  /* 4, 7, 8, 10 sul solo passaggio degli stati, con un consiglio inventato */
+  {
+    const c = (u, s = {}) => ({ modulo: 'm', undici: { m: u },
+                                giocatori: Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, [i === 6 ? 'C' : 'D', s[i] || 'ok', true]])) });
+    const passo = (prima, u, s) => { const n = c(u, s); return { ...n, stati: aggiornaStati(prima, n) }; };
+    let a = passo(undefined, [1, 2]);
+    let b = passo(a, [3, 4], { 1: 'ko', 2: 'ko' });
+    verifica('4. due entrati per due usciti, uno a testa', b.stati[1].per === '3' && b.stati[2].per === '4', JSON.stringify(b.stati));
+    b = passo(a, [2, 6], { 1: 'ko' });
+    verifica('4. cambia il modulo, nessuno del ruolo: senza nome', b.stati[1].per === null);
+    b = passo(a, [2, 3]);
+    verifica('7. chi esce sano resta ok', b.stati[1].s === 'ok' && b.stati[1].n === 0 && b.stati[1].per === null);
+    b = passo(a, [3, 2], { 1: 'ko' });
+    const d = passo(b, [4, 2], { 1: 'ko', 3: 'dubbio' });
+    verifica('10. chi entra ed è a sua volta in dubbio: stato suo, e il suo sostituto', d.stati[3].s === 'dubbio' && d.stati[3].n === 1 && d.stati[3].per === '4'
+             && d.stati[1].per === null, JSON.stringify(d.stati));
+    verifica('8. giornata nuova: stati da zero', Object.values(passo(undefined, [1, 2], { 1: 'dubbio' }).stati).map(e => e.n).join() === '1,0');
+    const senza = c([1, 2]); senza.giocatori[1][2] = false;
+    verifica('probabili sparite per un giro: lo stato non torna ok da solo', aggiornaStati(passo(a, [1, 2], { 1: 'dubbio' }), senza)[1].s === 'dubbio');
+  }
+
+  {
+    // infortunio rientrato prima che escano le probabili: è guarito davvero, la volta dopo conta di nuovo
+    const c = (s, visto) => ({ modulo: 'm', undici: { m: [1] }, giocatori: { 1: ['D', s, visto] } });
+    let v = null;
+    for (const [s, visto] of [['ok', false], ['ko', false], ['ok', false], ['dubbio', true]]) { const n = c(s, visto); v = { ...n, stati: aggiornaStati(v, n) }; }
+    verifica('guarito prima delle probabili: alla seconda n vale 2', v.stati[1].n === 2, JSON.stringify(v.stati));
+  }
+
+  /* 11. la seconda lega: stati nel suo file, codici col suo prefisso */
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'salta-qi-')), file = path.join(dir, 'consigli.json');
+    const bq = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'qi', 'base.json'), 'utf8'));
+    const adesso = Date.parse('2026-10-09T10:00:00Z');
+    const giro = async dati => {
+      const p = pushFinto();
+      await main({ iscrizione: iscr('uno'), chiave: 'k', spedisci: p.spedisci, registro: path.join(dir, 'notifiche.json'), consigli: file, adesso, lega: 'qi', dati });
+      return { p, voce: Object.values(JSON.parse(fs.readFileSync(file, 'utf8')).giornate)[0] };
+    };
+    const vuote = sa => ({ aggiornato: '2026-10-09T07:00:00+00:00', giornata: sa, squadre: [], titolari: {}, panchina: {}, indisponibili: {}, dubbi: {} });
+    let r = await giro({ 'titolari.json': null });
+    const sa = r.voce.sa, id = r.voce.undici[r.voce.modulo].slice(-1)[0];
+    await giro({ 'titolari.json': vuote(sa) });
+    r = await giro({ 'titolari.json': { ...vuote(sa), indisponibili: { [id]: { motivo: 'Infortunato' } } } });
+    const a = r.p.spediti.filter(z => /salta-/.test(z.id));
+    verifica('11. seconda lega: avviso col prefisso e stati suoi', a.length === 1 && a[0].id.startsWith('qi:salta-' + id + '-')
+             && a[0].titolo.startsWith('Fantalega QI · ' + (bq.p.find(z => z[0] === id) || [])[1] + ' salta') && r.voce.stati[id].s === 'ko', a.map(z => z.id + ' ' + z.titolo).join(' | '));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 
   console.log('\n6. Richiesta vera per il servizio di Apple (con web-push installato)');
   let webpush = null;

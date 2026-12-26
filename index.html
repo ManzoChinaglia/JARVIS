@@ -1766,12 +1766,15 @@ async function carica(){
   const CL = LEGA.cartella || '';
   const pubblici = ['infortuni.json', 'titolari.json', 'orari.json', 'squadre.json', 'statistiche.json', 'voti.json', 'modello.json', 'titolari-storico.json', 'quote.json', 'news.json']
     .map(f=>leggi(f, false));
+  /* il listone dice il club di oggi di ognuno: facoltativo, e se non risponde non tiene fermo l'avvio */
+  const attesaListone = Promise.race([leggi('listone.json', false), new Promise(r=>setTimeout(()=>r(null), 8000))]);
   /* il lucchetto: senza dati/lucchetto.json tutto in chiaro, come prima */
   LUCCHETTO = await leggi('lucchetto.json', false);
   if(LUCCHETTO && !CHIAVE) CHIAVE = await chiaveSalvata(LUCCHETTO) || await chiediPassword(LUCCHETTO);
   const [base, lg, cs, fz] = await Promise.all([leggi(CL+'base.json', true), leggi(CL+'lega.json', false), leggi(CL+'consigli.json', false),
                                                 leggi(CL+'formazioni.json', false)]);
   const [inf, tit, ora, sq, st, vt, md, ts, qt, nw] = await Promise.all(pubblici);
+  const ls = await attesaListone;
 
   D = base;
   ME = D.me;
@@ -1802,6 +1805,13 @@ async function carica(){
                          out:null,motivo:null}));
   if(inf && inf.voci) players.forEach(p=>{ const v=inf.voci[String(p.id)];
     if(v){ p.out=v.rientro; p.motivo=v.motivo; } });
+  /* chi ha cambiato club o lasciato la Serie A: base.json resta fermo all'ultima importazione delle rose */
+  const voci = new Map(Array.isArray(ls) && ls.length>=400 ? ls.map(v=>[v && v.id, v]) : []);
+  players.forEach(p=>{ const v = voci.get(p.id);
+    if(!v) return;
+    p.via = v.via===true;
+    if(v.squadra && Array.isArray(v.prima) && v.prima.length){ p.oggi = v.squadra; p.prima = v.prima.filter(Array.isArray); } });
+  aggiornaClub();
   applicaStatistiche(st);
   mia = players.filter(p=>p.team===ME);
   stimaQuotazioni();
@@ -1852,6 +1862,20 @@ function quando(d){
   return d.toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',
                                    hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
 }
+/* il club di p nella giornata di Serie A sa. Chi ha cambiato squadra (p.prima: [[club, giorno del cambio]]) ha ancora
+   quello di allora nelle giornate cominciate prima di quel giorno (data di Roma) */
+function clubA(p, sa){
+  if(!p.prima) return p.club;
+  const o = D.orari && D.orari[String(sa)], g = D.g.find(x=>x[1]===sa);
+  const giorno = o && o.inizio ? new Date(o.inizio).toLocaleDateString('sv-SE', {timeZone:'Europe/Rome'}) : g && g[2];
+  const c = giorno && p.prima.find(x=>giorno < x[1]);
+  return c ? c[0] : p.oggi;
+}
+/* p.club è il club nella giornata in corso: si rifà quando questa cambia */
+function aggiornaClub(){
+  const sa = prossima()[1];
+  players.forEach(p=>{ p.club = clubA(p, sa); });
+}
 function avversarioLega(g){
   for(const [a,b] of g[3]){
     if(a===ME) return {nome:b, casa:true};
@@ -1889,6 +1913,7 @@ function dataIt(iso){
 
 /* ---------- giornata ---------- */
 function renderGiornata(){
+  aggiornaClub();
   const g = prossima(), av = avversarioLega(g);
   if(!moduliSchierabili(g).includes(modulo)) modulo = moduloConsigliato(g);
   document.getElementById('gg').textContent =
@@ -1992,7 +2017,7 @@ function titolarita(p, g){
    percentuale tra titolari e panchina (0 se non compare), le più recenti pesano di più */
 function titolaritaStorico(p, g){
   if(!D.titStorico) return null;
-  const gg = Object.keys(D.titStorico).map(Number).filter(n=>n < g[1] && (D.titStorico[n].squadre||[]).includes(p.club))
+  const gg = Object.keys(D.titStorico).map(Number).filter(n=>n < g[1] && (D.titStorico[n].squadre||[]).includes(clubA(p, n)))
     .sort((a,b)=>b-a).slice(0, 3);
   if(!gg.length) return null;
   let somma = 0, pesi = 0;
@@ -2049,7 +2074,7 @@ function perPartita(s, campo, i){
 function forza(p, g){ return forzaSa(p, g[1]); }
 /* lo stesso per una giornata di Serie A qualunque: serve anche al calendario dei tuoi */
 function forzaSa(p, sa){
-  const m = D.sq && avversarioClub(p.club, sa);
+  const m = D.sq && avversarioClub(clubA(p, sa), sa);
   const s = m && D.sq.squadre[m.avv];
   if(!s) return null;
   const campo = m.casa ? 'fuori' : 'casa';
@@ -2679,17 +2704,20 @@ function cella(p, g, pos, i, migliore){
 /* indisponibile per la giornata secondo la pagina delle probabili: infortunati
    e squalificati, che la pagina degli infortuni non riporta */
 function fuoriGiornata(p, isoData){
+  if(p.via) return {motivo:'Non è più in Serie A'};
   const pr = D.prob, g = D.g.find(x=>x[2]===isoData);
   return pr && g && pr.giornata===g[1] && pr.indisponibili ? pr.indisponibili[String(p.id)] || null : null;
 }
 /* una fonte lo dà fuori e un'altra in dubbio o nelle probabili: resta schierabile, col segno di rischio */
 function dubbioGiornata(p, isoData){
+  if(p.via) return null;
   const pr = D.prob, g = D.g.find(x=>x[2]===isoData);
   return pr && g && pr.giornata===g[1] && pr.dubbi ? pr.dubbi[String(p.id)] || null : null;
 }
 /* perché è fuori, in poche parole */
 function perche(p, isoData){
   const v = fuoriGiornata(p, isoData);
+  if(p.via) return v.motivo;
   if(v) return v.motivo+(v.fino ? ' fino al '+v.fino : ', salta questa giornata');
   return 'Fuori fino al '+p.out+(p.motivo ? ' — '+p.motivo : '');
 }
@@ -2700,23 +2728,23 @@ function cartaKo(p, g){
   const v = fuoriGiornata(p, g[2]), m = avversarioClub(p.club, g[1]), o = oraPartita(p.club, g[1]);
   const rientroIso = p.out ? p.out.split('/').reverse().join('-') : null;
   const salta = rientroIso ? D.g.filter(x=>x[2] >= g[2] && x[2] < rientroIso).length : 0;
-  const breve = v ? v.motivo+(v.fino ? ' · fino al '+v.fino : ' · salta la giornata '+g[0])
+  const breve = p.via ? v.motivo : v ? v.motivo+(v.fino ? ' · fino al '+v.fino : ' · salta la giornata '+g[0])
                   : (p.motivo || 'Fuori')+' · fino al '+p.out;
   const vuoto = t => '<b class="vuoto">'+t+'</b>', pieno = (t, nota) => '<b>'+t+(nota ? ' <i>· '+nota+'</i>' : '')+'</b>';
-  const voci = [['Diagnosi', p.motivo ? pieno(p.motivo) : vuoto('non indicata dalle fonti')],
-    ['Rientro', p.out ? pieno(p.out, salta+(salta === 1 ? ' giornata di lega' : ' giornate di lega'))
+  const voci = [['Diagnosi', p.via ? pieno(v.motivo) : p.motivo ? pieno(p.motivo) : vuoto('non indicata dalle fonti')],
+    ['Rientro', p.via ? vuoto('non previsto') : p.out ? pieno(p.out, salta+(salta === 1 ? ' giornata di lega' : ' giornate di lega'))
               : v && v.fino ? pieno('fino al '+v.fino) : vuoto('nessuna data ufficiale')]];
-  if(m) voci.push(['Salta', pieno(m.casa ? p.club+' – '+m.avv : m.avv+' – '+p.club, o ? oraBreve(o) : '')]);
+  if(m && !p.via) voci.push(['Salta', pieno(m.casa ? p.club+' – '+m.avv : m.avv+' – '+p.club, o ? oraBreve(o) : '')]);
   /* se non fosse fuori: il suo fantavoto atteso contro il meno forte dei titolari del suo ruolo */
   const u = undici(g), stima = x => { const a = attesoModello('fantavoto', x, g); return a ? a.media : fmStimata(x); };
   const ultimo = (u[p.ruolo] || []).slice().sort((a, b)=>stima(a) - stima(b))[0];
-  if(ultimo) voci.push(['Senza l\'assenza', pieno(stima(p) > stima(ultimo) ? 'sarebbe tra i titolari' : 'resterebbe in panchina',
+  if(ultimo && !p.via) voci.push(['Senza l\'assenza', pieno(stima(p) > stima(ultimo) ? 'sarebbe tra i titolari' : 'resterebbe in panchina',
     'atteso '+num(stima(p))+' contro '+num(stima(ultimo))+' di '+ultimo.nome)]);
   const a = attesoModello('fantavoto', p, g);
   if(a) voci.push(['Atteso se giocasse', pieno(num(a.media), '±'+num(a.sd))]);
   const fonti = [v && D.tit_v ? 'probabili del '+dataIt(D.tit_v) : null,
     D.inf_v ? (p.out ? 'elenco infortuni del '+dataIt(D.inf_v) : 'non è nell\'elenco infortuni del '+dataIt(D.inf_v)) : null].filter(Boolean);
-  if(fonti.length) voci.push(['Fonti', pieno(fonti.join(' · '))]);
+  if(fonti.length && !p.via) voci.push(['Fonti', pieno(fonti.join(' · '))]);
   return '<div class="ko-carta"><div class="ko-testa" data-apri>'+maglia(p.club)+
     '<div class="ko-chi"><b>'+p.nome+' <small>'+p.club+' · '+RUOLI[p.ruolo]+'</small></b><span>'+breve+'</span></div>'+
     '<i class="ko-freccia" aria-hidden="true">›</i></div>'+
@@ -3072,7 +3100,7 @@ function dossierDi(g, dubbio){
     return out.length ? ', ultimi fv '+out.join(' ') : '';
   };
   const dopo = p => {
-    const a = oraPartita(p.club, g[1]), b = oraPartita(p.club, g[1]+1);
+    const a = oraPartita(p.club, g[1]), b = oraPartita(clubA(p, g[1]+1), g[1]+1);
     const gg = a && b ? Math.round((b - a)/86400000) : null;
     return gg !== null && gg <= 4 ? ', rigioca tra '+gg+' gg' : '';
   };
@@ -3301,7 +3329,7 @@ function esitiQuando(casa, fuori, miei, sa, fatto){
    Non coperto (raro): portiere sostituito sullo 0 e gol subiti dopo. */
 function votoDi(p, sa){
   const v = D.voti && D.voti[String(sa)], x = v && v[String(p.id)] || null, b = bonusImbattuto();
-  return x && b && p.ruolo==='P' && golSubiti(p.club, sa)===0 ? [x[0], x[1] + b] : x;
+  return x && b && p.ruolo==='P' && golSubiti(clubA(p, sa), sa)===0 ? [x[0], x[1] + b] : x;
 }
 /* fantavoti di un undici con la regola della lega: chi non prende voto lascia il posto al
    primo panchinaro dello stesso ruolo, nell'ordine, che il voto l'ha preso */
@@ -3482,16 +3510,16 @@ function apriComeAndata(){
                                         : k.vuoti+' titolari senza voto e nessuno in panchina per sostituirli')+'.</p>' : '')
          : '<p class="nota">L\'undici consigliato di quella giornata non era stato salvato.</p>')+'</div>';
   }
-  const tessera = (etichetta, p) => '<div class="blocco ca-tess" data-id="'+p.id+'">'+maglia(p.club)+'<span class="k">'+etichetta+'</span>'+
+  const tessera = (etichetta, p) => '<div class="blocco ca-tess" data-id="'+p.id+'">'+maglia(clubA(p, ca.sa))+'<span class="k">'+etichetta+'</span>'+
     '<b>'+p.nome+'</b><strong class="fvn '+classeFv(v(p)[1])+'">'+num(v(p)[1])+'</strong><small>'+spiegaVoto(v(p))+'</small></div>';
   const evid = ca.miei.length > 1
     ? '<div class="ca-evid">'+tessera('Il migliore', ca.miei[0])+tessera('Il peggiore', ca.miei[ca.miei.length - 1])+'</div>' : '';
   const riga = p => {
     const x = v(p);
-    return '<div class="vr'+(x ? '' : ' sv')+'" data-id="'+p.id+'">'+maglia(p.club)+
+    return '<div class="vr'+(x ? '' : ' sv')+'" data-id="'+p.id+'">'+maglia(clubA(p, ca.sa))+
       '<div class="vr-nome"><b>'+p.nome+(diJarvis.has(p.id) ? '<i class="chip j">Jarvis</i>' : '')+
         (schierati.has(p.id) ? '<i class="chip tu">Tu</i>' : '')+'</b>'+
-      '<small>'+(x ? spiegaVoto(x) : avversarioClub(p.club, ca.sa) ? 'senza voto: non ha giocato o troppo poco' : 'la sua squadra non giocava')+'</small></div>'+
+      '<small>'+(x ? spiegaVoto(x) : avversarioClub(clubA(p, ca.sa), ca.sa) ? 'senza voto: non ha giocato o troppo poco' : 'la sua squadra non giocava')+'</small></div>'+
       '<strong class="fvn '+(x ? classeFv(x[1]) : '')+'">'+(x ? num(x[1]) : 's.v.')+'</strong></div>';
   };
   const valore = p => (v(p) || [0, -99])[1];
@@ -3514,7 +3542,7 @@ function apriComeAndata(){
 function andamento(p){
   if(!D.voti) return [];
   return Object.keys(D.voti).map(Number).sort((a,b)=>a-b)
-    .filter(sa=>avversarioClub(p.club, sa)).map(sa=>({sa, v: votoDi(p, sa)}));
+    .filter(sa=>avversarioClub(clubA(p, sa), sa)).map(sa=>({sa, v: votoDi(p, sa)}));
 }
 function graficoVoti(p){
   const serie = andamento(p);
@@ -3549,7 +3577,7 @@ function miniLinea(p){
 function prossimi3(p, g){
   const out = [];
   for(let sa = g[1]; sa <= 38 && out.length < 3; sa++){
-    const m = avversarioClub(p.club, sa);
+    const m = avversarioClub(clubA(p, sa), sa);
     if(!m) continue;
     const f = forzaSa(p, sa);
     out.push({sa, avv: m.avv, casa: m.casa, livello: !f ? 'nd' : f.delta >= 0.2 ? 'facile' : f.delta <= -0.2 ? 'dura' : 'media'});
@@ -3892,7 +3920,7 @@ function htmlStagione(s){
 function cellaVoto(p, sa, pos, i, jarvis){
   const v = votoDi(p, sa), b = Math.round((v[1] - v[0])*10)/10;
   return '<button class="gioc'+(jarvis ? ' jarvis' : '')+'" data-id="'+p.id+'" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+'">'+
-    '<span class="sagoma">'+maglia(p.club)+
+    '<span class="sagoma">'+maglia(clubA(p, sa))+
       (Math.abs(b) >= 0.5 ? '<i class="bonus '+(b > 0 ? 'su' : 'giu')+'">'+(b > 0 ? '+' : '−')+numCorto(Math.abs(b))+'</i>' : '')+
       '<b class="voto fv-'+(v[1] >= 7 ? 'alto' : v[1] < 6 ? 'basso' : 'medio')+'">'+num(v[1])+'</b></span>'+
     '<span class="nm">'+p.nome+'</span></button>';
@@ -3919,7 +3947,7 @@ function apriUndiciGiornata(sa){
     (ids ? '<p class="u11-presi"><i></i><span><b>'+presi+' su 11</b> erano nel consiglio di Jarvis</span></p>' : '')+
     (altri.length ? '<div class="u11-k">Jarvis aveva anche</div><div class="u11-altri">'+altri.map(p=>{
         const v = votoDi(p, sa);
-        return '<button class="u11-alt" data-id="'+p.id+'">'+maglia(p.club)+p.nome+' <b class="'+(v ? 'fv-'+(v[1] >= 7 ? 'alto' : v[1] < 6 ? 'basso' : 'medio') : 'sv')+'">'+(v ? num(v[1]) : 's.v.')+'</b></button>';
+        return '<button class="u11-alt" data-id="'+p.id+'">'+maglia(clubA(p, sa))+p.nome+' <b class="'+(v ? 'fv-'+(v[1] >= 7 ? 'alto' : v[1] < 6 ? 'basso' : 'medio') : 'sv')+'">'+(v ? num(v[1]) : 's.v.')+'</b></button>';
       }).join('')+'</div>' : ''));
 }
 function renderStagione(){
@@ -4112,6 +4140,21 @@ function salvaLetti(s){
   try{ localStorage.setItem('jarvis-letti', JSON.stringify([...s].slice(-300))); }catch(e){}
 }
 const ORDINE_AVVISI = {urgente:0, attenzione:1, info:2};
+/* come sta p per la giornata, con le condizioni degli avvisi: «ko» fuori, «dubbio» in forse */
+function statoConsiglio(p, g){
+  const dentro = 'È nell\'undici consigliato: guarda la panchina nella Giornata.';
+  if(!disponibile(p, g[2])) return {s:'ko', motivo:perche(p, g[2])+'.'};
+  const dubbio = dubbioGiornata(p, g[2]), t = titolarita(p, g);
+  if(dubbio){
+    const motivo = dubbio.charAt(0).toUpperCase()+dubbio.slice(1)+'.';
+    return {s:'dubbio', motivo, titolo:p.nome+' in dubbio', testo:motivo+' '+dentro};
+  }
+  if(t && (t.stato==='c' || t.stato==='r')){
+    const dove = (t.stato==='c' ? 'in panchina' : 'fuori')+' nelle probabili';
+    return {s: t.stato==='c' ? 'dubbio' : 'ko', motivo:dove.charAt(0).toUpperCase()+dove.slice(1)+'.', titolo:p.nome+' '+dove, testo:dentro};
+  }
+  return {s:'ok'};
+}
 /* cosa merita attenzione adesso, dal più urgente */
 function avvisi(g){
   const out = [], ora = oggi(), sc = scadenza(g);
@@ -4126,7 +4169,29 @@ function avvisi(g){
   if(vecchi)
     out.push({id:'dati-'+isoOggi(), livello:'urgente', titolo:'Dati fermi',
               testo:vecchi.charAt(0).toUpperCase()+vecchi.slice(1)+'. Controlla su GitHub i giri dello script.'});
-  mia.filter(p=>!disponibile(p, g[2])).forEach(p=>
+  /* chi salta o torna in dubbio: gli stati li tiene il giro delle notifiche in consigli.json, rispetto al modulo
+     consigliato; «n» conta le volte, così la seconda ha un codice suo. Senza stati, solo l'undici di adesso */
+  const voce = D.consigli && D.consigli[String(g[0])], stati = voce && voce.stati;
+  const scelti = [].concat(...Object.values(stati && MODULI[voce.modulo] ? undiciDi(mia, g, voce.modulo) : undici(g)));
+  const livello = stati && sc && sc>ora && sc-ora < 24*3600000 ? 'urgente' : 'attenzione';
+  const volte = e => !e ? 1 : Math.max(1, (e.n || 0) + (e.s==='ok' && sc && sc>ora ? 1 : 0));   // a scadenza passata nessun codice nuovo
+  const inForse = (p, c)=>{
+    const n = volte(stati && stati[p.id]);
+    return {id:'dubbio-'+p.id+'-'+g[1]+(n>1 ? '-'+n : ''), livello, titolo:c.titolo, testo:c.testo};
+  };
+  const cambi = [], detti = new Set();
+  if(stati) mia.forEach(p=>{
+    const e = stati[p.id];
+    if(!e || e.s==='ok') return;
+    const c = statoConsiglio(p, g);
+    if(c.s==='ok') return;
+    detti.add(p);
+    if(scelti.includes(p)) return cambi.push(inForse(p, c));
+    const per = scelti.find(q=>String(q.id)===String(e.per));
+    cambi.push({id:'salta-'+p.id+'-'+g[1]+'-'+volte(e), livello, titolo:p.nome+' salta'+(per ? ', dentro '+per.nome : ''), testo:c.motivo});
+  });
+  out.push(...cambi);   // prima dei «non gioca»: a ogni giro ne partono pochi
+  mia.filter(p=>!disponibile(p, g[2]) && !detti.has(p)).forEach(p=>
     out.push({id:'fuori-'+p.id+'-'+g[1], livello:'attenzione', titolo:p.nome+' non gioca', testo:perche(p, g[2])+'.'}));
   const pr = D.prob;
   if(pr && pr.giornata===g[1] && (pr.squadre||[]).length){
@@ -4135,15 +4200,10 @@ function avvisi(g){
     const tit = miei.filter(p=>{ const t = titolarita(p, g); return t && t.stato==='t'; }).length;
     out.push({id:'probabili-'+g[1]+'-'+(pr.squadre.length>=20 ? 'tutte' : 'alcune'), livello:'info', titolo:'Probabili uscite',
               testo:pr.squadre.length+' squadre su 20. Dei tuoi giocatori già nelle probabili, '+tit+' su '+miei.length+' sono titolari.'});
-    [].concat(...Object.values(undici(g))).forEach(p=>{
-      const t = titolarita(p, g), dubbio = dubbioGiornata(p, g[2]);
-      if(dubbio)
-        out.push({id:'dubbio-'+p.id+'-'+g[1], livello:'attenzione', titolo:p.nome+' in dubbio',
-                  testo:dubbio.charAt(0).toUpperCase()+dubbio.slice(1)+'. È nell\'undici consigliato: guarda la panchina nella Giornata.'});
-      else if(t && (t.stato==='c' || t.stato==='r'))
-        out.push({id:'dubbio-'+p.id+'-'+g[1], livello:'attenzione',
-                  titolo:p.nome+(t.stato==='c' ? ' in panchina' : ' fuori')+' nelle probabili',
-                  testo:'È nell\'undici consigliato: guarda la panchina nella Giornata.'});
+    scelti.forEach(p=>{
+      if(detti.has(p)) return;
+      const c = statoConsiglio(p, g);
+      if(c.s!=='ok') out.push(inForse(p, c));
     });
   }
   /* com'è andata: quando escono i voti di una giornata di lega */

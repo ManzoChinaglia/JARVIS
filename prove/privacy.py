@@ -67,7 +67,15 @@ else:
                  all(f'dati/{n[:-5]}.chiuso.json' in tracciati for n in PROTETTI if os.path.exists(os.path.join(DATI, n))))
     else:
         print('  --   lucchetto non ancora attivo: prove del lucchetto saltate')
-    altre = sorted(s for s in SQUADRE if s != base['me'])
+    # tutte le leghe; i nomi più corti di 4 lettere si trovano ovunque e non si possono cercare.
+    # Di quelli lunghi basta l'inizio: a schermo escono troncati e così erano finiti in STORIA.md
+    altre = {s for s in SQUADRE if s != base['me']}
+    qi = os.path.join(DATI, 'qi', 'base.json')
+    if os.path.exists(qi):
+        with open(qi, encoding='utf-8') as f:
+            b2 = json.load(f)
+        altre |= {s for g in b2['g'] for sfida in g[3] for s in sfida if s != b2['me']}
+    altre = sorted({s[:12] for s in altre if len(s) > 3})
     trovati = []
     for t in tracciati:
         if t in [f'dati/{n}' for n in PROTETTI]:

@@ -170,12 +170,13 @@ def importa(righe, base, listone, stat=None):
     squadre_calendario = {s for g in base['g'] for sfida in g[3] for s in sfida}
     prima = {p[0]: p for p in base['p']}
     noti = {p['id']: p for p in listone}
-    # sigla del club (INT) → nome del listone (Inter), dai giocatori già noti
-    sigle = {}
+    # sigla del club (INT) → nome del listone (Inter), il più frequente tra i giocatori noti
+    conti_sigle = {}
     for r in righe:
         i = int(r['Fantacalcio_Id'])
         if i in noti:
-            sigle.setdefault(r['Squadra_Appartenenza'].strip(), noti[i]['squadra'])
+            conti_sigle.setdefault(r['Squadra_Appartenenza'].strip(), Counter())[noti[i]['squadra']] += 1
+    sigle = {s: c.most_common(1)[0][0] for s, c in conti_sigle.items()}
 
     rose, errori = [], []
     for r in righe:

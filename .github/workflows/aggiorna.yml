@@ -67,7 +67,8 @@ jobs:
       # si scaricano I1.csv e fixtures.csv di football-data.co.uk e si aggiorna dati/quote.json
       # (solo numeri ricavati). I CSV grezzi non possono stare in questo repository pubblico:
       # si conservano, con data e ora, nel repo privato JARVIS-conoscenza (segreto
-      # CONOSCENZA_TOKEN, solo quel repo) e in un artefatto del giro; sul PC arrivano con un
+      # CONOSCENZA_TOKEN, solo quel repo) (mai come artefatto: qui
+      # sarebbe pubblico); sul PC arrivano con un
       # git pull. Un guasto (rete, blocco del sito, token scaduto) non fa fallire il giro.
       - name: Prepara l'archivio privato delle quote
         if: always()
@@ -84,7 +85,7 @@ jobs:
         env:
           QUOTE_ARCHIVIO: ${{ github.workspace }}/conoscenza/football-data
         run: |
-          [ -d conoscenza/.git ] || { echo "::warning::archivio privato non disponibile (CONOSCENZA_TOKEN?): i CSV restano solo nell'artefatto."; export QUOTE_ARCHIVIO="$RUNNER_TEMP/football-data"; echo "QUOTE_ARCHIVIO=$QUOTE_ARCHIVIO" >> "$GITHUB_ENV"; }
+          [ -d conoscenza/.git ] || { echo "::warning::archivio privato non disponibile (CONOSCENZA_TOKEN?): i CSV di questo giro non si conservano."; export QUOTE_ARCHIVIO="$RUNNER_TEMP/football-data"; echo "QUOTE_ARCHIVIO=$QUOTE_ARCHIVIO" >> "$GITHUB_ENV"; }
           python scripts/quote.py --automatico
 
       # le news recenti per il fascicolo di «Ragiona con Jarvis» (22/10/2026): dall'archivio
@@ -94,17 +95,6 @@ jobs:
         if: always()
         continue-on-error: true
         run: python scripts/aggiorna.py --news conoscenza/news
-
-      - name: Conserva i CSV delle quote (artefatto)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: quote-csv
-          path: |
-            conoscenza/football-data/
-            ${{ runner.temp }}/football-data/
-          if-no-files-found: ignore
-          retention-days: 90
 
       - name: Salva i CSV nell'archivio privato
         if: always()
