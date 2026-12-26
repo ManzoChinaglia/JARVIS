@@ -2,7 +2,7 @@
 
 Assistente per il fantacalcio, stagione 2026/27 — lega *Sborra league*, squadra **BURKINA FASO**.
 
-Applicazione web, pensata per iPhone. Si apre da Safari e si aggiunge alla schermata Home:
+Applicazione web, pensata per iPhone. Si apre dal browser e si aggiunge alla schermata Home:
 da lì funziona a schermo intero, come un'app.
 
 ---
@@ -169,7 +169,7 @@ aggiorna da solo quando la Lega fissa nuovi orari.
 
 Gli avvisi (campanella in alto a destra) arrivano anche come notifiche, ad app
 chiusa. Meglio da **Jarvis stesso**: hanno la sua icona e toccandole si apre
-l'app (un link, invece, sull'iPhone apre sempre Safari).
+l'app (un link, invece, sull'iPhone apre il browser).
 
 1. Apri Jarvis **dall'icona sulla Home** → campanella → **Attiva le notifiche** →
    Consenti → **Copia il codice**.
@@ -203,7 +203,7 @@ aggiornarli a mano: campanella → «Aggiorna i dati».
 
 L'icona è Re Guyzo, il busto dorato dello stemma. iOS non aggiorna le icone
 da solo: per vederla, tieni premuto Jarvis sulla Home → Rimuovi app → Rimuovi
-dalla schermata Home, poi da Safari apri il sito → Condividi → Aggiungi alla
+dalla schermata Home, poi dal browser apri il sito → Condividi → Aggiungi alla
 schermata Home. In fondo alla schermata Giornata la riga «versione del …» dice
 se l'iPhone sta mostrando l'ultima versione.
 

@@ -1,0 +1,20 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"clicca": "Lista"},
+  {"aspetta": 1},
+  {"punto": [150, 585]},
+  {"aspetta": 1},
+  {"clicca": "Chiudi"},
+  {"aspetta": 1},
+  {"punto": [150, 585]},
+  {"aspetta": 1},
+  {"cattura": "scheda-riaperta"},
+  {"clicca": "Chiudi"},
+  {"aspetta": 1},
+  {"cattura": "richiusa"},
+  {"clicca": "Panchina"},
+  {"aspetta": 1},
+  {"cattura": "tasti-rispondono"}
+]

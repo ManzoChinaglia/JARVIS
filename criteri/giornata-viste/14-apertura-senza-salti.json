@@ -1,0 +1,11 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"cattura": "subito"},
+  {"aspetta": 4},
+  {"cattura": "dopo-quattro-secondi"},
+  {"ricarica": true},
+  {"cattura": "ricarica-subito"},
+  {"aspetta": 4},
+  {"cattura": "ricarica-dopo"}
+]

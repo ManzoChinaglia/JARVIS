@@ -1,0 +1,21 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"cattura": "campo-1"},
+  {"clicca": "Lista"},
+  {"aspetta": 1},
+  {"cattura": "lista-1"},
+  {"clicca": "Panchina"},
+  {"aspetta": 1},
+  {"cattura": "panchina-1"},
+  {"clicca": "Campo"},
+  {"aspetta": 1},
+  {"cattura": "campo-2"},
+  {"clicca": "Lista"},
+  {"aspetta": 1},
+  {"cattura": "lista-2"},
+  {"clicca": "Campo"},
+  {"aspetta": 1},
+  {"cattura": "campo-3"}
+]

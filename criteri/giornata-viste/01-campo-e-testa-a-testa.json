@@ -1,0 +1,12 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"cattura": "campo-alto"},
+  {"scorri": 450},
+  {"aspetta": 1},
+  {"cattura": "testa-a-testa"},
+  {"scorri": 2000},
+  {"aspetta": 1},
+  {"cattura": "campo-fondo"}
+]

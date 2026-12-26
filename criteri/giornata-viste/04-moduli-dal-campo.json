@@ -1,0 +1,19 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"cattura": "tessere-chiuse"},
+  {"clicca": "4-3-3"},
+  {"aspetta": 1},
+  {"cattura": "tessere-aperte"},
+  {"clicca": "4-3-3"},
+  {"aspetta": 1},
+  {"cattura": "tessere-richiuse"},
+  {"clicca": "4-3-3"},
+  {"clicca": "4-4-2"},
+  {"aspetta": 2},
+  {"cattura": "campo-442"},
+  {"scorri": 450},
+  {"aspetta": 1},
+  {"cattura": "testa-a-testa-442"}
+]
