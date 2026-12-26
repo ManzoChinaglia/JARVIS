@@ -42,7 +42,8 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
                  toggle(c, v) { (v === undefined ? !this._s.has(c) : v) ? this._s.add(c) : this._s.delete(c); },
                  contains(c) { return this._s.has(c); } },
-    addEventListener() {}, click() {}, focus() {}, blur() {}, querySelectorAll: () => []
+    addEventListener() {}, click() {}, focus() {}, blur() {}, querySelectorAll: () => [],
+    offsetHeight: 0, getBoundingClientRect() { return { top: 0, bottom: 0 }; }
   });
   const vb = ['campo', 'lista', 'panchina'].map(v => {
     const b = nodo('_vb_' + v); b.dataset.vista = v; return b;
@@ -50,6 +51,9 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   const ctx = {
     Date: FintaData, console, URLSearchParams, Promise, Object, String, Math, Set, JSON,
     setInterval() {}, clearTimeout() {}, webkitSpeechRecognition: sr,
+    scrollY: 0,
+    scrollBy(x, y) { ctx.scrollY = Math.max(0, ctx.scrollY + (y || 0)); },
+    scrollTo(x, y) { ctx.scrollY = Math.max(0, typeof x === 'object' ? (x.top || 0) : (y || 0)); },
     // solo l'attesa massima del listone (8 s) scatta davvero, subito
     setTimeout: (f, ms) => ms === 8000 ? setTimeout(f, 10) : 0,
     // il lavoro rimandato dopo il primo disegno (dopoIlPrimoDisegno) qui parte subito: il
@@ -92,7 +96,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   vm.createContext(ctx);
   vm.runInContext(codice + '\n;globalThis.__t={get D(){return D},get mia(){return mia},get PESI(){return PESI},' +
     'get players(){return players},get STIME(){return STIME},get CALCOLO_VECCHIO(){return CALCOLO_VECCHIO},' +
-    'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,apriNonDisponibili,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
+    'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,apriFuori,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
     'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,cambiDi,confronto,chiEntra,conArticolo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA},' +
     'titoloUndici:typeof titoloUndici==="function"?titoloUndici:null,rigaVista:typeof rigaVista==="function"?rigaVista:null,scegliVista:typeof scegliVista==="function"?scegliVista:null,toggleModuli:typeof toggleModuli==="function"?toggleModuli:null,' +
@@ -101,7 +105,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'get vistaGiornata(){return typeof vistaGiornata!=="undefined"?vistaGiornata:null},get moduliAperti(){return typeof moduliAperti!=="undefined"?moduliAperti:null}};', ctx);
   await new Promise(r => setTimeout(r, 50));
   if (attendi && el['cd'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
-  return { t: ctx.__t, el, doc: ctx.document };
+  return { t: ctx.__t, el, doc: ctx.document, win: ctx };
 }
 
 (async () => {
@@ -345,13 +349,15 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && el.panchina.innerHTML.includes('Fuori')
            && (el.panchina.innerHTML.match(/data-ko-id="/g) || []).length === t.mia.filter(p => !t.disponibile(p, g[2])).length
            && !/data-ko-tutti/.test(el.panchina.innerHTML));
-  t.apriNonDisponibili();
-  const sko = el['sovra-corpo'].innerHTML, skoN = (sko.match(/class="ko-carta"/g) || []).length;
-  verifica('nella finestra un riquadro per ognuno, col motivo in vista e i dettagli da aprire',
-           skoN === t.mia.filter(p => !t.disponibile(p, g[2])).length && /Squalificato · salta la giornata 1/.test(sko)
-           && /Infortunato · fino al 28\/10/.test(sko) && /class="ko-dett"/.test(sko), skoN + ' riquadri');
-  verifica('quello che le fonti non dicono si scrive che manca, e le fonti ci sono', /non indicata dalle fonti/.test(sko) && /Fonti/.test(sko)
-           && /Scheda del giocatore/.test(sko));
+  t.apriFuori(d1);
+  const sko1 = el['sovra-corpo'].innerHTML;
+  verifica('nella finestra il riquadro ha il motivo in vista e i dettagli aperti',
+           /class="ko-carta aperta"/.test(sko1) && /Squalificato · salta la giornata 1/.test(sko1) && /class="ko-dett"/.test(sko1));
+  t.apriFuori(d2);
+  const sko2 = el['sovra-corpo'].innerHTML;
+  verifica('quello che le fonti non dicono si scrive che manca, e le fonti ci sono',
+           /Infortunato · fino al 28\/10/.test(sko2) && /non indicata dalle fonti/.test(sko2) && /Fonti/.test(sko2)
+           && /Scheda del giocatore/.test(sko2));
   t.chiudiSovra();
   ({ el } = await avvia({ adesso: giovedi, dati: { 'titolari.json': { ...indisp5, indisponibili: { [d1]: { motivo: 'Squalificato' } } },
           'squadre.json': null, 'infortuni.json': null } }));
@@ -1745,7 +1751,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     g = t.prossima();
     const fuori = () => !t.disponibile(P(via), g[2]) && !nomi(t.undici(g)).includes(via) && !t.panchina(g).some(p => p.id === via);
     verifica(nome + ': fuori da undici e panchina, anche se in dubbio', fuori());
-    t.apriNonDisponibili();
+    t.apriFuori(via);
     const ko = el['sovra-corpo'].innerHTML, av = t.avvisi(g).find(a => a.id === 'fuori-' + via + '-' + g[1]);
     verifica(nome + ': carta e avviso col motivo, rientro non previsto, niente «Salta» né «Senza l\'assenza»',
              el.panchina.innerHTML.includes(NV) && ko.includes(NV) && ko.includes('non previsto') && !/Salta|salta|Senza l'assenza|undefined|null|fino al/.test(ko) && av && av.testo === NV + '.',
@@ -2539,6 +2545,312 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   senzaRis47(); t.renderGiornata(); t.scegliVista('panchina');
   verifica('altra lega (?lega=qi): Panchina funziona coi colori della lega',
            t.LEGA && t.LEGA.id === 'qi' && el.panchina.innerHTML.includes('gv-carta') && !sporco47(el.panchina.innerHTML));
+  }
+
+  console.log('\n48. Scheda del giocatore e avviso «X salta, entra Y» (pezzo 4b-2)');
+  {
+  const panCss48 = (html.match(/\/\* ---- barra delle viste e lista ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  verifica('0a. Panchina a 320px: .pc-nome non spezza dentro la parola e colonna entra più larga / font ridotto sotto 340px',
+           /\.pc-nome\{[^}]*overflow-wrap:\s*normal/.test(panCss48)
+           && (!/\.pc-nome\{[^}]*overflow-wrap:\s*break-word/.test(panCss48))
+           && (/@media\s*\(max-width:\s*340px\)[^}]*\.pc-nome\{[^}]*font-size:\s*1\dpx/.test(html)
+               || /\.pc-carta\{[^}]*minmax\(0,\s*1\.[456]/.test(panCss48)));
+  verifica('0b. .pc-mini senza margine negativo e larga almeno 40px',
+           !/\.pc-mini\s*\+\s*\.pc-mini\s*\{[^}]*margin-left:\s*-/.test(panCss48)
+           && /\.pc-mini\{[^}]*min-width:\s*40px/.test(panCss48));
+  verifica('0c. apriNonDisponibili rimossa da index.html',
+           !/apriNonDisponibili/.test(html));
+  verifica('0d. statoPush e suo commento dicono browser e non Safari; altri commenti Safari intatti',
+           html.includes("Si attivano dall\\'icona di Jarvis sulla Home, non dal browser.")
+           && html.includes("un link apre sempre il browser:")
+           && html.includes("API di Safari (dal 2024)")
+           && html.includes("requestIdleCallback c'è in Safari"));
+
+  // --- Fetta 2: Scheda del giocatore (apriGiocatore) ---
+  const senzaRis48 = () => Object.values(t.D.orari || {}).forEach(o => (o.partite || []).forEach(m => { m[3] = null; m[4] = null; }));
+  const sporco48 = s => /undefined|NaN|null/.test(String(s));
+  const fermo48 = { 'modello.json': null, 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null, 'titolari-storico.json': null, 'voti.json': null };
+  ({ t, el } = await avvia({ adesso: giovedi, dati: fermo48 }));
+  senzaRis48(); g = t.prossima();
+
+  // Caso 4: niente probabili/modello/squadre -> scheda senza undefined/NaN/null
+  const u48 = t.undici(g), pan48 = t.panchina(g);
+  const tit48 = u48.D[0], ris48 = pan48.find(q => q.ruolo === 'D');
+  t.apriGiocatore(tit48.id);
+  const sch48 = el['foglio-corpo'].innerHTML;
+  verifica('Scheda Caso 4: senza probabili/modello/squadre nessun undefined, NaN o null',
+           sch48.length > 0 && !sporco48(sch48));
+
+  // Frase grande: in campo senza rischio -> «Gioca»; struttura e ordine con <details class="calcolo"> chiuso
+  verifica('Scheda: titolare senza rischio mostra «Gioca», poi stagione (tessere) e <details class="calcolo"> chiuso con Come l\'ha calcolato',
+           sch48.includes('>Gioca<')
+           && /<details class="calcolo"><summary>Come l'ha calcolato<\/summary>/.test(sch48)
+           && !/<details class="calcolo"[^>]*open/.test(sch48)
+           && sch48.indexOf('>Gioca<') < sch48.indexOf('class="tessere"')
+           && sch48.indexOf('class="tessere"') < sch48.indexOf('class="calcolo"')
+           && sch48.indexOf('class="calcolo"') < sch48.indexOf('Punteggio per il consiglio')
+           && sch48.indexOf('class="calcolo"') < sch48.indexOf('Statistiche di fantacalcio.it'));
+
+  // In campo a rischio: in dubbio / in bilico / al rientro -> «..., ma rischialo» e NON «Primo a entrare» (Caso 12)
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [],
+               titolari: {}, panchina: {}, dubbi: { [tit48.id]: 'affaticamento' } };
+  t.apriGiocatore(tit48.id);
+  const schDub = el['foglio-corpo'].innerHTML;
+  verifica('Scheda: titolare in dubbio mostra «In dubbio, ma rischialo», avviso fuori dal details, boxConfronto e mai Primo a entrare',
+           schDub.includes('In dubbio, ma rischialo') && !schDub.includes('Primo a entrare')
+           && schDub.includes('In dubbio: affaticamento')
+           && schDub.indexOf('In dubbio: affaticamento') < schDub.indexOf('class="tessere"')
+           && schDub.indexOf('tat-righe') > 0 && schDub.indexOf('tat-righe') < schDub.indexOf('class="tessere"'));
+
+  // Anche in panchina come primo a entrare -> «Primo a entrare» + stesso boxConfronto del suo confronto
+  t.apriGiocatore(ris48.id);
+  const schEntra = el['foglio-corpo'].innerHTML;
+  verifica('Scheda: riserva in chiEntra mostra «Primo a entrare» e confronto che la riguarda',
+           schEntra.includes('Primo a entrare') && schEntra.includes('tat-righe')
+           && schEntra.includes(t.confronto(tit48, ris48, g).titolo));
+
+  // Riserva NON in chiEntra -> «In panchina»
+  const altroRuolo = ['C', 'A'].find(r => pan48.some(q => q.ruolo === r));
+  const risAltro = pan48.find(q => q.ruolo === altroRuolo);
+  t.apriGiocatore(risAltro.id);
+  verifica('Scheda: riserva non in chiEntra mostra «In panchina»',
+           el['foglio-corpo'].innerHTML.includes('In panchina') && !el['foglio-corpo'].innerHTML.includes('Primo a entrare'));
+
+  // In bilico
+  const fmBil = tit48.fm, pgvBil = tit48.pgv;
+  tit48.fm = 20; tit48.pgv = 10;
+  t.D.prob.squadre = [tit48.club];
+  t.D.prob.dubbi = {};
+  t.D.prob.titolari = {};
+  t.D.prob.panchina = { [tit48.id]: 40 };
+  t.apriGiocatore(tit48.id);
+  verifica('Scheda: titolare in bilico mostra «In bilico, ma rischialo» e avviso in panchina nelle probabili fuori da details',
+           el['foglio-corpo'].innerHTML.includes('In bilico, ma rischialo')
+           && el['foglio-corpo'].innerHTML.includes('In panchina nelle probabili')
+           && el['foglio-corpo'].innerHTML.indexOf('In panchina nelle probabili') < el['foglio-corpo'].innerHTML.indexOf('class="calcolo"'));
+  tit48.fm = fmBil; tit48.pgv = pgvBil;
+
+  // Indisponibile -> «Fuori: motivo»
+  const koBack = [tit48.out, tit48.motivo];
+  tit48.out = '31/12/2030'; tit48.motivo = 'Distorsione';
+  t.apriGiocatore(tit48.id);
+  verifica('Scheda: indisponibile mostra «Fuori: Distorsione»',
+           el['foglio-corpo'].innerHTML.includes('Fuori: Distorsione'));
+  [tit48.out, tit48.motivo] = koBack;
+
+  // Caso 13: giocatore «al rientro» indisponibile oppure titolare per mancanza di alternative
+  const vBackup = t.D.voti;
+  t.D.prob = null;
+  t.D.voti = { '1': {}, '2': {}, '3': {}, '4': { [tit48.id]: [6, 6] } };
+  t.D.f['1'] = [[tit48.club, 'Roma']]; t.D.f['2'] = [[tit48.club, 'Roma']]; t.D.f['3'] = [[tit48.club, 'Roma']]; t.D.f['4'] = [[tit48.club, 'Roma']];
+  // 13a: al rientro E indisponibile -> «Fuori: ...», nessuna menzione di «al rientro» nella frase grande
+  tit48.out = '31/12/2030'; tit48.motivo = 'Lesione';
+  t.apriGiocatore(tit48.id);
+  verifica('Caso 13a: «al rientro» ma indisponibile -> solo «Fuori: Lesione» senza «Al rientro, ma rischialo»',
+           el['foglio-corpo'].innerHTML.includes('Fuori: Lesione') && !el['foglio-corpo'].innerHTML.includes('Al rientro, ma rischialo'));
+  // 13b: al rientro e titolare (anche per mancanza di alternative) -> «Al rientro, ma rischialo» coerente col campo
+  [tit48.out, tit48.motivo] = koBack;
+  t.apriGiocatore(tit48.id);
+  verifica('Caso 13b: «al rientro» titolare -> «Al rientro, ma rischialo» coerente col motivo sul campo',
+           t.motivoCampo(tit48, g).t === 'al rientro' && el['foglio-corpo'].innerHTML.includes('Al rientro, ma rischialo'));
+  t.D.voti = vBackup;
+
+  // Caso 6: titolare di un'altra squadra e giocatore non più in Serie A -> nessun consiglio inventato
+  const altroTeam = t.players.find(p => p.team !== t.ME && !p.via);
+  t.apriGiocatore(altroTeam.id);
+  const schAltro = el['foglio-corpo'].innerHTML;
+  verifica('Caso 6a: giocatore di un\'altra squadra -> niente frase né confronto, ma ha stagione e details',
+           !/Gioca|rischialo|In panchina|Primo a entrare|Fuori:|Finita /.test(schAltro)
+           && !schAltro.includes('tat-righe')
+           && schAltro.includes('class="calcolo"'));
+  const viaBack = tit48.via;
+  tit48.via = true;
+  t.apriGiocatore(tit48.id);
+  verifica('Caso 6b: giocatore non più in Serie A -> nessun consiglio inventato, dice fuori / non in Serie A',
+           el['foglio-corpo'].innerHTML.includes('Fuori: Non è più in Serie A')
+           && !/Gioca|rischialo|Primo a entrare/.test(el['foglio-corpo'].innerHTML));
+  tit48.via = viaBack;
+
+  // Caso 7: a partita finita nessuna frase da previsione («rischialo», «Gioca», «Primo a entrare»)
+  t.D.orari = t.D.orari || {};
+  const avTit = t.avversarioClub(tit48.club, g[1]);
+  t.D.orari[String(g[1])] = { ufficiale: true, inizio: '2026-09-18T18:45:00Z', fine: '2026-09-20T18:45:00Z',
+    partite: [[tit48.club, avTit ? avTit.avv : 'Roma', '2026-09-18T18:45:00Z', 2, 1]] };
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {}, dubbi: { [tit48.id]: 'in dubbio' } };
+  t.apriGiocatore(tit48.id);
+  const schFin = el['foglio-corpo'].innerHTML;
+  verifica('Caso 7: a partita finita mostra «Finita 2–1» e nessuna frase da previsione o confronto',
+           schFin.includes('Finita 2–1') && !/rischialo|>Gioca<|Primo a entrare|tat-righe/.test(schFin));
+  senzaRis48(); t.D.prob = null;
+
+  // Caso 5 e Caso 12: details resta aperto al minuto, riparte chiuso cambiando giocatore
+  t.apriGiocatore(tit48.id);
+  const detMock = { open: true };
+  el['foglio-corpo'].querySelector = sel => sel === 'details.calcolo' ? detMock : null;
+  t.renderGiornata();
+  verifica('Caso 5: aggiornamento del minuto con scheda e details aperti -> restano aperti',
+           el.foglio.classList.contains('aperto') && detMock.open === true && el['foglio-corpo'].innerHTML.includes(tit48.nome));
+  t.chiudiFogli();
+  t.apriGiocatore(risAltro.id);
+  verifica('Caso 12: scheda riaperta su altro giocatore -> details riparte chiuso e ha il consiglio del nuovo',
+           !/<details class="calcolo"[^>]*open/.test(el['foglio-corpo'].innerHTML)
+           && el['foglio-corpo'].innerHTML.includes(risAltro.nome)
+           && el['foglio-corpo'].innerHTML.includes('In panchina'));
+  t.chiudiFogli();
+
+  // --- Fetta 3: Avviso «X salta, entra Y» e pillola verde «entra lui» ---
+  const mem48 = {};
+  ({ t, el, doc } = await avvia({ adesso: giovedi, dati: fermo48, memoria: mem48 }));
+  senzaRis48(); g = t.prossima();
+  const uS = t.undici(g), panS = t.panchina(g);
+  const rS1 = ['D', 'C', 'A'].find(r => uS[r].length >= 1 && panS.some(q => q.ruolo === r));
+  const rS2 = ['D', 'C', 'A'].find(r => r !== rS1 && uS[r].length >= 1 && panS.some(q => q.ruolo === r));
+  const pOut1 = uS[rS1][0], qIn1 = panS.find(q => q.ruolo === rS1);
+  const pOut2 = uS[rS2][0], qIn2 = panS.find(q => q.ruolo === rS2);
+  // Simuliamo: pOut1 e pOut2 erano titolari ok, ora saltano e entrano qIn1 e qIn2
+  const outBkp = [pOut1.out, pOut1.motivo, pOut2.out, pOut2.motivo];
+  pOut1.out = '31/12/2030'; pOut1.motivo = 'Distorsione';
+  t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: {
+    [pOut1.id]: { s: 'ko', n: 1, per: String(qIn1.id) }
+  } } };
+  t.renderGiornata();
+
+  // avvisi(g) ha esce e entra senza cambiare id, livello, titolo, testo
+  const avSalta1 = t.avvisi(g).find(a => a.id === 'salta-' + pOut1.id + '-' + g[1] + '-1');
+  verifica('Avviso: avvisi(g) aggiunge esce ed entra mantenendo id, livello, titolo e testo',
+           avSalta1 && avSalta1.esce === pOut1.id && avSalta1.entra === qIn1.id
+           && avSalta1.titolo === pOut1.nome + ' salta, dentro ' + qIn1.nome
+           && avSalta1.livello === 'attenzione'
+           && avSalta1.testo.length > 0);
+
+  // Carta in cima alla Giornata con due maglie, freccia, «X salta, entra Y», motivo, tocco -> scheda di chi entra
+  const saltaHtml1 = el['avviso-salta'] ? el['avviso-salta'].innerHTML : '';
+  verifica('Avviso: carta #avviso-salta in cima con maglie, freccia, «X salta, entra Y» e motivo',
+           saltaHtml1.includes('salta-carta')
+           && saltaHtml1.includes(cognomeDi(pOut1) + ' salta, entra ' + cognomeDi(qIn1))
+           && saltaHtml1.includes(avSalta1.testo)
+           && saltaHtml1.includes('→')
+           && (saltaHtml1.match(/class="maglia"/g) || []).length === 2);
+  if (el['avviso-salta'] && el['avviso-salta'].onclick) {
+    el['avviso-salta'].onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(qIn1.id) } } : null } });
+  }
+  verifica('Avviso: tocco sulla carta apre la scheda di chi entra',
+           el['foglio-corpo'].innerHTML.includes(qIn1.nome));
+  t.chiudiFogli();
+
+  // Pillola verde «entra lui» in campo, e se a rischio vince il giallo
+  verifica('Campo: chi è entrato per lui ha pillola verde «entra lui» al posto del motivo',
+           /class="st ok">entra lui</.test(el.campo.innerHTML));
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
+               dubbi: { [qIn1.id]: 'affaticato' } };
+  t.renderGiornata();
+  verifica('Campo: se chi entra è a sua volta a rischio, il giallo vince su «entra lui»',
+           !/class="st ok">entra lui</.test(el.campo.innerHTML)
+           && el.campo.innerHTML.includes('<span class="st">in dubbio</span>'));
+  t.D.prob = null;
+  t.renderGiornata();
+
+  // Caso 8: avviso già letto -> la carta resta (è lo stato, non la notifica)
+  t.apriAvvisi();
+  t.renderGiornata();
+  verifica('Caso 8a: avviso già letto -> la carta #avviso-salta resta visibile',
+           el['avviso-salta'] && el['avviso-salta'].innerHTML.includes(cognomeDi(pOut1) + ' salta, entra ' + cognomeDi(qIn1)));
+
+  // Caso 8: due che saltano -> una carta sola con una riga ciascuno
+  pOut2.out = '31/12/2030'; pOut2.motivo = 'Squalificato';
+  t.D.consigli[String(g[0])].stati[pOut2.id] = { s: 'ko', n: 1, per: String(qIn2.id) };
+  t.renderGiornata();
+  const saltaHtml2 = el['avviso-salta'] ? el['avviso-salta'].innerHTML : '';
+  verifica('Caso 8b: due che saltano -> una sola carta con due righe',
+           (saltaHtml2.match(/class="carta salta-carta"/g) || []).length === 1
+           && (saltaHtml2.match(/class="salta-riga/g) || []).length === 2
+           && saltaHtml2.includes(cognomeDi(pOut1) + ' salta, entra ' + cognomeDi(qIn1))
+           && saltaHtml2.includes(cognomeDi(pOut2) + ' salta, entra ' + cognomeDi(qIn2)));
+
+  // Caso 8: titolare che salta senza sostituto nel ruolo -> «Wesley salta» e basta
+  t.D.consigli[String(g[0])].stati = { [pOut1.id]: { s: 'ko', n: 1, per: null } };
+  t.renderGiornata();
+  const saltaHtmlSolo = el['avviso-salta'] ? el['avviso-salta'].innerHTML : '';
+  verifica('Caso 8c: titolare che salta senza sostituto -> «X salta» e basta (niente entra né freccia)',
+           saltaHtmlSolo.includes(cognomeDi(pOut1) + ' salta')
+           && !saltaHtmlSolo.includes(', entra ')
+           && !saltaHtmlSolo.includes('→')
+           && (saltaHtmlSolo.match(/class="maglia"/g) || []).length === 1);
+
+  // Caso 11: compensazione scorrimento quando compare o sparisce mentre si legge più in basso; niente in cima
+  ({ t, el, doc, win } = await avvia({ adesso: giovedi, dati: fermo48 }));
+  senzaRis48(); g = t.prossima();
+  const u11 = t.undici(g), pan11 = t.panchina(g);
+  const r11 = ['D', 'C', 'A'].find(r => u11[r].length >= 1 && pan11.some(q => q.ruolo === r));
+  const p11 = u11[r11][0], q11 = pan11.find(q => q.ruolo === r11);
+  doc.getElementById('s-giornata').classList.add('on');
+  let altezzaSim = 92, rectTop = 100;
+  Object.defineProperty(el['avviso-salta'], 'offsetHeight', { configurable: true, get: () => el['avviso-salta'].innerHTML ? altezzaSim : 0 });
+  el['avviso-salta'].getBoundingClientRect = () => ({ top: rectTop, bottom: rectTop + (el['avviso-salta'].innerHTML ? altezzaSim : 0) });
+  // In cima (scrollY = 0): compare l'avviso -> scrollY resta 0
+  win.scrollY = 0;
+  p11.out = '31/12/2030'; p11.motivo = 'Distorsione';
+  t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [p11.id]: { s: 'ko', n: 1, per: String(q11.id) } } } };
+  t.renderGiornata();
+  verifica('Caso 11a: in cima alla pagina (scrollY=0), comparsa dell\'avviso non sposta lo scorrimento',
+           el['avviso-salta'].innerHTML.includes('salta-carta') && win.scrollY === 0, 'scrollY=' + win.scrollY);
+  // Utente legge più in basso (scrollY = 400, carta sopra lo schermo: rectTop = -120): l'avviso sparisce -> scrollY compensa -92 -> 308
+  win.scrollY = 400; rectTop = -120;
+  t.D.consigli = null;
+  t.renderGiornata();
+  verifica('Caso 11b: leggendo più in basso, scomparsa dell\'avviso compensa esattamente la differenza d\'altezza',
+           el['avviso-salta'].innerHTML === '' && win.scrollY === 308, 'scrollY=' + win.scrollY);
+  // Utente legge più in basso (scrollY = 308, carta sopra lo schermo: rectTop = -120): l'avviso ricompare -> scrollY compensa +92 -> 400
+  t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [p11.id]: { s: 'ko', n: 1, per: String(q11.id) } } } };
+  t.renderGiornata();
+  verifica('Caso 11c: leggendo più in basso, comparsa dell\'avviso compensa esattamente la differenza d\'altezza',
+           el['avviso-salta'].innerHTML.includes('salta-carta') && win.scrollY === 400, 'scrollY=' + win.scrollY);
+  p11.out = null; p11.motivo = null;
+
+  // Verifiche extra: tocco nel confronto della scheda apre l'altro giocatore; seconda lega ?lega=qi; stile
+  t.D.consigli = null;
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
+               dubbi: { [t.undici(g).D[0].id]: 'in dubbio' } };
+  const titConf = t.undici(g).D[0], risConf = t.panchina(g).find(q => q.ruolo === 'D');
+  t.apriGiocatore(titConf.id);
+  if (el['foglio-corpo'].onclick) {
+    el['foglio-corpo'].onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(risConf.id) } } : null } });
+  }
+  verifica('Scheda: tocco sull\'avversario nel confronto (gio-vs) apre la sua scheda',
+           el['foglio-corpo'].innerHTML.includes(risConf.nome) && el['foglio-corpo'].innerHTML.includes('Primo a entrare'));
+
+  // Seconda lega (?lega=qi): scheda e avviso salta coi colori della lega
+  ({ t, el } = await avvia({ adesso: giovedi, search: '?lega=qi', dati: fermo48 }));
+  senzaRis48(); g = t.prossima();
+  const uQ = t.undici(g), panQ = t.panchina(g);
+  const rQ = ['D', 'C', 'A'].find(r => uQ[r].length >= 1 && panQ.some(q => q.ruolo === r));
+  const pQ = uQ[rQ][0], qQ = panQ.find(q => q.ruolo === rQ);
+  pQ.out = '31/12/2030'; pQ.motivo = 'Squalificato';
+  t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [pQ.id]: { s: 'ko', n: 1, per: String(qQ.id) } } } };
+  t.renderGiornata();
+  t.apriGiocatore(qQ.id);
+  verifica('Seconda lega (?lega=qi): avviso salta e scheda funzionano senza undefined/NaN/null',
+           t.LEGA && t.LEGA.id === 'qi'
+           && el['avviso-salta'].innerHTML.includes(cognomeDi(pQ) + ' salta, entra ' + cognomeDi(qQ))
+           && el['foglio-corpo'].innerHTML.includes('>Gioca<')
+           && !sporco48(el['avviso-salta'].innerHTML) && !sporco48(el['foglio-corpo'].innerHTML));
+
+  // Verifiche di struttura e stile
+  const mainH48 = (html.match(/<section id="s-giornata"[\s\S]*?<\/section>/) || [''])[0];
+  verifica('Ordine HTML: #avviso-salta in cima alla Giornata (dopo #comeandata, prima di .sfida)',
+           mainH48.indexOf('id="comeandata"') < mainH48.indexOf('id="avviso-salta"')
+           && mainH48.indexOf('id="avviso-salta"') < mainH48.indexOf('class="sfida"'));
+  const gioCss48 = (html.match(/\/\* scheda del giocatore \*\/[\s\S]*?(?=\/\* ---- Liquid Glass)/) || [''])[0];
+  const saltaCss48 = (html.match(/\/\* ---- avviso titolare salta ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  const gioNewCss = (gioCss48.match(/\.gio-frase[\s\S]*?backdrop-filter:\s*none;\}/) || [''])[0];
+  verifica('Stile scheda e avviso: liquid glass, no vetro-dentro-vetro su .calcolo .ga, Big Shoulders Display, Space Grotesk, >=44px, no filter/infinite, no --bf-',
+           gioNewCss.includes('Big Shoulders Display') && gioNewCss.includes('Space Grotesk')
+           && /min-height:\s*44px/.test(gioNewCss)
+           && /\.calcolo \.ga\{[^}]*backdrop-filter:\s*none/.test(gioNewCss)
+           && saltaCss48.includes('--vetro-liquido') && /min-height:\s*44px/.test(saltaCss48)
+           && !/backdrop-filter/.test(saltaCss48)
+           && !/(?:^|[;\s{])filter\s*:/.test(gioNewCss + saltaCss48) && !/infinite/.test(gioNewCss + saltaCss48)
+           && !/#EF2B2D|#009E49|#FCD116|--bf-/.test(gioNewCss + saltaCss48));
   }
 
   console.log('\n' + (esiti - falliti) + '/' + esiti + ' verifiche superate');
