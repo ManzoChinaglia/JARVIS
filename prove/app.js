@@ -52,7 +52,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     Date: FintaData, console, URLSearchParams, Promise, Object, String, Math, Set, JSON,
     setInterval() {}, clearTimeout() {}, webkitSpeechRecognition: sr,
     scrollY: 0,
-    scrollBy(x, y) { ctx.scrollY = Math.max(0, ctx.scrollY + (y || 0)); },
+    scrollBy(x, y) { const dy = typeof x === 'object' ? (x.top || 0) : (y || 0); ctx.scrollY = Math.max(0, ctx.scrollY + dy); },
     scrollTo(x, y) { ctx.scrollY = Math.max(0, typeof x === 'object' ? (x.top || 0) : (y || 0)); },
     // solo l'attesa massima del listone (8 s) scatta davvero, subito
     setTimeout: (f, ms) => ms === 8000 ? setTimeout(f, 10) : 0,
@@ -2777,34 +2777,85 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && !saltaHtmlSolo.includes('→')
            && (saltaHtmlSolo.match(/class="maglia"/g) || []).length === 1);
 
-  // Caso 11: compensazione scorrimento quando compare o sparisce mentre si legge più in basso; niente in cima
+  // Caso 11: compensazione scorrimento tramite .sfida quando #avviso-salta compare, sparisce o resta uguale
   ({ t, el, doc, win } = await avvia({ adesso: giovedi, dati: fermo48 }));
   senzaRis48(); g = t.prossima();
   const u11 = t.undici(g), pan11 = t.panchina(g);
   const r11 = ['D', 'C', 'A'].find(r => u11[r].length >= 1 && pan11.some(q => q.ruolo === r));
   const p11 = u11[r11][0], q11 = pan11.find(q => q.ruolo === r11);
-  doc.getElementById('s-giornata').classList.add('on');
-  let altezzaSim = 92, rectTop = 100;
-  Object.defineProperty(el['avviso-salta'], 'offsetHeight', { configurable: true, get: () => el['avviso-salta'].innerHTML ? altezzaSim : 0 });
-  el['avviso-salta'].getBoundingClientRect = () => ({ top: rectTop, bottom: rectTop + (el['avviso-salta'].innerHTML ? altezzaSim : 0) });
-  // In cima (scrollY = 0): compare l'avviso -> scrollY resta 0
-  win.scrollY = 0;
+  const sGiornata = doc.getElementById('s-giornata');
+  sGiornata.classList.add('on');
+  const saltoPx = 124, sfidaDocTop = 380;
+  let avvisoVisibileTop = -120;
+  // Da vuoto #avviso-salta ha display:none (top=0, offsetHeight=0); da pieno ha top reale e altezza+margini = saltoPx
+  Object.defineProperty(el['avviso-salta'], 'offsetHeight', { configurable: true, get: () => el['avviso-salta'].innerHTML ? saltoPx : 0 });
+  el['avviso-salta'].getBoundingClientRect = () => {
+    if (!el['avviso-salta'].innerHTML || !sGiornata.classList.contains('on')) return { top: 0, bottom: 0 };
+    return { top: avvisoVisibileTop, bottom: avvisoVisibileTop + saltoPx };
+  };
+  const sfida11 = {
+    getBoundingClientRect: () => {
+      if (!sGiornata.classList.contains('on')) return { top: 0, bottom: 0 };
+      const top = (sfidaDocTop + (el['avviso-salta'].innerHTML ? saltoPx : 0)) - win.scrollY;
+      return { top, bottom: top + 60 };
+    }
+  };
+  const origQS11 = doc.querySelector;
+  doc.querySelector = sel => sel === '#s-giornata .sfida' ? sfida11 : origQS11(sel);
+  let lastScrollByOpts = null;
+  const origScrollBy = win.scrollBy;
+  win.scrollBy = (x, y) => { lastScrollByOpts = typeof x === 'object' ? x : null; origScrollBy(x, y); };
+
+  // 11a: in cima alla pagina (scrollY = 0), comparsa dell'avviso non sposta lo scorrimento
+  win.scrollY = 0; lastScrollByOpts = null;
   p11.out = '31/12/2030'; p11.motivo = 'Distorsione';
   t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [p11.id]: { s: 'ko', n: 1, per: String(q11.id) } } } };
   t.renderGiornata();
   verifica('Caso 11a: in cima alla pagina (scrollY=0), comparsa dell\'avviso non sposta lo scorrimento',
-           el['avviso-salta'].innerHTML.includes('salta-carta') && win.scrollY === 0, 'scrollY=' + win.scrollY);
-  // Utente legge più in basso (scrollY = 400, carta sopra lo schermo: rectTop = -120): l'avviso sparisce -> scrollY compensa -92 -> 308
-  win.scrollY = 400; rectTop = -120;
-  t.D.consigli = null;
-  t.renderGiornata();
-  verifica('Caso 11b: leggendo più in basso, scomparsa dell\'avviso compensa esattamente la differenza d\'altezza',
-           el['avviso-salta'].innerHTML === '' && win.scrollY === 308, 'scrollY=' + win.scrollY);
-  // Utente legge più in basso (scrollY = 308, carta sopra lo schermo: rectTop = -120): l'avviso ricompare -> scrollY compensa +92 -> 400
+           el['avviso-salta'].innerHTML.includes('salta-carta') && win.scrollY === 0 && lastScrollByOpts === null, 'scrollY=' + win.scrollY);
+
+  // Reset vuoto, poi 11b: pagina scorsa oltre (.sfida.top = -20 < 0), avviso vuoto (display:none -> top=0) compare (+124px)
+  t.D.consigli = null; t.renderGiornata();
+  win.scrollY = 400; lastScrollByOpts = null;
   t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [p11.id]: { s: 'ko', n: 1, per: String(q11.id) } } } };
   t.renderGiornata();
-  verifica('Caso 11c: leggendo più in basso, comparsa dell\'avviso compensa esattamente la differenza d\'altezza',
-           el['avviso-salta'].innerHTML.includes('salta-carta') && win.scrollY === 400, 'scrollY=' + win.scrollY);
+  verifica('Caso 11b: pagina scorsa oltre, comparsa dell\'avviso compensa +124px con scrollBy instant',
+           el['avviso-salta'].innerHTML.includes('salta-carta') && win.scrollY === 524
+           && lastScrollByOpts && lastScrollByOpts.top === 124 && lastScrollByOpts.behavior === 'instant',
+           'scrollY=' + win.scrollY + ', opts=' + JSON.stringify(lastScrollByOpts));
+
+  // 11c: pagina scorsa oltre (.sfida.top = -20 < 0), l'avviso sparisce (-124px)
+  lastScrollByOpts = null;
+  t.D.consigli = null;
+  t.renderGiornata();
+  verifica('Caso 11c: pagina scorsa oltre, scomparsa dell\'avviso compensa -124px con scrollBy instant',
+           el['avviso-salta'].innerHTML === '' && win.scrollY === 400
+           && lastScrollByOpts && lastScrollByOpts.top === -124 && lastScrollByOpts.behavior === 'instant',
+           'scrollY=' + win.scrollY + ', opts=' + JSON.stringify(lastScrollByOpts));
+
+  // 11d: pagina scorsa ma .sfida visibile (scrollY = 100 -> top = 280 >= 0): comparsa non scorre
+  win.scrollY = 100; lastScrollByOpts = null;
+  t.D.consigli = { [String(g[0])]: { modulo: t.modulo, stati: { [p11.id]: { s: 'ko', n: 1, per: String(q11.id) } } } };
+  t.renderGiornata();
+  verifica('Caso 11d: avviso/sfida visibile (top >= 0), comparsa non sposta lo scorrimento',
+           el['avviso-salta'].innerHTML.includes('salta-carta') && win.scrollY === 100 && lastScrollByOpts === null, 'scrollY=' + win.scrollY);
+
+  // 11e: html uguale al minuto dopo con pagina scorsa oltre: nessuno scorrimento
+  win.scrollY = 524; lastScrollByOpts = null;
+  t.renderGiornata();
+  verifica('Caso 11e: aggiornamento uguale al minuto dopo non sposta lo scorrimento',
+           win.scrollY === 524 && lastScrollByOpts === null, 'scrollY=' + win.scrollY);
+
+  // 11f: altra scheda aperta (#s-giornata nascosta -> .sfida.top = 0): nessuno scorrimento
+  sGiornata.classList.remove('on');
+  win.scrollY = 400; lastScrollByOpts = null;
+  t.D.consigli = null;
+  t.renderGiornata();
+  verifica('Caso 11f: scheda diversa da Giornata aperta (top=0), nessuno scorrimento',
+           el['avviso-salta'].innerHTML === '' && win.scrollY === 400 && lastScrollByOpts === null, 'scrollY=' + win.scrollY);
+
+  doc.querySelector = origQS11;
+  win.scrollBy = origScrollBy;
   p11.out = null; p11.motivo = null;
 
   // Verifiche extra: tocco nel confronto della scheda apre l'altro giocatore; seconda lega ?lega=qi; stile

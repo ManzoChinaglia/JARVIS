@@ -2857,18 +2857,14 @@ function renderSalta(g){
   }
   const html = righe.length ? '<div class="carta salta-carta"'+style+'>'+righe.join('')+'</div>' : '';
   if(html === saltaDisegnato) return;
-  const sg = document.getElementById('s-giornata');
+  const sfida = document.querySelector('#s-giornata .sfida');
   const y = typeof window.scrollY === 'number' ? window.scrollY : 0;
-  const rect = y > 0 && sg && sg.classList.contains('on') && box.getBoundingClientRect ? box.getBoundingClientRect() : null;
-  const prima = box.offsetHeight || 0;
+  const prima = y > 0 && sfida && sfida.getBoundingClientRect ? sfida.getBoundingClientRect().top : null;
   saltaDisegnato = html;
   box.innerHTML = html;
-  if(y > 0 && rect && rect.top < 0){
-    const dh = (box.offsetHeight || 0) - prima;
-    if(dh){
-      if(typeof window.scrollBy === 'function') window.scrollBy(0, dh);
-      else if(typeof window.scrollTo === 'function') window.scrollTo(0, Math.max(0, y + dh));
-    }
+  if(prima !== null && prima < 0 && typeof window.scrollBy === 'function'){
+    const diff = sfida.getBoundingClientRect().top - prima;
+    if(diff) window.scrollBy({top: diff, behavior: 'instant'});
   }
 }
 function disegnaCampo(g){
