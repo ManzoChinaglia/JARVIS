@@ -98,7 +98,7 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'get players(){return players},get STIME(){return STIME},get CALCOLO_VECCHIO(){return CALCOLO_VECCHIO},' +
     'set CALCOLO_VECCHIO(v){CALCOLO_VECCHIO=v},attesoModello,cartaAtteso,apriFuori,get sblocca(){return sblocca},golDa,probabilitaSfida,suggerimentoSfida,totaliSquadra,esitoSfida,punteggioVecchio,contestoModello,avvisi,apriAvvisi,renderGiornata,' +
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
-    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,cambiDi,confronto,chiEntra,conArticolo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA},' +
+    'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,luceClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,cambiDi,confronto,chiEntra,conArticolo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA},' +
     'titoloUndici:typeof titoloUndici==="function"?titoloUndici:null,rigaVista:typeof rigaVista==="function"?rigaVista:null,scegliVista:typeof scegliVista==="function"?scegliVista:null,toggleModuli:typeof toggleModuli==="function"?toggleModuli:null,' +
     'boxConfronto:typeof boxConfronto==="function"?boxConfronto:null,renderTesta:typeof renderTesta==="function"?renderTesta:null,scegliTesta:typeof scegliTesta==="function"?scegliTesta:null,' +
     'get testaId(){return typeof testaId!=="undefined"?testaId:null},' +
@@ -1647,6 +1647,11 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255 <= 0.22; });
   const c40 = [[0.454, 0.276, 0.27], [0.333, 0.333, 0.334], [0.5, 0.5, 0], [0.004, 0.006, 0.99]].map(x => t.cento3(...x));
   verifica('percentuali 1X2 e sfida: sempre 100 in tutto', c40.every(r => r[0] + r[1] + r[2] === 100), c40.map(r => r.join('/')).join(' '));
+  const lum40 = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255; };
+  const chiari40 = Object.keys(t.MAGLIE).filter(c => /^#/.test(t.coloreClub(c)) && lum40(t.coloreClub(c)) > 0.85);
+  verifica('luce delle carte: i club bianchi in ardesia, gli altri col loro colore; barre e pallini invariati',
+           chiari40.includes('Udinese') && chiari40.includes('Parma')
+           && Object.keys(t.MAGLIE).every(c => t.luceClub(c) === (chiari40.includes(c) ? '#6F8190' : t.coloreClub(c))), chiari40.join(' '));
   verifica('i colori dei club negli esiti si leggono sul fondo scuro', !scuri40.length, scuri40.length + ' scuri');
 
   console.log('\n41. Portiere imbattuto (04/11/2026): +1 della lega, che i fantavoti di fantacalcio.it non contano');
@@ -2706,12 +2711,12 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   verifica('Scheda: titolare in dubbio mostra «In dubbio, ma rischialo», avviso fuori dal details, boxConfronto, aria-current sul titolare, mai Primo a entrare e niente .gio-motivo',
            schDub.includes('In dubbio, ma rischialo') && !schDub.includes('Primo a entrare')
            && !schDub.includes('gio-motivo')
-           && schDub.includes('In dubbio: affaticamento')
+           && schDub.includes('<i></i>Affaticamento</p>') && !schDub.includes('In dubbio: ')
            && schDub.includes('<h3 class="gio-sez">La sua stagione</h3>')
            && schDub.includes('class="gio-testa" style="--ca:')
            && new RegExp('data-id="' + tit48.id + '" aria-current="true"').test(schDub)
            && !new RegExp('data-id="' + ris48.id + '" aria-current="true"').test(schDub)
-           && schDub.indexOf('In dubbio: affaticamento') < schDub.indexOf('class="tessere"')
+           && schDub.indexOf('<i></i>Affaticamento</p>') < schDub.indexOf('class="tessere"')
            && schDub.indexOf('tat-righe') > 0 && schDub.indexOf('tat-righe') < schDub.indexOf('class="tessere"'));
 
   // Anche in panchina come primo a entrare -> «Primo a entrare» + «Per X» + stesso boxConfronto del suo confronto

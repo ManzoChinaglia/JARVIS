@@ -2891,7 +2891,7 @@ function renderSalta(g){
     : '<button type="button" class="salta-riga solo" data-id="'+p.id+'">'+
         '<span class="salta-maglie"><span class="salta-esce">'+maglia(p.club)+'</span></span>'+
         '<span class="salta-chi"><b class="salta-tit">'+cognome(p)+' salta</b><span class="salta-mo">'+testo+'</span></span></button>');
-  const style = salti.length ? ' style="--ca:'+coloreClub(salti[0].p.club)+(salti[0].q ? ';--cb:'+coloreClub(salti[0].q.club) : '')+'"' : '';
+  const style = salti.length ? ' style="--ca:'+luceClub(salti[0].p.club)+(salti[0].q ? ';--cb:'+luceClub(salti[0].q.club) : '')+'"' : '';
   const html = righe.length ? '<div class="carta salta-carta"'+style+'>'+righe.join('')+'</div>' : '';
   if(html === saltaDisegnato) return;
   const sfida = document.querySelector('#s-giornata .sfida');
@@ -2944,7 +2944,7 @@ function cartaEntra(x, g){
     : '<div class="pc-titolari">'+
         x.per.map(p=>'<button type="button" class="pc-tit" data-id="'+p.id+'">'+maglia(p.club)+'<b class="pc-tit-nome">'+cognome(p)+'</b></button>').join('')+
       '</div>';
-  return '<div class="carta pc-carta" style="--ca:'+coloreClub(x.q.club)+'">'+
+  return '<div class="carta pc-carta" style="--ca:'+luceClub(x.q.club)+'">'+
     '<button type="button" class="pc-entra" data-id="'+x.q.id+'">'+maglia(x.q.club)+
       '<span class="pc-chi"><b class="pc-nome">'+cognome(x.q)+'</b>'+
         (mq.t ? '<span class="'+(mq.stato ? 'gv-st' : 'gv-mo')+'">'+mq.t+'</span>' : '')+
@@ -3244,7 +3244,7 @@ function renderTesta(g){
     '<span class="tat-maglia">'+magliaGrande(p.club)+'</span><b class="tat-nome">'+cognome(p)+'</b><span class="tat-stato">'+st+'</span></button>';
   const corpo = '<div class="tat-duello">'+chi(sel.p, 'tat-sx', 'in campo')+chi(sel.q, 'tat-dx', 'in panchina')+'</div>'+
     boxConfronto(sel.p, sel.q, g);
-  const html = '<h2>Testa a testa</h2><div class="carta tat-carta" style="--ca:'+coloreClub(sel.p.club)+';--cb:'+coloreClub(sel.q.club)+'">'+
+  const html = '<h2>Testa a testa</h2><div class="carta tat-carta" style="--ca:'+luceClub(sel.p.club)+';--cb:'+luceClub(sel.q.club)+'">'+
     tabs+(multi ? '<div role="tabpanel" id="tat-panel" aria-labelledby="tat-tab-'+sel.p.id+'">'+corpo+'</div>' : corpo)+'</div>';
   if(html !== testaDisegnato){
     const attivo = document.activeElement;
@@ -3875,6 +3875,8 @@ function renderQuando(g){
    porta inviolata sotto, in oro se di quella squadra hai portiere o difensori */
 const ICONA_SCUDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
   '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>';   // Lucide «shield» (ISC)
+/* luce dietro le carte: un club bianco schiarirebbe il vetro sotto le scritte, quindi ardesia */
+function luceClub(c){ const h = coloreClub(c); return h === '#F4F4F4' ? '#6F8190' : h; }
 /* colore della squadra leggibile sul fondo scuro: il primo della maglia, se troppo scuro il secondo, se no il primo schiarito */
 function coloreClub(c){
   const [, c1, c2] = MAGLIE[c] || MAGLIA_NEUTRA, hex = h => /^#[0-9a-f]{6}$/i.test(h);
@@ -4620,11 +4622,11 @@ function apriGiocatore(id){
   const stato = ko ? '<div class="stato ko">'+perche(p, g[2])+'</div>'
     : '<div class="stato">'+descriviTit(t).trim()+
       (t ? '<div class="barra b-'+t.stato+'"><i style="width:'+t.perc+'%"></i></div>' : '')+'</div>';
-  const avviso = dubbio ? '<p class="qe-avviso"><i></i>In dubbio: '+dubbio+'</p>'
+  const avviso = dubbio ? '<p class="qe-avviso"><i></i>'+(frase && frase.t.startsWith('In dubbio') ? dubbio.charAt(0).toUpperCase()+dubbio.slice(1) : 'In dubbio: '+dubbio)+'</p>'
     : !ko && t && t.stato==='c' ? '<p class="qe-avviso"><i></i>In panchina nelle probabili</p>' : '';
   const mo = frase && frase.mo && (frase.cls === 'rischio' ? (!avviso && !cf) : (frase.cls !== 'pan' || !avviso)) ? '<div class="gio-motivo">'+frase.mo+'</div>' : '';
   document.getElementById('foglio-corpo').innerHTML =
-    '<div class="gio-testa" style="--ca:'+coloreClub(p.club)+'">'+maglia(p.club)+'<div><div class="gio-nome cond">'+p.nome+'</div>'+
+    '<div class="gio-testa" style="--ca:'+luceClub(p.club)+'">'+maglia(p.club)+'<div><div class="gio-nome cond">'+p.nome+'</div>'+
       '<div class="gio-sub">'+p.club+' · '+RUOLI[p.ruolo]+(mio ? '' : ' · rosa di '+p.team)+'</div></div></div>'+
     (frase ? '<div class="gio-frase'+(frase.cls ? ' '+frase.cls : '')+'">'+frase.t+'</div>'+mo : '')+
     avviso+
