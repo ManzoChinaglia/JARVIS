@@ -2446,8 +2446,8 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && /\.tat-tabs\{[^}]*border-bottom:/.test(tatCss47)
            && !/\.tat-tabs\{[^}]*border:/.test(tatCss47)
            && /\.tat-tab\{[^}]*border-radius:\s*99px/.test(tatCss47));
-  verifica('0d. tinta club decisa in alto (58% e 38%) e sfuma a zero verso le righe',
-           tatCss47.includes('58%') && tatCss47.includes('38%') && /radial-gradient/.test(tatCss47));
+  verifica('0d. tinta club decisa in alto (74% e 46%) e sfuma a zero verso le righe',
+           tatCss47.includes('74%') && tatCss47.includes('46%') && /radial-gradient/.test(tatCss47));
 
   // 0b: focus conservato sulla linguetta al tocco e al ridisegno del minuto
   ({ t, el, doc } = await avvia({ adesso: giovedi, dati: fermo47 }));
