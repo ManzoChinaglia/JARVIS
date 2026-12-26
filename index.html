@@ -756,6 +756,15 @@
   .gio-vs-g .maglia{width:28px; height:28px; flex-shrink:0;}
   .gio-vs-g b{min-width:0; white-space:normal; overflow-wrap:normal;}
   .gio-vs-k{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:600; color:var(--dim); text-align:center;}
+  /* sui telefoni stretti i cognomi lunghi restano interi */
+  @media (max-width:345px){
+    .gio-testa{gap:10px;}
+    .gio-testa .maglia{width:64px; height:64px;}
+    .gio-nome{font-size:26px;}
+    .gio-vs{gap:4px;}
+    .gio-vs-g{gap:4px; padding:2px 0; font-size:18px;}
+    .gio-vs-g .maglia{width:24px; height:24px;}
+  }
   details.calcolo{margin-top:14px; border-top:1px solid var(--line);}
   .gio-riga + details.calcolo{margin-top:0; border-top:0;}
   details.calcolo > summary{display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:6px 2px; list-style:none; cursor:pointer;
@@ -3083,18 +3092,21 @@ function motivoCampo(p, g){
   const m = avversarioClub(p.club, g[1]);
   return dico(m ? 'gioca '+(m.casa ? 'in casa' : 'fuori') : '');
 }
+/* a volte la fonte scrive solo «in dubbio»: è l'etichetta, non un motivo */
+const dubbioGenerico = d => /^\s*in dubbio\s*\.?\s*$/i.test(String(d || ''));
 function percheRischio(p, g){
   const mc = motivoCampo(p, g);
   if(!mc.stato) return '';
   if(mc.t === 'al rientro') return 'senza voto in '+andamento(p).slice(-4).filter(s=>!s.v).length+' delle ultime 4';
-  if(mc.t === 'in bilico'){
+  const dubbio = dubbioGiornata(p, g[2]), generico = mc.t === 'in dubbio' && dubbioGenerico(dubbio);
+  if(mc.t === 'in bilico' || generico){
     const t = titolarita(p, g);
-    if(!t) return '';
+    if(!t || (generico && t.stato === 's')) return '';
     if(t.stato === 'c') return 'in panchina nelle probabili';
     return Number.isFinite(t.perc) ? 'titolare '+alPerc(t.perc) : '';
   }
   if(mc.t === 'in dubbio'){
-    const d = String(dubbioGiornata(p, g[2]) || '').trim();
+    const d = String(dubbio || '').trim();
     let s = d.split(/[,.]/)[0].trim();
     if(s.length > 32){
       const m = s.match(/(?:^|\s)(?:(?:della|dello|del|di|alla|allo|al|a)(?=\s|$)|all['’])/i);
@@ -3317,7 +3329,7 @@ function vociKo(p, g){
   const voci = [];
   if(!(frase && diag && frase.t.toLowerCase() === ('fuori: '+diag).toLowerCase()))
     voci.push(['Diagnosi', diag ? pieno(diag) : vuoto('non indicata dalle fonti')]);
-  voci.push(['Rientro', p.via ? vuoto('non previsto') : p.out ? pieno(p.out, salta+(salta === 1 ? ' giornata di lega' : ' giornate di lega'))
+  voci.push(['Rientro', p.via ? vuoto('non previsto') : p.out ? pieno(p.out, salta ? salta+(salta === 1 ? ' giornata di lega' : ' giornate di lega') : '')
     : v && v.fino ? pieno('fino al '+v.fino) : vuoto('nessuna data ufficiale')]);
   if(m && !p.via) voci.push(['Salta', pieno(m.casa ? p.club+' – '+m.avv : m.avv+' – '+p.club, o ? oraBreve(o) : '')]);
   /* se non fosse fuori: il suo fantavoto atteso contro il meno forte dei titolari del suo ruolo */
@@ -4614,7 +4626,8 @@ function apriGiocatore(id){
   const stato = ko ? '<div class="stato ko">'+perche(p, g[2])+'</div>'
     : '<div class="stato">'+descriviTit(t).trim()+
       (t ? '<div class="barra b-'+t.stato+'"><i style="width:'+t.perc+'%"></i></div>' : '')+'</div>';
-  const avviso = dubbio ? '<p class="qe-avviso"><i></i>'+(frase && frase.t.startsWith('In dubbio') ? dubbio.charAt(0).toUpperCase()+dubbio.slice(1) : 'In dubbio: '+dubbio)+'</p>'
+  const inFrase = !!frase && frase.t.startsWith('In dubbio'), senzaMotivo = dubbioGenerico(dubbio);
+  const avviso = dubbio && !(senzaMotivo && inFrase) ? '<p class="qe-avviso"><i></i>'+(senzaMotivo ? 'In dubbio' : inFrase ? dubbio.charAt(0).toUpperCase()+dubbio.slice(1) : 'In dubbio: '+dubbio)+'</p>'
     : !ko && t && t.stato==='c' ? '<p class="qe-avviso"><i></i>In panchina nelle probabili</p>' : '';
   const mo = frase && frase.mo && (frase.cls === 'rischio' ? !avviso : (frase.cls !== 'pan' || !avviso)) ? '<div class="gio-motivo">'+frase.mo+'</div>' : '';
   const koVoci = ko ? vociKo(p, g) : [], rigaKo = ([k, x]) => '<div class="gio-riga"><span>'+k+'</span>'+x+'</div>';

@@ -3252,6 +3252,16 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && ![dBreve, dVirgola, dPrep, dLungaNoVirg, dPrimaPrep, dAll].some(x => /\.\.\.|…/.test(x)),
            [dBreve, dPrep, dPrimaPrep].join(' | '));
 
+  // la fonte dice solo «in dubbio»: l'etichetta non si ripete come motivo, si dice quanto è titolare o niente
+  const dGen = pr('In dubbio'), dGenT = pr('in dubbio.', { squadre: [pArt.club], titolari: { [pArt.id]: 65 } });
+  t.apriGiocatore(pArt.id);
+  const schGen = el['foglio-corpo'].innerHTML;
+  const dGenC = pr('in dubbio', { squadre: [pArt.club], panchina: { [pArt.id]: 40 } });
+  verifica('percheRischio: «in dubbio» senza diagnosi non si ripete, né in riga né nella scheda',
+           dGen === '' && dGenT === 'titolare al 65%' && dGenC === 'in panchina nelle probabili'
+           && !schGen.includes('qe-avviso') && /gio-motivo">Titolare al 65%/.test(schGen),
+           [dGen, dGenT, dGenC, schGen.includes('qe-avviso')].join(' | '));
+
   // percheRischio (in bilico): stato c con perc presente, perc finito (8, 11, 0), titolarita nulla
   t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [pArt.club], titolari: {}, panchina: { [pArt.id]: 40 } };
   const bilC = t.percheRischio ? t.percheRischio(pArt, g) : null;
@@ -3322,6 +3332,16 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            && schAltroKo.includes('<span>Salta</span>')
            && !schAltroKo.includes('Senza l\'assenza') && !schAltroKo.includes('Fuori:'));
   [altroKo.out, altroKo.motivo] = altroBk;
+
+  // rientra prima della prossima giornata di lega dopo questa, ma questa la salta: niente «0 giornate di lega»
+  const zeroBk = [altroKo.out, altroKo.motivo], indBk = t.D.prob;
+  altroKo.out = g[2].split('-').reverse().join('/'); altroKo.motivo = 'Distorsione';
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {},
+               indisponibili: { [altroKo.id]: { motivo: 'Infortunato' } } };
+  t.apriGiocatore(altroKo.id);
+  verifica('Scheda indisponibile: con zero giornate saltate resta solo la data del rientro',
+           el['foglio-corpo'].innerHTML.includes('<span>Rientro</span><b>'+altroKo.out+'</b>') && !/\b0 giornate di lega/.test(el['foglio-corpo'].innerHTML));
+  [altroKo.out, altroKo.motivo] = zeroBk; t.D.prob = indBk;
 
   // Indisponibile della squadra utente con motivo != v.motivo -> Diagnosi presente; senza diagnosi né data -> entrambi mancanti
   const mioKo = t.panchina(g)[0], mioBk = [mioKo.out, mioKo.motivo];
