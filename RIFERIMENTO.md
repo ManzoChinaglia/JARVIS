@@ -191,9 +191,9 @@ l'iPhone le riprende solo togliendo e rimettendo l'app sulla Home.
 - `index.html`: `applicaLega()` (moduli, soglie gol, fasce del modificatore, tema, nome squadra, stemma), `montaSelettoreLega()` (fascia in cima); la lega si sceglie da `?lega=` o da `localStorage` `jarvis-lega`.
 - Con la difesa a 5 il modificatore usa `treMigliori()` (3 migliori difensori).
 
-## Totali attesi delle prove (al 25/12/2026)
+## Totali attesi delle prove (al 26/12/2026)
 
-`prove/app.js` 419/419; `prove/lega.py` 47/47 sul PC (con `archivio/`), meno su un clone pulito o nella CI (saltano le
+`prove/app.js` 623/623; `prove/lega.py` 47/47 sul PC (con `archivio/`), meno su un clone pulito o nella CI (saltano le
 prove sui file veri di Leghe: non è un guasto); `prove/script.py` 163/163, `prove/modello.py` 51/51, `prove/rose.py` 33/33,
 `prove/notifiche.js` 49/49, `prove/lucchetto.js` 22/22, `prove/orari.py` 15/15, `prove/formazioni.py` 39/39,
 `prove/privacy.py` 8/8. Le fallite si vedono come `NO`.
