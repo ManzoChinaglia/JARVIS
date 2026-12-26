@@ -4,7 +4,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 
 ## Per il CEO
 <!-- le legge il cruscotto: «- quando | cosa | spiegazione», parole semplici, la più vicina per prima; una cosa fatta si toglie -->
-- Adesso | La nuova schermata Giornata | Guardare le foto e dare il sì per pubblicarla; poi provarla sul telefono.
+- Adesso | La nuova schermata Giornata | È online: provarla sul telefono e dire cosa non va.
 - 4 gennaio, dopo le partite | Dati di lega della prossima giornata | Risultati e formazioni delle due leghe.
 - Più avanti | Ritocchi grafici | Uno stemma mancante e piccoli difetti.
 
@@ -12,7 +12,7 @@ Una pagina: com'è oggi, cosa è aperto. I diari e i piani chiusi sono in `STORI
 <!-- pannello «Punti aperti»: max 3 punti, una riga ciascuno; si aggiorna a fine sessione -->
 Stato: attivo
 1. **Dati di lega della G17** (si gioca il 2-3 gennaio): risultati e formazioni di entrambe le leghe
-2. **Schermata Giornata**: finita sul PC, si pubblica col sì del CEO
+2. **Schermata Giornata**: online dal 26/12, la sta provando il CEO
 3. **Ritocchi**: una squadra della QI senza stemma, avversari senza modello, difetti grafici minori
 
 ## Ricalibrazione dei pesi (25/12/2026, chiusa)
@@ -60,7 +60,7 @@ dentro «Testa a testa»; panchina «Chi entra, e per chi». Via libera al codic
 - Il motivo decisivo si vede subito. Bastoni-Kamara e Baturina-Bernardeschi verificati: il consiglio regge, modello non toccato. Se il titolare
   non gioca entra comunque la riserva, quindi conta chi rende di più quando gioca (su 8 giornate +1,02 punti [+0,37, +1,67] a scambio, n=370).
 - Campo **approvato dal CEO il 26/12**: «si jarvis così va bene» (vale per la grafica, non per il push). Il campo è il metro delle altre schermate.
-- **Finita in locale il 26/12, non pubblicata**: Campo, Lista, Panchina («Chi entra, e per chi»), Testa a testa, scheda del giocatore, avviso
+- **Pubblicata il 26/12** (CEO: «Si pubblica, poi la provo un po' e ti faccio sapere»): Campo, Lista, Panchina («Chi entra, e per chi»), Testa a testa, scheda del giocatore, avviso
   «X salta». Criteri approvati dal CEO in `criteri/giornata-viste.md`, copioni accanto. Grafica di prima: commit `7f489f5`.
 - Come si legge: chi è a rischio ha pillola gialla e perché (`percheRischio`); l'indisponibile apre la stessa scheda degli altri (`vociKo`);
   il testo sul browser vale per ogni browser dell'iPhone (il CEO usa Chrome).
