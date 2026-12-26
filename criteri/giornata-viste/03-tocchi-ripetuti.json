@@ -1,0 +1,21 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"clicca": "Panchina"},
+  {"clicca": "Panchina"},
+  {"clicca": "Panchina"},
+  {"aspetta": 1},
+  {"cattura": "panchina-tre-volte"},
+  {"clicca": "Campo"},
+  {"clicca": "Campo"},
+  {"clicca": "Campo"},
+  {"aspetta": 1},
+  {"cattura": "campo-tre-volte"},
+  {"clicca": "4-3-3"},
+  {"clicca": "4-3-3"},
+  {"clicca": "4-3-3"},
+  {"clicca": "4-3-3"},
+  {"aspetta": 1},
+  {"cattura": "moduli-chiusi-dopo-quattro"}
+]

@@ -1,0 +1,17 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"clicca": "Panchina"},
+  {"aspetta": 1},
+  {"cattura": "panchina-alto"},
+  {"scorri": 500},
+  {"aspetta": 1},
+  {"cattura": "panchina-mezzo"},
+  {"scorri": 2000},
+  {"aspetta": 1},
+  {"cattura": "panchina-fondo"},
+  {"scorri": -3000},
+  {"aspetta": 1},
+  {"cattura": "panchina-risalita"}
+]
