@@ -215,9 +215,45 @@
   .barra-tempo.giorno i{background:linear-gradient(90deg,#C49D0E,var(--bf-stella)); box-shadow:0 0 10px rgba(252,209,22,.6);}
   .barra-tempo.ore i{background:linear-gradient(90deg,#B51F21,var(--bf-rosso)); box-shadow:0 0 12px rgba(239,43,45,.7);}
 
+  /* ---- barra delle viste e lista ---- */
+  .viste-barra{margin-top:24px;}
+  h2.viste-titolo{display:block; margin:0; text-transform:none; letter-spacing:.01em; color:var(--ink);
+                  font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800;
+                  font-size:clamp(22px,6.4vw,30px); line-height:1.05; overflow-wrap:break-word;}
+  h2.viste-titolo::before{content:none;}
+  .viste-riga{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:10px;}
+  .mod-apri{display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 6px 0 2px; border:0; background:none;
+            color:var(--ink); font-family:"Space Grotesk",sans-serif; font-weight:600; font-size:16px; line-height:1;}
+  .mod-apri svg{width:14px; height:14px; color:var(--dim); transition:transform .25s var(--molla);}
+  .mod-apri[aria-expanded="true"] svg{transform:rotate(180deg);}
+  .viste-pill{display:inline-flex; align-items:center; padding:3px; border-radius:99px;
+              background:var(--vetro-liquido); border:1px solid var(--vetro-bordo);
+              -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);
+              box-shadow:var(--vetro-luce), 0 6px 18px rgba(0,0,0,.22);}
+  .viste-pill button{min-height:44px; padding:0 11px; border:0; border-radius:99px; background:transparent;
+                     color:var(--dim); font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:13px;}
+  .viste-pill button[aria-pressed="true"]{background:rgba(255,255,255,.14); color:#fff; font-weight:600;}
+  #lista, #vista-panchina{margin:12px 0 8px;}
+  .gv-carta{padding:6px 0; overflow:hidden;}
+  .gv-rep + .gv-rep{margin-top:4px; padding-top:6px; border-top:1px solid var(--line);}
+  .gv-rep-t{padding:6px 14px 2px; font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--dim);}
+  .gv-riga{display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:11px; align-items:center;
+           width:100%; min-height:44px; padding:8px 14px; border:0; background:none; color:inherit; text-align:left;}
+  .gv-riga + .gv-riga{border-top:1px solid rgba(255,255,255,.05);}
+  .gv-riga:active{opacity:.7;}
+  .gv-riga > .maglia{width:34px; height:34px;}
+  .gv-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px;}
+  .gv-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;
+           font-weight:700; font-size:20px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:break-word;}
+  .gv-mo{display:block; max-width:100%; font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:12px; line-height:1.3;
+         color:var(--motivo); white-space:normal; overflow-wrap:break-word;}
+  .gv-st{display:inline-block; max-width:100%; margin-top:1px; padding:2px 8px; border-radius:99px; background:#FFC145; color:#1D1604;
+         font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1.3; white-space:normal; overflow-wrap:break-word;}
+  .gv-av{display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0;}
+  .gv-av .maglia{width:20px; height:20px;}
+  .gv-av b{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1; letter-spacing:.02em; color:var(--dim);}
+
   /* ---- modulo ---- */
-  .modrow{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:24px;}
-  .modrow h2{margin:0 2px;}
   /* cinque tessere di vetro: la formazione disegnata coi colori dei ruoli, il totale atteso
      (fantavoto più modificatore) e «consigliato» sul modulo che rende di più */
   .moduli{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:12px;}
@@ -1482,18 +1518,32 @@ try{ const t = sessionStorage.getItem('jarvis-tr'); if(t){ sessionStorage.remove
       <div class="barra-tempo fil" id="barra-tempo"><i id="barra-tempo-i"></i></div>
       <a class="ics" id="ics" href="#">Aggiungi le scadenze al calendario</a>
     </div>
-    <div class="modrow">
-      <h2>Undici consigliato</h2>
+    <div class="viste-barra" id="viste-barra">
+      <h2 class="viste-titolo" id="viste-titolo"></h2>
+      <div class="viste-riga">
+        <button type="button" class="mod-apri" id="mod-apri" aria-expanded="false" aria-controls="modulo"><span id="mod-etichetta">4-3-3</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="viste-pill" id="viste" role="group" aria-label="Vista">
+          <button type="button" data-vista="campo" aria-pressed="true">Campo</button>
+          <button type="button" data-vista="lista" aria-pressed="false">Lista</button>
+          <button type="button" data-vista="panchina" aria-pressed="false">Panchina</button>
+        </div>
+      </div>
     </div>
-    <div class="moduli" id="modulo"></div>
+    <div class="moduli" id="modulo" hidden></div>
     <div id="moduli-avviso"></div>
-    <div class="campo" id="campo"></div>
+    <div id="vista-campo">
+      <div class="campo" id="campo"></div>
+      <div id="testa"></div>
+    </div>
+    <div id="lista" hidden></div>
+    <div id="vista-panchina" hidden>
+      <div id="panchina"></div>
+      <div id="kobox"></div>
+    </div>
     <div id="difesa"></div>
     <div id="sfida"></div>
     <div id="ragiona"></div>
     <div id="quando"></div>
-    <div id="panchina"></div>
-    <div id="kobox"></div>
     <div class="versione" id="versione"></div>
   </section>
 
@@ -2007,8 +2057,10 @@ function renderGiornata(){
   document.getElementById('cd').classList.toggle('urgente', ms>0 && ms<86400000);
 
   const sa = g[1], iso = g[2];
+  renderBarra(g);
   renderModuli(g);
   disegnaCampo(g);
+  renderLista(g);
   renderDifesa(g);
   renderSfida(g);
   renderRagiona(g);
@@ -2027,8 +2079,8 @@ const conModificatore = mod => MODULI[mod] && MODULI[mod].D >= 4;
 /* per i conti che non simulano il modificatore (il migliore a posteriori, il mercato) solo
    la difesa a quattro: senza il modificatore la difesa a tre sembrerebbe sempre meglio */
 const MODULI_4 = Object.keys(MODULI).filter(conModificatore);   // con la difesa a 4 o più (come dice Leghe: «almeno 4 difensori»)
-let modulo = '4-3-3';
-let campoDisegnato = '';
+let modulo = '4-3-3', vistaGiornata = 'campo', moduliAperti = false;
+let campoDisegnato = '', titoloDisegnato = null, etichettaDisegnata = null, avvisoModuliDisegnato = null, listaDisegnata = null, panchinaDisegnata = null;
 
 /* probabili della giornata: percentuale media delle quattro redazioni.
    null se per quella squadra e quella giornata non sono ancora uscite. */
@@ -2588,6 +2640,70 @@ function disegnoModulo(q){
   return '<svg viewBox="0 0 30 24" aria-hidden="true"><rect x=".5" y=".5" width="29" height="23" rx="3" fill="none" stroke="rgba(255,255,255,.18)"/>'+
     fila(1, 21.3, COLORI_RUOLO.P)+fila(q.D, 17, COLORI_RUOLO.D)+fila(q.C, 11.5, COLORI_RUOLO.C)+fila(q.A, 6, COLORI_RUOLO.A)+'</svg>';
 }
+const NUM_PAROLE = ['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici'];
+const REPARTI_VISTA = [['P','Porta'],['D','Difesa'],['C','Centrocampo'],['A','Attacco']];
+function titoloUndici(g){
+  const u = undici(g), tutti = [].concat(u.P, u.D, u.C, u.A);
+  if(!tutti.length) return 'Zero sicuri';
+  if(tutti.every(p=>finalePartita(p.club, g[1]))) return 'Giornata finita';
+  const r = tutti.filter(p=>motivoCampo(p, g).stato).length, s = tutti.length - r;
+  const sn = NUM_PAROLE[s] || String(s), rn = NUM_PAROLE[r] || String(r);
+  const sx = s === 1 ? 'Uno sicuro' : sn.charAt(0).toUpperCase() + sn.slice(1) + ' sicuri';
+  return r ? sx + ', ' + rn + ' da guardare' : sx;
+}
+function applicaVista(rimisura){
+  const vc = document.getElementById('vista-campo'), vl = document.getElementById('lista'), vp = document.getElementById('vista-panchina');
+  if(vc) vc.hidden = vistaGiornata !== 'campo';
+  if(vl) vl.hidden = vistaGiornata !== 'lista';
+  if(vp) vp.hidden = vistaGiornata !== 'panchina';
+  document.querySelectorAll('#viste button').forEach(b=>{
+    if(b.setAttribute) b.setAttribute('aria-pressed', String(b.dataset.vista === vistaGiornata));
+  });
+  if(rimisura && vistaGiornata === 'campo') pareggiaTarghe();
+}
+function scegliVista(v){
+  if(!['campo','lista','panchina'].includes(v) || v === vistaGiornata) return;
+  vistaGiornata = v;
+  applicaVista(true);
+}
+function applicaModuliAperti(){
+  const box = document.getElementById('modulo'), btn = document.getElementById('mod-apri');
+  if(box) box.hidden = !moduliAperti;
+  if(btn && btn.setAttribute) btn.setAttribute('aria-expanded', String(moduliAperti));
+}
+function toggleModuli(){
+  moduliAperti = !moduliAperti;
+  applicaModuliAperti();
+}
+function renderBarra(g){
+  const titolo = titoloUndici(g), elT = document.getElementById('viste-titolo');
+  if(elT && titolo !== titoloDisegnato){ titoloDisegnato = titolo; elT.textContent = titolo; }
+  const elM = document.getElementById('mod-etichetta');
+  if(elM && modulo !== etichettaDisegnata){ etichettaDisegnata = modulo; elM.textContent = modulo; }
+  applicaModuliAperti();
+  applicaVista(false);
+}
+function rigaVista(p, g, destra){
+  const m = avversarioClub(p.club, g[1]), {t, stato} = motivoCampo(p, g), chi = cognome(p);
+  const av = m ? '<span class="gv-av">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b></span>' : '';
+  return '<button type="button" class="gv-riga" data-id="'+p.id+'">'+
+    maglia(p.club)+
+    '<span class="gv-chi"><b class="gv-nome">'+chi+'</b>'+
+      (t ? '<span class="'+(stato ? 'gv-st' : 'gv-mo')+'">'+t+'</span>' : '')+
+    '</span>'+
+    (destra !== undefined ? destra : av)+
+  '</button>';
+}
+function renderLista(g){
+  const box = document.getElementById('lista');
+  if(!box) return;
+  const u = undici(g);
+  const rep = REPARTI_VISTA.filter(([r])=>u[r] && u[r].length).map(([r, nome])=>
+    '<div class="gv-rep"><div class="gv-rep-t">'+nome+'</div>'+u[r].map(p=>rigaVista(p, g)).join('')+'</div>'
+  ).join('');
+  const html = '<div class="carta gv-carta">'+(rep || '<div class="vuoto">Nessun titolare disponibile.</div>')+'</div>';
+  if(html !== listaDisegnata){ listaDisegnata = html; box.innerHTML = html; }
+}
 let moduliDisegnati = '';
 function renderModuli(g){
   const box = document.getElementById('modulo');
@@ -2601,7 +2717,8 @@ function renderModuli(g){
   }).join('');
   if(html !== moduliDisegnati){ moduliDisegnati = html; box.innerHTML = html; }
   const avviso = avvisoModuli(g) || avvisoPortiere(g);
-  document.getElementById('moduli-avviso').innerHTML = avviso ? '<p class="qe-avviso"><i></i>'+avviso+'</p>' : '';
+  const avvisoHtml = avviso ? '<p class="qe-avviso"><i></i>'+avviso+'</p>' : '';
+  if(avvisoHtml !== avvisoModuliDisegnato){ avvisoModuliDisegnato = avvisoHtml; document.getElementById('moduli-avviso').innerHTML = avvisoHtml; }
 }
 /* Il banner del modificatore difesa (decisione dell'utente del 17/10/2026): resta solo quello,
    non si tocca, si aggiorna da solo a ogni cambio di modulo. Senza voti misurati non c'è:
@@ -2646,8 +2763,8 @@ function disegnaCampo(g){
   if(html !== campoDisegnato){
     campoDisegnato = html; campo.innerHTML = html;
     campo.classList.toggle('cinque', Object.values(q).includes(5));
-    pareggiaTarghe();
-    if(document.fonts) document.fonts.ready.then(pareggiaTarghe);     // coi caratteri veri le misure cambiano
+    if(vistaGiornata === 'campo') pareggiaTarghe();
+    if(document.fonts) document.fonts.ready.then(()=>{ if(vistaGiornata === 'campo') pareggiaTarghe(); });     // coi caratteri veri le misure cambiano
   }
   const firma = [].concat(u.P,u.D,u.C,u.A).map(p=>p.id).join(',');
   if(campo.dataset.firma !== firma){
@@ -2657,12 +2774,13 @@ function disegnaCampo(g){
   }
 
   const banco = panchina(g);
-  document.getElementById('panchina').innerHTML = !banco.length ? '' :
+  const panHtml = !banco.length ? '' :
     '<h2>Panchina, in quest\'ordine</h2>'+['P','D','C','A'].map(r=>{
       const l = banco.filter(p=>p.ruolo===r);
       return !l.length ? '' : '<div class="pb-reparto"><div class="pb-testa"><span class="pb-sigla ruolo-'+r+'">'+r+'</span>'+PLURALI[r]+'</div>'+
         l.map((p, k)=>rigaPanchina(p, g, k + 1)).join('')+'</div>';
     }).join('');
+  if(panHtml !== panchinaDisegnata){ panchinaDisegnata = panHtml; document.getElementById('panchina').innerHTML = panHtml; }
 
   /* uno solo sta nella pagina; con due o più una riga che apre la sovraimpressione. Si ridisegna
      solo se cambia: un dettaglio aperto non si richiude all'aggiornamento del minuto */
@@ -3487,9 +3605,10 @@ function oraBreve(d){
    Rifatta il 17/09/2026 (scelta dell'utente): stesse informazioni, a colpo d'occhio. Niente
    riquadro della scadenza (tolto lo stesso giorno): è già la prima cosa in cima alla Giornata */
 const COLORI_GIORNI = {lun:'#8FB8FF', mar:'#FF9FB2', mer:'#9FE07A', gio:'#F7A072', ven:'#F2B35B', sab:'#5FD3C0', dom:'#B79CFF'};
+let quandoDisegnato = null;
 function renderQuando(g){
   const box = document.getElementById('quando'), o = orario(g);
-  if(!o || !o.partite){ box.innerHTML = ''; return; }
+  if(!o || !o.partite){ if(quandoDisegnato !== ''){ quandoDisegnato = ''; box.innerHTML = ''; } return; }
   const u = undici(g), scelti = new Set([].concat(u.P,u.D,u.C,u.A).map(p=>p.id));
   const disp = mia.filter(p=>disponibile(p, g[2])), ora = oggi().getTime();
   let giorno = '', partite = '';
@@ -3512,8 +3631,9 @@ function renderQuando(g){
       '<em>'+(inCampo ? inCampo+' in campo' : 'solo panchina')+'</em></div>'+esitiQuando(casa, fuori, miei, g[1], passata ? (fin ? [gc, gf] : []) : null)+'</div>';
   });
   const senzaQuote = !(D.quote && D.quote[String(g[1])]);
-  box.innerHTML = !partite ? '' : '<h2>Quando giocano i tuoi</h2>'+
+  const qHtml = !partite ? '' : '<h2>Quando giocano i tuoi</h2>'+
     (senzaQuote ? '<p class="qe-avviso"><i></i>Quote della giornata non ancora uscite: gli esiti 1X2 arrivano appena escono.</p>' : '')+partite;
+  if(qHtml !== quandoDisegnato){ quandoDisegnato = qHtml; box.innerHTML = qHtml; }
 }
 /* esiti della partita sotto i tuoi (26/10/2026, scelta dell'utente: «Duello», mockup esiti-1 B2):
    vittoria delle due squadre ai lati e pareggio al centro, barra nei colori delle squadre,
@@ -4694,6 +4814,11 @@ document.getElementById('modulo').onclick = ev=>{
   const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
   if(b) scegliModulo(b.dataset.m);
 };
+document.getElementById('mod-apri').onclick = toggleModuli;
+document.getElementById('viste').onclick = ev=>{
+  const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+  if(b && b.dataset.vista) scegliVista(b.dataset.vista);
+};
 
 /* ---------- avvio ---------- */
 function via(){                    // la schermata d'apertura sfuma e poi sparisce
@@ -4746,7 +4871,7 @@ function toccaGiocatore(ev){
   const testa = t ? t.closest('[data-apri]') : null;          // i dettagli di un indisponibile, aperti e chiusi
   if(testa) testa.parentNode.classList.toggle('aperta');
 }
-['campo','sfida','quando','panchina','kobox','rosa'].forEach(id=>{ document.getElementById(id).onclick = toccaGiocatore; });
+['campo','lista','sfida','quando','panchina','kobox','rosa'].forEach(id=>{ document.getElementById(id).onclick = toccaGiocatore; });
 document.getElementById('sovra-corpo').onclick = toccaGiocatore;
 /* com'è andata e mercato: nella pagina una riga, che apre la sovraimpressione */
 document.getElementById('comeandata').onclick = apriComeAndata;
@@ -4804,7 +4929,7 @@ if(typeof window.addEventListener==='function'){
   let x0 = null, y0 = 0;
   document.querySelector('main').addEventListener('touchstart', e=>{
     const t = e.touches[0];
-    x0 = t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.campo, input, textarea, .moduli, .lega-box') ? t.clientX : null;
+    x0 = t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.campo, input, textarea, .moduli, .lega-box, .viste-barra') ? t.clientX : null;
     y0 = t.clientY;
   }, {passive:true});
   document.querySelector('main').addEventListener('touchend', e=>{
