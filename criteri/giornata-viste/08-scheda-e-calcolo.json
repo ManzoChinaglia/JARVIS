@@ -1,0 +1,22 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"clicca": "Lista"},
+  {"aspetta": 1},
+  {"cattura": "lista-prima-della-scheda"},
+  {"punto": [150, 585]},
+  {"aspetta": 1},
+  {"cattura": "scheda-aperta"},
+  {"scorri": 600},
+  {"aspetta": 1},
+  {"cattura": "scheda-fondo-chiuso"},
+  {"clicca": "Come l'ha calcolato"},
+  {"aspetta": 1},
+  {"scorri": 600},
+  {"cattura": "scheda-calcolo-aperto"},
+  {"scorri": -2000},
+  {"clicca": "Chiudi"},
+  {"aspetta": 1},
+  {"cattura": "lista-dopo-chiusura"}
+]

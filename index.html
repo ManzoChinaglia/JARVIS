@@ -144,7 +144,7 @@
   section{display:none;}
   section.on{display:block;}
   /* cambiando scheda i blocchi salgono uno dopo l'altro */
-  section.on > *{animation:sale .55s var(--morbida) both;}
+  section.on > *{animation:sale .55s var(--morbida) backwards;}
   section.on > :nth-child(2){animation-delay:.05s;} section.on > :nth-child(3){animation-delay:.1s;}
   section.on > :nth-child(4){animation-delay:.15s;} section.on > :nth-child(5){animation-delay:.2s;}
   section.on > :nth-child(n+6){animation-delay:.25s;}
@@ -215,9 +215,177 @@
   .barra-tempo.giorno i{background:linear-gradient(90deg,#C49D0E,var(--bf-stella)); box-shadow:0 0 10px rgba(252,209,22,.6);}
   .barra-tempo.ore i{background:linear-gradient(90deg,#B51F21,var(--bf-rosso)); box-shadow:0 0 12px rgba(239,43,45,.7);}
 
+  /* ---- avviso titolare salta ---- */
+  #avviso-salta:empty{display:none;}
+  #avviso-salta{margin:12px 0 6px;}
+  .salta-carta{overflow:hidden;
+               background:radial-gradient(52% 130% at 14% 50%, color-mix(in srgb,var(--ca,transparent) 46%,transparent) 0%, transparent 100%),
+                          radial-gradient(52% 130% at 86% 50%, color-mix(in srgb,var(--cb,transparent) 36%,transparent) 0%, transparent 100%),
+                          var(--vetro-liquido);}
+  .salta-riga{display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:center; width:100%; min-height:44px;
+              padding:12px 14px; border:0; background:none; color:inherit; text-align:left;}
+  .salta-riga + .salta-riga{border-top:1px solid var(--line);}
+  .salta-riga:active{opacity:.75;}
+  .salta-maglie{display:inline-flex; align-items:center; gap:6px; flex-shrink:0;}
+  .salta-esce{width:28px; height:28px; opacity:.7;}
+  .salta-esce .maglia{width:28px; height:28px;}
+  .salta-freccia{font-family:"Space Grotesk",sans-serif; font-size:15px; font-weight:700; color:rgba(241,243,239,.85);}
+  .salta-entra{width:44px; height:44px;}
+  .salta-entra .maglia{width:44px; height:44px;}
+  .salta-riga.solo .salta-esce{width:38px; height:38px; opacity:1;}
+  .salta-riga.solo .salta-esce .maglia{width:38px; height:38px;}
+  .salta-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px;}
+  .salta-tit{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;
+             font-weight:800; font-size:24px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:normal;
+             text-wrap:balance; text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  .salta-mo{display:block; max-width:100%; font-family:"Space Grotesk",sans-serif; font-size:12.5px; line-height:1.35;
+            color:rgba(241,243,239,.88); white-space:normal; overflow-wrap:break-word; text-wrap:pretty; text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  @media (max-width:340px){
+    .salta-riga{gap:10px; padding:11px 12px;}
+    .salta-entra{width:38px; height:38px;}
+    .salta-entra .maglia{width:38px; height:38px;}
+    .salta-tit{font-size:21px;}
+  }
+
+  /* ---- barra delle viste e lista ---- */
+  .viste-barra{margin-top:24px;}
+  #testa > h2, h2.viste-titolo{display:block; margin:0; text-transform:none; letter-spacing:.01em; color:var(--ink);
+                  font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800;
+                  font-size:clamp(20px,6vw,30px); line-height:1.05; min-height:1.05em; overflow-wrap:break-word; text-wrap:balance;}
+  #testa > h2::before, h2.viste-titolo::before{content:none;}
+  #testa > h2{margin:26px 2px 10px;}
+  .viste-riga{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:10px;}
+  .mod-apri{display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 6px 0 2px; border:0; background:none;
+            color:var(--ink); font-family:"Space Grotesk",sans-serif; font-weight:600; font-size:16px; line-height:1;}
+  .mod-apri svg{width:14px; height:14px; color:var(--dim); transition:transform .25s var(--molla);}
+  .mod-apri[aria-expanded="true"] svg{transform:rotate(180deg);}
+  .viste-pill{position:relative; isolation:isolate; display:inline-flex; align-items:center;}
+  .viste-pill::before{content:''; position:absolute; inset:3px 0; z-index:-1; pointer-events:none; border-radius:99px;
+                      background:var(--vetro-liquido); border:1px solid var(--vetro-bordo);
+                      -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);
+                      box-shadow:var(--vetro-luce), 0 6px 18px rgba(0,0,0,.22);}
+  .viste-pill button{position:relative; isolation:isolate; min-height:44px; padding:0 11px; border:0; border-radius:99px; background:transparent;
+                     color:var(--dim); font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:13px;}
+  .viste-pill button[aria-pressed="true"]{color:#fff; font-weight:600;}
+  .viste-pill button[aria-pressed="true"]::before{content:''; position:absolute; inset:6px 3px; z-index:-1; pointer-events:none;
+                                                  border-radius:99px; background:rgba(255,255,255,.14);}
+  #lista, #vista-panchina{margin:12px 0 8px;}
+  #panchina{overflow-anchor:none;}
+  .gv-carta{padding:6px 0; overflow:hidden;}
+  .gv-rep + .gv-rep{margin-top:4px; padding-top:6px; border-top:1px solid var(--line);}
+  .gv-rep-t{padding:6px 14px 2px; font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--dim);}
+  .gv-riga{display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:11px; align-items:center;
+           width:100%; min-height:44px; padding:8px 14px; border:0; background:none; color:inherit; text-align:left;}
+  .gv-riga.con-ord{grid-template-columns:20px 34px minmax(0,1fr) auto; gap:8px;}
+  .gv-ord{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:15px; line-height:1; color:var(--dim); text-align:center;}
+  .gv-riga + .gv-riga{border-top:1px solid rgba(255,255,255,.05);}
+  .gv-riga:active{opacity:.7;}
+  .gv-riga > .maglia{width:34px; height:34px;}
+  .gv-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px;}
+  .gv-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;
+           font-weight:700; font-size:20px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:break-word;}
+  .gv-mo{display:block; max-width:100%; font-family:"Space Grotesk",sans-serif; font-weight:500; font-size:12px; line-height:1.3;
+         color:var(--motivo); white-space:normal; overflow-wrap:break-word;}
+  .gv-st{display:inline-block; max-width:100%; padding:2px 8px; border-radius:99px; background:#FFC145; color:#1D1604;
+         font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1.3; white-space:normal; overflow-wrap:break-word;}
+  .gv-st.ok{background:var(--verde); color:#071A0F;}
+  .gv-st-riga{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; max-width:100%; min-width:0;}
+  .gv-pq{min-width:0;}
+  .gv-av{display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0;}
+  .gv-av .maglia{width:20px; height:20px;}
+  .gv-av b{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1; letter-spacing:.02em; color:var(--dim);}
+  .pc-carte{display:flex; flex-direction:column; gap:10px; margin-bottom:12px;}
+  .pc-carta{display:grid; grid-template-columns:minmax(0,1.45fr) auto minmax(0,1fr); gap:8px; align-items:center; padding:10px 12px;
+            background:radial-gradient(52% 130% at 14% 50%, color-mix(in srgb,var(--ca,transparent) 48%,transparent) 0%, transparent 100%), var(--vetro-liquido);}
+  .pc-entra{display:grid; grid-template-columns:38px minmax(0,1fr); gap:9px; align-items:center; min-width:0; min-height:44px; padding:2px 0; border:0; background:none; color:inherit; text-align:left;}
+  .pc-entra:active, .pc-tit:active, .pc-mini:active{opacity:.7;}
+  .pc-entra .maglia{width:38px; height:38px;}
+  .pc-chi{min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px;}
+  .pc-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.05; color:var(--ink); white-space:normal; overflow-wrap:normal; text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  .pc-carta .gv-mo{color:#CBE6F6; text-shadow:0 1px 2px rgba(0,0,0,.6);}
+  .pc-per{font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:500; color:rgba(241,243,239,.82); text-align:center;}
+  .pc-titolari{min-width:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 8px;}
+  .pc-tit{display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:44px; max-width:100%; min-height:44px; padding:2px; border:0; background:none; text-align:center;}
+  .pc-tit .maglia, .pc-mini .maglia{width:24px; height:24px;}
+  .pc-tit-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:16px; line-height:1.05; color:#FFC145; white-space:normal; overflow-wrap:break-word;}
+  .pc-gruppo{min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .pc-maglie{display:inline-flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px;}
+  .pc-mini{display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0; border:0; background:none;}
+  .pc-tutti{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:700; line-height:1.2; color:#FFC145; text-align:center;}
+  @media (max-width:340px){
+    .pc-carta{grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr); gap:4px; padding:10px 8px;}
+    .pc-entra{grid-template-columns:34px minmax(0,1fr); gap:7px;}
+    .pc-entra .maglia{width:34px; height:34px;}
+    .pc-nome{font-size:17px;}
+    .pc-titolari{gap:4px 2px;}
+    .pc-tit-nome{font-size:14.5px;}
+  }
+  .gv-riga.pc-fuori .maglia{opacity:.52;}
+  .gv-riga.pc-fuori .gv-nome, .gv-riga.pc-fuori .gv-mo{color:var(--dim);}
+
+  /* ---- testa a testa ---- */
+  #testa{margin:0; overflow-anchor:none;}
+  .tat-carta{padding:16px 14px; overflow-anchor:none;
+             background:radial-gradient(62% 145px at 22% 55px, color-mix(in srgb,var(--ca,transparent) 74%,transparent) 0%, transparent 100%),
+                        radial-gradient(56% 130px at 78% 55px, color-mix(in srgb,var(--cb,transparent) 46%,transparent) 0%, transparent 100%),
+                        var(--vetro-liquido);}
+  .tat-carta:has(.tat-tabs){background:radial-gradient(62% 145px at 22% 105px, color-mix(in srgb,var(--ca,transparent) 74%,transparent) 0%, transparent 100%),
+                                       radial-gradient(56% 130px at 78% 105px, color-mix(in srgb,var(--cb,transparent) 46%,transparent) 0%, transparent 100%),
+                                       var(--vetro-liquido);}
+  .tat-tabs{display:flex; gap:4px; margin-bottom:14px; padding:0 0 8px; border-bottom:1px solid var(--line);
+            overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; touch-action:pan-x;}
+  .tat-tabs::-webkit-scrollbar{display:none;}
+  .tat-tab{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 8px;
+           border-radius:99px; border:1px solid transparent; background:transparent; color:rgba(241,243,239,.78);
+           font-family:"Space Grotesk",sans-serif; font-weight:600; font-size:12.5px; white-space:nowrap;}
+  .tat-tab[aria-selected="true"]{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.22); color:#fff;}
+  .tat-tab .maglia{width:18px; height:18px; flex-shrink:0;}
+  @media (max-width:345px){
+    .tat-tabs{margin:0 -8px 14px; gap:0;}
+    .tat-tab{padding:0 6px;}
+    .tat-tab .maglia{width:16px; height:16px;}
+  }
+  .tat-duello{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; margin-bottom:14px;}
+  .tat-gioc{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; min-height:44px; padding:4px;
+            border:0; background:none; color:inherit; text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.5);}
+  .tat-gioc:active{opacity:.75;}
+  .tat-maglia{display:flex; align-items:center; justify-content:center; height:78px;}
+  .tat-sx .tat-maglia .maglia{width:78px; height:78px;}
+  .tat-dx .tat-maglia .maglia{width:56px; height:56px; opacity:.72;}
+  .tat-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;
+            font-weight:800; font-size:24px; line-height:1.05; color:#fff; white-space:normal; overflow-wrap:break-word;}
+  .tat-dx .tat-nome{color:rgba(241,243,239,.88);}
+  .tat-stato{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:600; line-height:1.2; color:var(--dim);}
+  .tat-sx .tat-stato{color:var(--verde);}
+  .tat-verdetto{margin:0 2px 12px; text-align:center;}
+  .tat-titolo{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:24px; line-height:1.08; color:#fff; overflow-wrap:break-word; text-wrap:balance;}
+  .tat-testo{margin:4px 0 0; font-family:"Space Grotesk",sans-serif; font-size:13.5px; line-height:1.42; color:var(--ink); overflow-wrap:break-word; text-wrap:pretty;}
+  .tat-righe{display:flex; flex-direction:column;}
+  .tat-riga{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center;
+            padding:9px 8px; border-top:1px solid var(--line);}
+  .tat-riga:first-child{border-top-color:transparent;}
+  .tat-riga.tat-dec{background:rgba(255,255,255,.07); border-radius:10px;}
+  .tat-dec + .tat-riga{border-top-color:transparent;}
+  .tat-k{font-family:"Space Grotesk",sans-serif; font-size:11.5px; font-weight:500; color:var(--dim); text-align:center; white-space:nowrap;}
+  .tat-val{min-width:0; display:flex; align-items:center; justify-content:center; text-align:center;
+           font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:600; font-size:18px; line-height:1.15;
+           color:var(--ink); white-space:normal; overflow-wrap:break-word;}
+  .tat-val.tat-meglio{color:#fff; font-weight:800;}
+  .tat-val.tat-meno{color:rgba(241,243,239,.72); font-weight:700;}
+  .tat-val.tat-rischio{font-family:"Space Grotesk",sans-serif; font-size:12.5px; font-weight:700; color:#FFC145;}
+  .tat-club{display:inline-flex; align-items:center; justify-content:center; gap:5px; max-width:100%; min-width:0;
+            font-family:"Space Grotesk",sans-serif; font-size:12.5px; line-height:1.2;}
+  .tat-club .maglia{width:16px; height:16px; flex-shrink:0;}
+  .tat-club span{min-width:0; white-space:normal; overflow-wrap:break-word;}
+  .tat-bars{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; align-items:end; width:100%; max-width:96px;}
+  .tat-bar{display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0;}
+  .tat-bar b{font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:600; line-height:1; color:var(--ink);}
+  .tat-bar.sv b{color:var(--dim); font-weight:500;}
+  .tat-bar i{display:block; width:100%; max-width:18px; border-radius:2px; background:rgba(241,243,239,.45);}
+  .tat-bar.ok i{background:var(--verde);}
+  .tat-bar.sv i{height:3px; background:rgba(255,255,255,.22);}
+
   /* ---- modulo ---- */
-  .modrow{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:24px;}
-  .modrow h2{margin:0 2px;}
   /* cinque tessere di vetro: la formazione disegnata coi colori dei ruoli, il totale atteso
      (fantavoto più modificatore) e «consigliato» sul modulo che rende di più */
   .moduli{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:12px;}
@@ -378,29 +546,6 @@
   .qe-avviso{display:flex; gap:8px; align-items:center; margin:0 0 10px; padding:9px 12px; border-radius:14px; font-size:12.5px; line-height:1.4; color:var(--ink);
              background:rgba(12,14,13,.72); border:1px solid var(--vetro-bordo); -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);}
   .qe-avviso i{flex:none; width:7px; height:7px; border-radius:50%; background:var(--oro);}
-  /* «Non disponibili» (17/09/2026, scelta dell'utente): il motivo sempre in vista, i dettagli si
-     aprono toccando; titolo di ogni voce piccolo in oro, l'informazione chiara sotto */
-  .ko-carta{margin-bottom:8px; border-radius:20px; overflow:hidden; background:var(--vetro-liquido);
-            border:1px solid rgba(255,122,122,.3); -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);
-            box-shadow:var(--vetro-luce), 0 10px 26px rgba(0,0,0,.28);}
-  .ko-testa{display:grid; grid-template-columns:34px 1fr auto; gap:10px; align-items:center; padding:12px 14px; cursor:pointer;}
-  .ko-testa .maglia{width:34px; height:34px; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));}
-  .ko-chi{min-width:0;}
-  .ko-chi b{display:block; font-size:15px; font-weight:600;}
-  .ko-chi small{font-size:11.5px; font-weight:400; color:var(--dim);}
-  .ko-chi span{display:block; margin-top:2px; font-size:13px; font-weight:500; color:#FF8A8A;}
-  .ko-freccia{font-style:normal; font-size:18px; color:var(--dim); transition:transform .2s;}
-  .ko-carta.aperta .ko-freccia{transform:rotate(90deg);}
-  .ko-dett{display:none; padding:4px 14px 12px; border-top:1px solid rgba(255,255,255,.08);}
-  .ko-carta.aperta .ko-dett{display:block;}
-  .ko-voce{padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06);}
-  .ko-voce span{display:block; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--oro); opacity:.9;}
-  .ko-voce b{display:block; margin-top:1px; font-size:14px; font-weight:400; line-height:1.35; color:var(--ink);}
-  .ko-voce b i{font-style:normal; color:var(--dim);}
-  .ko-voce b.vuoto{color:var(--dim);}
-  .ko-scheda{margin-top:10px; padding:8px 12px; border-radius:12px; font:inherit; font-size:13px; color:var(--oro-chiaro);
-             background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); cursor:pointer;}
-  .ko-conta{font-size:22px; color:#FF8A8A;}
 
   /* ---- apertura: come l'immagine d'avvio dell'iPhone, poi sfuma ---- */
   .avvio{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
@@ -545,8 +690,8 @@
           transform:translateY(105%); visibility:hidden;
           transition:transform .45s var(--morbida), visibility 0s linear .45s;}
   .foglio.aperto{transform:none; visibility:visible; transition:transform .5s var(--morbida), visibility 0s;}
-  .maniglia{width:40px; height:5px; margin:0 auto 12px; border-radius:3px; background:rgba(255,255,255,.22);}
-  .foglio-testa{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .maniglia{position:relative; z-index:2; width:40px; height:5px; margin:0 auto 12px; border-radius:3px; background:rgba(255,255,255,.22);}
+  .foglio-testa{position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
   .foglio-testa h2{margin:0; font-family:"Barlow Condensed",sans-serif; font-size:26px; font-weight:700;
                    letter-spacing:.01em; text-transform:none; color:var(--ink);}
   .chiudi{width:34px; height:34px; flex-shrink:0; padding:0; border:0; border-radius:50%;
@@ -586,24 +731,70 @@
   #push-codice .nota-avvisi{margin-top:10px;}
   .collegamento{padding:0; border:0; background:none; font-size:inherit; color:var(--oro-chiaro); text-decoration:underline;}
   /* scheda del giocatore */
-  .gio-testa{display:flex; align-items:center; gap:14px; margin:0 0 16px;}
+  .gio-testa{position:relative; z-index:1; display:flex; align-items:center; gap:14px; margin:-30px 0 12px; padding-right:48px;}
+  .gio-testa::before{content:''; position:absolute; left:-16px; top:-43px; width:220px; height:220px; z-index:-1; pointer-events:none;
+                     background:radial-gradient(circle at 26% 30%, color-mix(in srgb,var(--ca,transparent) 50%,transparent) 0%, transparent 70%);}
+  .gio-testa > div{min-width:0; flex:1;}
   .gio-testa .maglia{width:76px; height:76px; flex-shrink:0; filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));}
   .foglio.aperto .gio-testa .maglia{animation:salta .6s var(--molla);}
-  .gio-nome{font-size:30px; font-weight:700; line-height:1;}
-  .gio-sub{font-size:13px; color:var(--dim); margin-top:5px;}
-  .tessere{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;}
+  .gio-nome{font-size:30px; font-weight:700; line-height:1; color:#fff; overflow-wrap:break-word; text-shadow:0 1px 2px rgba(0,0,0,.5);}
+  .gio-sub{font-size:13px; color:rgba(241,243,239,.82); margin-top:5px; text-shadow:0 1px 2px rgba(0,0,0,.5);}
+  .gio-frase{margin:0 0 12px; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:26px; line-height:1.08; color:var(--ink); text-wrap:balance;}
+  .gio-frase:has(+ .gio-motivo), .gio-frase:has(+ .qe-avviso){margin-bottom:3px;}
+  .gio-frase.ok{color:var(--verde);}
+  .gio-frase.rischio{color:#FFC145;}
+  .gio-frase.ko{color:var(--rosso);}
+  .gio-frase.entra{color:var(--oro-chiaro);}
+  .gio-frase.pan{color:var(--dim);}
+  .gio-motivo{margin:0 0 12px; font-family:"Space Grotesk",sans-serif; font-size:14px; font-weight:500; line-height:1.35; color:var(--motivo);}
+  .gio-conf{margin:4px 0 16px; padding:12px 0 4px; border-top:1px solid var(--line);}
+  .gio-vs{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; margin-bottom:10px;}
+  .gio-vs-g{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:44px; padding:2px 4px; border:0; background:none; color:rgba(241,243,239,.72);
+            font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.05; text-align:center;}
+  .gio-vs-g[aria-current="true"]{color:#fff;}
+  .gio-vs-g:active{opacity:.75;}
+  .gio-vs-g .maglia{width:28px; height:28px; flex-shrink:0;}
+  .gio-vs-g b{min-width:0; white-space:normal; overflow-wrap:normal;}
+  .gio-vs-k{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:600; color:var(--dim); text-align:center;}
+  /* sui telefoni stretti i cognomi lunghi restano interi */
+  @media (max-width:345px){
+    .gio-testa{gap:10px;}
+    .gio-testa .maglia{width:64px; height:64px;}
+    .gio-nome{font-size:26px;}
+    .gio-vs{gap:4px;}
+    .gio-vs-g{gap:4px; padding:2px 0; font-size:18px;}
+    .gio-vs-g .maglia{width:24px; height:24px;}
+  }
+  details.calcolo{margin-top:14px; border-top:1px solid var(--line);}
+  .gio-riga + details.calcolo{margin-top:0; border-top:0;}
+  details.calcolo > summary{display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:6px 2px; list-style:none; cursor:pointer;
+                            font-family:"Space Grotesk",sans-serif; font-size:14px; font-weight:600; color:var(--ink);}
+  details.calcolo > summary::-webkit-details-marker{display:none;}
+  details.calcolo > summary::after{content:'›'; font-size:20px; color:var(--dim); transition:transform .2s;}
+  details.calcolo[open] > summary::after{transform:rotate(90deg);}
+  .calcolo .ga{margin:8px 0 4px; padding:12px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; box-shadow:none;
+               -webkit-backdrop-filter:none; backdrop-filter:none;}
+  #foglio .qe-avviso{display:block; margin:0 0 12px; padding:0; border:0; border-radius:0; background:none;
+                     -webkit-backdrop-filter:none; backdrop-filter:none;
+                     font-family:"Space Grotesk",sans-serif; font-size:14px; line-height:1.35; color:var(--ink);}
+  #foglio .qe-avviso i{display:none;}
+  .gio-sez{margin:4px 0 10px; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:20px; line-height:1.1; color:#fff;}
+  .tessere{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 8px; margin-bottom:14px;}
   .cartellino{display:inline-block; width:9px; height:12px; margin:0 5px 0 10px; border-radius:2px; vertical-align:-1px;}
   .cartellino.giallo{background:#F5C518;} .cartellino.rosso{background:var(--bf-rosso);}
   .gio-fonte{margin:14px 2px 0; font-size:11px; color:var(--dim);}
-  .tessera{padding:10px 4px 9px; border-radius:14px; text-align:center; background:rgba(255,255,255,.05); border:1px solid var(--bordo);}
-  .tessera b{display:block; font-size:23px; font-weight:700; color:var(--oro-chiaro);}
-  .tessera span{font-size:10.5px; color:var(--dim);}
+  .tessera{padding:2px 4px; text-align:center;}
+  .tessera b{display:block; font-size:26px; font-weight:800; line-height:1.05; color:#fff;}
+  .tessera span{display:block; margin-top:3px; font-size:11px; color:var(--dim);}
+  #foglio .andamento{margin:14px 0 6px; padding:14px 2px 4px; border:0; border-top:1px solid var(--line); border-radius:0;
+                     background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;}
   .gio-riga{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 2px;
             border-bottom:1px solid var(--line); font-size:14px;}
-  .gio-riga span{color:var(--dim);}
-  .gio-riga b{text-align:right; font-weight:600;}
+  .gio-riga span{color:var(--dim); flex-shrink:0;}
+  .gio-riga b{text-align:right; font-weight:600; min-width:0; overflow-wrap:break-word;}
   .gio-riga b.cond{font-size:21px; font-weight:700; color:var(--oro-chiaro);}
   .gio-riga b small{font-size:13px; font-weight:400; color:var(--dim);}
+  .gio-riga + .gio-sez{margin-top:16px;}
   /* fantavoto atteso e punteggio per il consiglio, in un riquadro di vetro */
   .ga{margin:12px 0 4px; padding:14px; border-radius:18px; background:var(--vetro-liquido); border:1px solid var(--vetro-bordo);
       box-shadow:var(--vetro-luce); -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);}
@@ -637,7 +828,7 @@
 
   /* pannelli di vetro, staccati dai bordi come su iOS 26 */
   .velo{background:rgba(0,0,0,.35); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
-  .foglio{left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); max-height:86vh;
+  .foglio{left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); max-height:86vh; overflow-x:clip;
           padding:10px 16px 22px; border-radius:34px; border:1px solid rgba(255,255,255,.18);
           background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 30%), rgba(18,22,20,.72);
           box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 -10px 50px rgba(0,0,0,.55);
@@ -677,6 +868,7 @@
   .invito-testo .k{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--oro);}
   .invito-testo b{display:block; margin-top:3px; font-size:17px; font-weight:600; line-height:1.2;}
   .invito-testo small{display:block; margin-top:3px; font-size:12.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  @media (max-width:340px){ .invito-testo small{white-space:normal;} }
   .invito-freccia{flex-shrink:0; font-size:26px; line-height:1; color:var(--oro);}
   #difesa .invito{margin-top:14px;}
   /* il lucchetto (16/09/2026) */
@@ -773,55 +965,6 @@
      Una tinta sola, accesa sulla fascia più probabile e spenta sulle altre: la
      storia è dove cadi, non sei categorie diverse da distinguere. L'ordine delle
      righe (dal +6 allo zero) porta già il senso di «più in alto è meglio». */
-  /* la panchina (17/09/2026, scelta dell'utente, dopo la versione compatta del 16/09 che aveva
-     tolto troppo): un riquadro di vetro per reparto, appena dorato, con le maglie. Per ognuno
-     partita e orario, titolarità, avversario; a destra il fantavoto atteso se gioca e quanto
-     balla, sotto fantamedia, gare e le ultime quattro giornate */
-  .pb-reparto{margin-bottom:10px; border-radius:var(--r); overflow:hidden; background:rgba(233,185,73,.07);
-              border:1px solid rgba(233,185,73,.22); -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);
-              box-shadow:var(--vetro-luce), 0 10px 26px rgba(0,0,0,.28);}
-  .pb-testa{display:flex; align-items:center; gap:8px; padding:10px 14px 4px; font-size:11px; letter-spacing:.12em;
-            text-transform:uppercase; color:rgba(243,239,230,.72);}
-  .pb-sigla{width:22px; height:22px; border-radius:7px; display:grid; place-items:center; letter-spacing:0;
-            font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:13px;}
-  .pb-riga{display:grid; grid-template-columns:20px 34px 1fr auto; gap:9px; align-items:center; padding:8px 14px;
-           border-top:1px solid rgba(255,255,255,.07); cursor:pointer;}
-  .pb-riga:active{opacity:.65;}
-  /* sullo schermo largo il voto resta accanto al nome, in colonna, invece che in fondo alla riga (28/10, MANZO) */
-  @container (min-width:520px){ .pb-riga{grid-template-columns:20px 34px minmax(0,1fr) 76px;}
-    .pb-riga .pb-chips{flex-direction:row; flex-wrap:wrap; column-gap:14px;} }   /* righe secondarie affiancate: la riga si riempie fino al voto */
-  .pb-reparto{container-type:inline-size;}
-  .pb-ord small{display:block; text-align:center; font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:15px;}
-  .pb-riga .maglia{width:34px; height:34px; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));}
-  .pb-chi{min-width:0;}
-  .pb-chi b{font-size:15px; font-weight:600; line-height:1.15; overflow:hidden; display:-webkit-box;
-            -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere;}
-  /* righe secondarie in testo tenue, come le note sotto i risultati di Apple Sports: il colore solo dove dice qualcosa */
-  .pb-chips{display:flex; flex-direction:column; align-items:flex-start; gap:1px; margin-top:3px;}
-  .pb-chip{font-size:12px; line-height:16px; color:var(--dim);}
-  .pb-chip.verde{color:#5BE3A0;}
-  .pb-chip.giallo{color:#F2C94C;}
-  .pb-chip.rosso{color:#FF8A8A;}
-  .pb-chip.avv{color:var(--dim);}
-  .pb-chip.avv.verde::before, .pb-chip.avv.rosso::before{content:""; display:inline-block; width:6px; height:6px; margin-right:5px;
-            border-radius:50%; vertical-align:1px; background:#5BE3A0;}
-  .pb-chip.avv.rosso::before{background:#FF8A8A;}
-  .pb-barra{display:inline-block; width:22px; height:4px; margin-left:4px; vertical-align:1px; border-radius:2px;
-            overflow:hidden; background:rgba(255,255,255,.14);}
-  .pb-barra i{display:block; height:100%; background:currentColor;}
-  .pb-num{text-align:right; line-height:1;}
-  .pb-num b{font-size:22px; color:var(--oro-chiaro);}
-  .pb-num em{margin-left:2px; font-style:normal; font-size:11px; color:var(--dim);}
-  .pb-num small{display:block; margin-top:3px; font-size:10.5px; color:var(--dim); white-space:nowrap;}
-  .pb-andamento{display:inline-flex; gap:2px; align-items:flex-end; height:14px; margin-left:5px; vertical-align:-2px;}
-  .pb-andamento i{width:4px; border-radius:1.5px; background:rgba(243,239,230,.7);}
-  .pb-andamento i.sv{height:3px; background:rgba(255,255,255,.2);}
-  .ruolo-P{color:#E4B451;} .ruolo-D{color:#7FB3D5;} .ruolo-C{color:#71C295;} .ruolo-A{color:#E0605C;}
-  /* sigle tenui (28/10, MANZO): il colore del ruolo sulla lettera, fondo appena tinto */
-  .pb-sigla.ruolo-P{--rc:#E4B451;} .pb-sigla.ruolo-D{--rc:#7FB3D5;}
-  .pb-sigla.ruolo-C{--rc:#71C295;} .pb-sigla.ruolo-A{--rc:#E0605C;}
-  .pb-sigla{color:var(--rc); background:color-mix(in srgb,var(--rc) 16%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 35%,transparent);}
-                 white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   /* la stagione */
   .st-numeri{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
   .st-numeri div{padding:12px 4px 10px; border-radius:16px; text-align:center; background:rgba(0,0,0,.22);}
@@ -1184,6 +1327,7 @@
   #campo .mo{font:500 11px/1.15 "Space Grotesk",sans-serif; color:var(--motivo); text-wrap:balance;}
   #campo .st{padding:1px 6px; border-radius:99px; background:#FFC145; color:#1D1604; white-space:nowrap; text-shadow:none;
              font:700 10.5px/1.3 "Space Grotesk",sans-serif;}
+  #campo .st.ok{background:var(--verde); color:#071A0F;}
   #campo .nm.lungo{font-size:14.5px;}
   /* file da cinque: a zig-zag (disegnaCampo), così la targhetta può allargarsi oltre il suo posto */
   #campo.cinque{aspect-ratio:358/685;}     /* più alto: le targhette non coprono le maglie della fila sotto */
@@ -1262,23 +1406,9 @@
   .avvio.dest.fermo .tl-bar i{animation-duration:2.4s; animation-delay:0s;}
 
   /* --- Focus sezioni non viste nei mockup (17/10): stesso linguaggio di gala --- */
-  /* vetro scuro e sfocato: lo stemma dietro non deve passare sotto le righe secondarie */
-  .pb-reparto{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)), #0c0e0d; border:1px solid rgba(255,255,255,.09); position:relative;
-              -webkit-backdrop-filter:var(--vetro-sfoca); backdrop-filter:var(--vetro-sfoca);}
-  .pb-reparto::before{content:""; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(240,199,94,.55),transparent);}
-  .pb-testa{font-family:"Space Grotesk",sans-serif; font-weight:600; color:var(--dim);}
-  .pb-sigla{font-family:"Big Shoulders Display",sans-serif; font-weight:800; font-size:14px;}
-  .pb-riga + .pb-riga{border-top:1px solid rgba(255,255,255,.06);}
-  .pb-ord small{font-family:"Big Shoulders Display",sans-serif; font-weight:800; font-size:17px; color:var(--dim);}
-  .pb-chi b, .ko-chi b, .qg-testa b{font-family:"Big Shoulders Display",sans-serif; font-weight:700; font-size:19px; letter-spacing:.01em;}
-  .pb-chip{font-family:"Space Grotesk",sans-serif;}
-  .pb-num b{font-family:"Big Shoulders Display",sans-serif; font-weight:800; font-size:30px; color:#fff;}
-  .pb-num em, .pb-num small{font-family:"Space Grotesk",sans-serif;}
-  .ko-carta, .qg-partita{position:relative; border-radius:20px;}
-  .ko-carta::before, .qg-partita::before{content:""; position:absolute; left:16px; right:16px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent); pointer-events:none;}
-  .ko-carta{border-color:rgba(255,122,122,.22); background:linear-gradient(180deg,rgba(255,122,122,.07),rgba(255,255,255,.02));}
-  .ko-conta{font-family:"Big Shoulders Display",sans-serif; font-weight:800; font-size:28px;}
-  .ko-voce span{font-family:"Space Grotesk",sans-serif; font-weight:600;}
+  .qg-testa b{font-family:"Big Shoulders Display",sans-serif; font-weight:700; font-size:19px; letter-spacing:.01em;}
+  .qg-partita{position:relative; border-radius:20px;}
+  .qg-partita::before{content:""; position:absolute; left:16px; right:16px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent); pointer-events:none;}
   .qg-giorno{font-family:"Big Shoulders Display",sans-serif; font-weight:800; font-size:17px; letter-spacing:.14em;}
   .qg-ora{font-family:"Big Shoulders Display",sans-serif; font-weight:800; font-size:19px; border:1px solid currentColor;}
   .qg-partita.forte{box-shadow:0 8px 24px -14px rgba(233,185,73,.6);}
@@ -1291,7 +1421,7 @@
   .sc-r{font-family:"Space Grotesk",sans-serif;}
   #difesa .invito{pointer-events:none;}
   #difesa .invito-freccia{display:none;}
-  #difesa .invito, #kobox .invito{font-family:"Space Grotesk",sans-serif;}
+  #difesa .invito{font-family:"Space Grotesk",sans-serif;}
 
   /* --- Stagione e Lega nello stesso linguaggio della Giornata (18/10) --- */
   .blocco{position:relative; background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025)); border-color:rgba(255,255,255,.1);}
@@ -1463,6 +1593,7 @@ try{ const t = sessionStorage.getItem('jarvis-tr'); if(t){ sessionStorage.remove
 <main>
   <section id="s-giornata" class="on">
     <div id="comeandata"></div>
+    <div id="avviso-salta"></div>
     <div class="sfida">
       <div class="gg" id="gg"></div>
       <div class="squadra">
@@ -1482,18 +1613,31 @@ try{ const t = sessionStorage.getItem('jarvis-tr'); if(t){ sessionStorage.remove
       <div class="barra-tempo fil" id="barra-tempo"><i id="barra-tempo-i"></i></div>
       <a class="ics" id="ics" href="#">Aggiungi le scadenze al calendario</a>
     </div>
-    <div class="modrow">
-      <h2>Undici consigliato</h2>
+    <div class="viste-barra" id="viste-barra">
+      <h2 class="viste-titolo" id="viste-titolo"></h2>
+      <div class="viste-riga">
+        <button type="button" class="mod-apri" id="mod-apri" aria-expanded="false" aria-controls="modulo"><span id="mod-etichetta">4-3-3</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="viste-pill" id="viste" role="group" aria-label="Vista">
+          <button type="button" data-vista="campo" aria-pressed="true">Campo</button>
+          <button type="button" data-vista="lista" aria-pressed="false">Lista</button>
+          <button type="button" data-vista="panchina" aria-pressed="false">Panchina</button>
+        </div>
+      </div>
     </div>
-    <div class="moduli" id="modulo"></div>
+    <div class="moduli" id="modulo" hidden></div>
     <div id="moduli-avviso"></div>
-    <div class="campo" id="campo"></div>
+    <div id="vista-campo">
+      <div class="campo" id="campo"></div>
+      <div id="testa"></div>
+    </div>
+    <div id="lista" hidden></div>
+    <div id="vista-panchina" hidden>
+      <div id="panchina"></div>
+    </div>
     <div id="difesa"></div>
     <div id="sfida"></div>
     <div id="ragiona"></div>
     <div id="quando"></div>
-    <div id="panchina"></div>
-    <div id="kobox"></div>
     <div class="versione" id="versione"></div>
   </section>
 
@@ -2007,8 +2151,12 @@ function renderGiornata(){
   document.getElementById('cd').classList.toggle('urgente', ms>0 && ms<86400000);
 
   const sa = g[1], iso = g[2];
+  renderBarra(g);
   renderModuli(g);
+  renderSalta(g);
   disegnaCampo(g);
+  renderTesta(g);
+  renderLista(g);
   renderDifesa(g);
   renderSfida(g);
   renderRagiona(g);
@@ -2027,8 +2175,8 @@ const conModificatore = mod => MODULI[mod] && MODULI[mod].D >= 4;
 /* per i conti che non simulano il modificatore (il migliore a posteriori, il mercato) solo
    la difesa a quattro: senza il modificatore la difesa a tre sembrerebbe sempre meglio */
 const MODULI_4 = Object.keys(MODULI).filter(conModificatore);   // con la difesa a 4 o più (come dice Leghe: «almeno 4 difensori»)
-let modulo = '4-3-3';
-let campoDisegnato = '';
+let modulo = '4-3-3', vistaGiornata = 'campo', moduliAperti = false;
+let campoDisegnato = '', titoloDisegnato = null, etichettaDisegnata = null, avvisoModuliDisegnato = null, listaDisegnata = null, panchinaDisegnata = null, testaDisegnato = null, testaId = null;
 
 /* probabili della giornata: percentuale media delle quattro redazioni.
    null se per quella squadra e quella giornata non sono ancora uscite. */
@@ -2094,11 +2242,15 @@ function titolaritaGrezza(q, g){
 }
 /* «presenze 4/6», o con le probabili passate «ultime probabili 49%» */
 const descrizionePres = t => t.storico ? 'ultime probabili '+t.perc+'%' : 'presenze '+t.giocate+'/'+t.di;
+function alPerc(n){
+  const k = Math.trunc(n);
+  return (k === 0 ? 'allo ' : (k === 1 || k === 8 || k === 11 || (k >= 80 && k <= 89)) ? "all'" : 'al ')+n+'%';
+}
 function descriviTit(t){
   return !t ? '\nProbabili di questa giornata non ancora uscite.'
-       : t.stato==='s' ? '\nProbabili non ancora uscite: '+(t.storico ? 'nelle ultime '+t.storico+(t.storico===1 ? ' probabile' : ' probabili')+' era dato al '+t.perc+'%.'
+       : t.stato==='s' ? '\nProbabili non ancora uscite: '+(t.storico ? 'nelle ultime '+t.storico+(t.storico===1 ? ' probabile' : ' probabili')+' era dato '+alPerc(t.perc)+'.'
                                                   : 'ha giocato '+t.giocate+(t.giocate===1 ? ' partita' : ' partite')+' su '+t.di+'.')
-       : t.stato==='t' ? '\nTitolare al '+t.perc+'% nelle probabili.'
+       : t.stato==='t' ? '\nTitolare '+alPerc(t.perc)+' nelle probabili.'
        : t.stato==='c' ? '\nIn panchina nelle probabili.' : '\nNon compare nelle probabili.';
 }
 
@@ -2588,6 +2740,83 @@ function disegnoModulo(q){
   return '<svg viewBox="0 0 30 24" aria-hidden="true"><rect x=".5" y=".5" width="29" height="23" rx="3" fill="none" stroke="rgba(255,255,255,.18)"/>'+
     fila(1, 21.3, COLORI_RUOLO.P)+fila(q.D, 17, COLORI_RUOLO.D)+fila(q.C, 11.5, COLORI_RUOLO.C)+fila(q.A, 6, COLORI_RUOLO.A)+'</svg>';
 }
+const NUM_PAROLE = ['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici'];
+const REPARTI_VISTA = [['P','Porta'],['D','Difesa'],['C','Centrocampo'],['A','Attacco']];
+function titoloUndici(g){
+  const u = undici(g), tutti = [].concat(u.P, u.D, u.C, u.A);
+  if(!tutti.length) return 'Zero sicuri';
+  if(tutti.every(p=>finalePartita(p.club, g[1]))) return 'Giornata finita';
+  const r = tutti.filter(p=>motivoCampo(p, g).stato).length, s = tutti.length - r;
+  const sn = NUM_PAROLE[s] || String(s), rn = NUM_PAROLE[r] || String(r);
+  const sx = s === 1 ? 'Uno sicuro' : sn.charAt(0).toUpperCase() + sn.slice(1) + ' sicuri';
+  return r ? sx + ', ' + rn + ' da guardare' : sx;
+}
+function titoloBarra(g){
+  const t = titoloUndici(g);
+  if(vistaGiornata !== 'panchina' || t === 'Giornata finita') return t;
+  return chiEntra(g).length ? 'Chi entra, e per chi' : 'Nessuno a rischio';
+}
+function applicaVista(rimisura){
+  const vc = document.getElementById('vista-campo'), vl = document.getElementById('lista'), vp = document.getElementById('vista-panchina');
+  if(vc) vc.hidden = vistaGiornata !== 'campo';
+  if(vl) vl.hidden = vistaGiornata !== 'lista';
+  if(vp) vp.hidden = vistaGiornata !== 'panchina';
+  document.querySelectorAll('#viste button').forEach(b=>{
+    if(b.setAttribute) b.setAttribute('aria-pressed', String(b.dataset.vista === vistaGiornata));
+  });
+  if(rimisura && vistaGiornata === 'campo') pareggiaTarghe();
+}
+function scegliVista(v){
+  if(!['campo','lista','panchina'].includes(v) || v === vistaGiornata) return;
+  vistaGiornata = v;
+  applicaVista(true);
+  if(D && D.g) renderBarra(prossima());
+}
+function applicaModuliAperti(){
+  const box = document.getElementById('modulo'), btn = document.getElementById('mod-apri');
+  if(box) box.hidden = !moduliAperti;
+  if(btn && btn.setAttribute) btn.setAttribute('aria-expanded', String(moduliAperti));
+}
+function toggleModuli(){
+  moduliAperti = !moduliAperti;
+  applicaModuliAperti();
+}
+function renderBarra(g){
+  const titolo = titoloBarra(g), elT = document.getElementById('viste-titolo');
+  if(elT && titolo !== titoloDisegnato){ titoloDisegnato = titolo; elT.textContent = titolo; }
+  const elM = document.getElementById('mod-etichetta');
+  if(elM && modulo !== etichettaDisegnata){ etichettaDisegnata = modulo; elM.textContent = modulo; }
+  applicaModuliAperti();
+  applicaVista(false);
+}
+function etichettaCampo(p, g, entrati){
+  const {t, stato} = motivoCampo(p, g);
+  const entra = !stato && !finalePartita(p.club, g[1]) && entrati && entrati.has(p.id);
+  return {t: entra ? 'entra lui' : t, stato, entra};
+}
+function rigaVista(p, g, destra, ord, entrati){
+  const m = avversarioClub(p.club, g[1]), {t, stato, entra} = etichettaCampo(p, g, entrati), chi = cognome(p);
+  const pq = stato ? percheRischio(p, g) : '';
+  const av = m ? '<span class="gv-av">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b></span>' : '';
+  const et = pq ? '<span class="gv-st-riga"><span class="gv-st">'+t+'</span><span class="gv-mo gv-pq">'+pq+'</span></span>'
+    : t ? '<span class="'+(entra ? 'gv-st ok' : stato ? 'gv-st' : 'gv-mo')+'">'+t+'</span>' : '';
+  return '<button type="button" class="gv-riga'+(ord ? ' con-ord' : '')+'" data-id="'+p.id+'">'+
+    (ord ? '<span class="gv-ord">'+ord+'°</span>' : '')+
+    maglia(p.club)+
+    '<span class="gv-chi"><b class="gv-nome">'+chi+'</b>'+et+'</span>'+
+    (destra !== undefined ? destra : av)+
+  '</button>';
+}
+function renderLista(g){
+  const box = document.getElementById('lista');
+  if(!box) return;
+  const u = undici(g), entrati = entratiInCampo(g);
+  const rep = REPARTI_VISTA.filter(([r])=>u[r] && u[r].length).map(([r, nome])=>
+    '<div class="gv-rep"><div class="gv-rep-t">'+nome+'</div>'+u[r].map(p=>rigaVista(p, g, undefined, undefined, entrati)).join('')+'</div>'
+  ).join('');
+  const html = '<div class="carta gv-carta">'+(rep || '<div class="vuoto">Nessun titolare disponibile.</div>')+'</div>';
+  if(html !== listaDisegnata){ listaDisegnata = html; box.innerHTML = html; }
+}
 let moduliDisegnati = '';
 function renderModuli(g){
   const box = document.getElementById('modulo');
@@ -2601,7 +2830,8 @@ function renderModuli(g){
   }).join('');
   if(html !== moduliDisegnati){ moduliDisegnati = html; box.innerHTML = html; }
   const avviso = avvisoModuli(g) || avvisoPortiere(g);
-  document.getElementById('moduli-avviso').innerHTML = avviso ? '<p class="qe-avviso"><i></i>'+avviso+'</p>' : '';
+  const avvisoHtml = avviso ? '<p class="qe-avviso"><i></i>'+avviso+'</p>' : '';
+  if(avvisoHtml !== avvisoModuliDisegnato){ avvisoModuliDisegnato = avvisoHtml; document.getElementById('moduli-avviso').innerHTML = avvisoHtml; }
 }
 /* Il banner del modificatore difesa (decisione dell'utente del 17/10/2026): resta solo quello,
    non si tocca, si aggiorna da solo a ogni cambio di modulo. Senza voti misurati non c'è:
@@ -2628,9 +2858,49 @@ function renderDifesa(g){
     'La difesa: '+(d.m.atteso>=0.05 ? '+' : '')+num(d.m.atteso)+' atteso',
     'Fascia più probabile '+etichettaFascia(d.alta.bonus)+' ('+Math.round(100*d.alta.prob)+'%)');
 }
+let saltaDisegnato = '';
+function saltiAttivi(g){
+  if(titoloUndici(g) === 'Giornata finita') return [];
+  const u = undici(g), inCampo = new Set([].concat(u.P, u.D, u.C, u.A).map(p=>p.id));
+  return avvisi(g).filter(a=>a.esce != null && !inCampo.has(a.esce)).map(a=>{
+    const p = players.find(x=>x.id===a.esce);
+    if(!p) return null;
+    const q = a.entra != null && inCampo.has(a.entra) ? players.find(x=>x.id===a.entra) : null;
+    return {p, q, testo:a.testo};
+  }).filter(Boolean);
+}
+function entratiInCampo(g){
+  const s = saltiAttivi(g);
+  return s.length ? new Set(s.filter(x=>x.q).map(x=>x.q.id)) : null;
+}
+function renderSalta(g){
+  const box = document.getElementById('avviso-salta');
+  if(!box) return;
+  const salti = saltiAttivi(g);
+  const righe = salti.map(({p, q, testo})=>q
+    ? '<button type="button" class="salta-riga" data-id="'+q.id+'">'+
+        '<span class="salta-maglie"><span class="salta-esce">'+maglia(p.club)+'</span><span class="salta-freccia" aria-hidden="true">→</span><span class="salta-entra">'+maglia(q.club)+'</span></span>'+
+        '<span class="salta-chi"><b class="salta-tit">'+cognome(p)+' salta, entra '+cognome(q)+'</b><span class="salta-mo">'+testo+'</span></span></button>'
+    : '<button type="button" class="salta-riga solo" data-id="'+p.id+'">'+
+        '<span class="salta-maglie"><span class="salta-esce">'+maglia(p.club)+'</span></span>'+
+        '<span class="salta-chi"><b class="salta-tit">'+cognome(p)+' salta</b><span class="salta-mo">'+testo+'</span></span></button>');
+  const style = salti.length ? ' style="--ca:'+luceClub(salti[0].p.club)+(salti[0].q ? ';--cb:'+luceClub(salti[0].q.club) : '')+'"' : '';
+  const html = righe.length ? '<div class="carta salta-carta"'+style+'>'+righe.join('')+'</div>' : '';
+  if(html === saltaDisegnato) return;
+  const sfida = document.querySelector('#s-giornata .sfida');
+  const y = typeof window.scrollY === 'number' ? window.scrollY : 0;
+  const prima = y > 0 && sfida && sfida.getBoundingClientRect ? sfida.getBoundingClientRect().top : null;
+  saltaDisegnato = html;
+  box.innerHTML = html;
+  if(prima !== null && prima < 0 && typeof window.scrollBy === 'function'){
+    const diff = sfida.getBoundingClientRect().top - prima;
+    if(diff) window.scrollBy({top: diff, behavior: 'instant'});
+  }
+}
 function disegnaCampo(g){
   const u = undici(g);
   const campo = document.getElementById('campo');
+  const entrati = entratiInCampo(g);
   let i = 0;                       // ordine di entrata: dal portiere all'attacco
   const q = Object.assign({P:1}, MODULI[modulo]);
   const html = pianoCampo() + ['P','D','C','A'].map(r=>
@@ -2638,7 +2908,7 @@ function disegnaCampo(g){
       const pos = prospettiva(posizione(r, k, q[r]));
       /* in cinque i vicini non stanno alla stessa quota: le targhette non si toccano */
       if(q[r] === 5){ pos.giu = k%2; pos.y = RIGHE_CAMPO[r] - 3 + (pos.giu ? ZIGZAG : -ZIGZAG); }
-      return u[r][k] ? cella(u[r][k], g, pos, i++) : postoVuoto(r, pos, i++);
+      return u[r][k] ? cella(u[r][k], g, pos, i++, entrati) : postoVuoto(r, pos, i++);
     }).join('')
   ).join('');
   /* si ridisegna solo se qualcosa è cambiato; le maglie entrano solo quando cambia
@@ -2646,8 +2916,8 @@ function disegnaCampo(g){
   if(html !== campoDisegnato){
     campoDisegnato = html; campo.innerHTML = html;
     campo.classList.toggle('cinque', Object.values(q).includes(5));
-    pareggiaTarghe();
-    if(document.fonts) document.fonts.ready.then(pareggiaTarghe);     // coi caratteri veri le misure cambiano
+    if(vistaGiornata === 'campo') pareggiaTarghe();
+    if(document.fonts) document.fonts.ready.then(()=>{ if(vistaGiornata === 'campo') pareggiaTarghe(); });     // coi caratteri veri le misure cambiano
   }
   const firma = [].concat(u.P,u.D,u.C,u.A).map(p=>p.id).join(',');
   if(campo.dataset.firma !== firma){
@@ -2656,24 +2926,43 @@ function disegnaCampo(g){
     setTimeout(()=>campo.classList.remove('entra'), 2400);
   }
 
-  const banco = panchina(g);
-  document.getElementById('panchina').innerHTML = !banco.length ? '' :
-    '<h2>Panchina, in quest\'ordine</h2>'+['P','D','C','A'].map(r=>{
-      const l = banco.filter(p=>p.ruolo===r);
-      return !l.length ? '' : '<div class="pb-reparto"><div class="pb-testa"><span class="pb-sigla ruolo-'+r+'">'+r+'</span>'+PLURALI[r]+'</div>'+
-        l.map((p, k)=>rigaPanchina(p, g, k + 1)).join('')+'</div>';
-    }).join('');
-
-  /* uno solo sta nella pagina; con due o più una riga che apre la sovraimpressione. Si ridisegna
-     solo se cambia: un dettaglio aperto non si richiude all'aggiornamento del minuto */
-  const ko = mia.filter(p=>!disponibile(p,g[2]));
-  const koHtml = !ko.length ? '' : '<h2>Non disponibili</h2>'+(ko.length === 1 ? cartaKo(ko[0], g)
-    : '<div data-ko-tutti>'+invito('<b class="cond ko-conta">'+ko.length+'</b>', ko.length+' giocatori', ko.map(p=>p.nome).join(', '),
-        Object.entries(ko.reduce((c, p)=>{ const v = fuoriGiornata(p, g[2]), m = v ? v.motivo : p.motivo || 'fuori';
-          c[m] = (c[m] || 0) + 1; return c; }, {})).map(([m, n])=>(n > 1 ? n+'× ' : '')+m).join(' · '))+'</div>');
-  if(koHtml !== koDisegnato){ koDisegnato = koHtml; document.getElementById('kobox').innerHTML = koHtml; }
+  renderPanchina(g);
 }
-let koDisegnato = null;
+function cartaEntra(x, g){
+  const mq = motivoCampo(x.q, g), pq = mq.stato ? percheRischio(x.q, g) : '';
+  const destra = x.insieme
+    ? '<div class="pc-gruppo"><div class="pc-maglie">'+
+        x.per.map(p=>'<button type="button" class="pc-mini" data-id="'+p.id+'" aria-label="'+cognome(p)+'">'+maglia(p.club)+'</button>').join('')+
+      '</div><span class="pc-tutti">'+(x.per.length === 2 ? 'tutti e due' : 'tutti')+'</span></div>'
+    : '<div class="pc-titolari">'+
+        x.per.map(p=>'<button type="button" class="pc-tit" data-id="'+p.id+'">'+maglia(p.club)+'<b class="pc-tit-nome">'+cognome(p)+'</b></button>').join('')+
+      '</div>';
+  return '<div class="carta pc-carta" style="--ca:'+luceClub(x.q.club)+'">'+
+    '<button type="button" class="pc-entra" data-id="'+x.q.id+'">'+maglia(x.q.club)+
+      '<span class="pc-chi"><b class="pc-nome">'+cognome(x.q)+'</b>'+
+        (mq.t ? '<span class="'+(mq.stato ? 'gv-st' : 'gv-mo')+'">'+mq.t+'</span>' : '')+
+        (pq ? '<span class="gv-mo gv-pq">'+pq+'</span>' : '')+
+      '</span></button>'+
+    '<span class="pc-per">per</span>'+destra+'</div>';
+}
+function renderPanchina(g){
+  const box = document.getElementById('panchina');
+  if(!box) return;
+  const finita = titoloUndici(g) === 'Giornata finita';
+  const entrate = finita ? [] : chiEntra(g);
+  const banco = panchina(g), ko = mia.filter(p=>!disponibile(p, g[2]));
+  const rep = REPARTI_VISTA.map(([r, nome])=>{
+    const l = banco.filter(p=>p.ruolo === r);
+    return !l.length ? '' : '<div class="gv-rep"><div class="gv-rep-t">'+nome+'</div>'+l.map((p, k)=>rigaVista(p, g, undefined, k + 1)).join('')+'</div>';
+  }).join('');
+  const fuori = !ko.length ? '' : '<div class="gv-rep"><div class="gv-rep-t">Fuori</div>'+
+    ko.map(p=>'<button type="button" class="gv-riga pc-fuori" data-id="'+p.id+'">'+maglia(p.club)+
+      '<span class="gv-chi"><b class="gv-nome">'+cognome(p)+'</b><span class="gv-mo">'+motivoKo(p, g)+'</span></span></button>').join('')+'</div>';
+  const carte = entrate.length ? '<div class="pc-carte">'+entrate.map(x=>cartaEntra(x, g)).join('')+'</div>' : '';
+  const lista = '<div class="carta gv-carta">'+((rep || fuori) ? rep + fuori : '<div class="vuoto">Nessuna riserva.</div>')+'</div>';
+  const panHtml = carte + lista;
+  if(panHtml !== panchinaDisegnata){ panchinaDisegnata = panHtml; box.innerHTML = panHtml; }
+}
 const ZIGZAG = 5;     // % del campo in su e in giù nelle file da cinque
 /* misure sul disegno vero: un nome troppo largo si rimpicciolisce (mai spezzato) e in una fila
    le targhette sono alte uguali */
@@ -2791,14 +3080,41 @@ function motivoCampo(p, g){
   const f = forza(p, g);
   if(f && !f.stima && f.delta >= 0.2){
     const fa = f.dietro ? ' segna poco' : ' subisce tanto', lungo = conArticolo(f.avv)+fa;
-    /* col nome intero anche «Fiorentina subisce tanto» è troppo: resta «subisce» */
-    return dico([lungo, f.avv+fa, f.avv+' subisce'].find(x=>x.length<=22));
+    /* col nome intero anche «Fiorentina subisce tanto» è troppo: resta «subisce» (solo per chi attacca) */
+    const scelte = [lungo, f.avv+fa];
+    if(!f.dietro) scelte.push(f.avv+' subisce');
+    const txt = scelte.find(x=>x.length<=22);
+    if(txt) return dico(txt);
   }
   if(ultimo && ultimo[1] >= 7.5) return dico('viene da un '+numCorto(ultimo[1]));
   if(p.ass >= 3) return dico('già '+p.ass+' assist');
-  if(t && t.stato==='t' && t.perc>=80) return dico('titolare al '+t.perc+'%');
+  if(t && t.stato==='t' && t.perc>=80) return dico('titolare '+alPerc(t.perc));
   const m = avversarioClub(p.club, g[1]);
   return dico(m ? 'gioca '+(m.casa ? 'in casa' : 'fuori') : '');
+}
+/* a volte la fonte scrive solo «in dubbio»: è l'etichetta, non un motivo */
+const dubbioGenerico = d => /^\s*in dubbio\s*\.?\s*$/i.test(String(d || ''));
+function percheRischio(p, g){
+  const mc = motivoCampo(p, g);
+  if(!mc.stato) return '';
+  if(mc.t === 'al rientro') return 'senza voto in '+andamento(p).slice(-4).filter(s=>!s.v).length+' delle ultime 4';
+  const dubbio = dubbioGiornata(p, g[2]), generico = mc.t === 'in dubbio' && dubbioGenerico(dubbio);
+  if(mc.t === 'in bilico' || generico){
+    const t = titolarita(p, g);
+    if(!t || (generico && t.stato === 's')) return '';
+    if(t.stato === 'c') return 'in panchina nelle probabili';
+    return Number.isFinite(t.perc) ? 'titolare '+alPerc(t.perc) : '';
+  }
+  if(mc.t === 'in dubbio'){
+    const d = String(dubbio || '').trim();
+    let s = d.split(/[,.]/)[0].trim();
+    if(s.length > 32){
+      const m = s.match(/(?:^|\s)(?:(?:della|dello|del|di|alla|allo|al|a)(?=\s|$)|all['’])/i);
+      if(m && m.index > 0) s = s.slice(0, m.index).trim();
+    }
+    return s ? s.charAt(0).toLowerCase()+s.slice(1) : '';
+  }
+  return '';
 }
 /* «Testa a testa» (pezzo 3): chi è in bilico, chi entrerebbe al suo posto e perché Jarvis
    preferisce uno dei due. Le frasi dicono solo numeri dei dati, a un decimale */
@@ -2812,7 +3128,7 @@ function cambiDi(g){
           B = pan.filter(q=>q.ruolo===r);
     A.forEach(p=>{ if(B[0] && !fine(p, B[0])) coppie.push({p, q:B[0]}); });   // nella lega entra il primo della panchina
   });
-  if(coppie.length) return coppie.sort((a,b)=>punteggio(a.p,g)-punteggio(b.p,g)).slice(0,3);
+  if(coppie.length) return coppie.sort((a,b)=>punteggio(a.p,g)-punteggio(b.p,g));
   /* nessuno a rischio: il titolare meno pesante e la prima riserva del ruolo, dei tre ruoli di movimento */
   const vicini = [];
   ['D','C','A'].forEach(r=>{
@@ -2859,7 +3175,7 @@ function confronto(p, q, g){
     if(dBase >= dPartita) key = base();
     else key = fp && fq && (fp.delta - fq.delta >= 0.2 - 1e-9) && (dietro ? deci(fp.val) < deci(fq.val) : deci(fp.val) > deci(fq.val)) ? 'contro' : base();
   }
-  else if(A && B && tp && tq && tp.perc > tq.perc) key = 'titolare';
+  else if(A && B && tp && tq && tp.stato!=='c' && tp.stato!=='r' && tp.perc > tq.perc) key = 'titolare';
   const righe = [
     {k:'titolare', a:titTxt(tp), b:titTxt(tq), meglio:tp && tq ? meglioNum(tp.perc, tq.perc) : null},
     {k:'anni', a:ap ? num(ap[1]) : '—', b:aq ? num(aq[1]) : '—', meglio:ap && aq ? meglioNum(deci(ap[1]), deci(aq[1])) : null},
@@ -2871,20 +3187,92 @@ function confronto(p, q, g){
   if(key==='voto') righe.push({k:'voto', a:num(vp.media), b:num(vq.media), meglio:'a'});
   if(key){ const i = righe.findIndex(r=>r.k===key); righe.unshift(...righe.splice(i, 1)); }
   let titoloOut = 'Si equivalgono';
+  const titCon = (con, senza, max=32) => { const s = cognome(p)+' '+con; return s.length > max ? senza : s; };
   const pieni = [];
-  if(key==='anni'){ titoloOut = cognome(p)+' rende di più'; if(titoloOut.length > 26) titoloOut = 'Rende di più';
+  if(key==='anni'){ titoloOut = titCon('rende di più', 'Rende di più', 26);
     pieni.push('Contando anche le stagioni passate fa '+num(ap[1])+' a partita, '+cognome(q)+' '+num(aq[1])+'.'); }
-  if(key==='stagione'){ titoloOut = cognome(p)+' rende di più'; if(titoloOut.length > 26) titoloOut = 'Rende di più';
+  if(key==='stagione'){ titoloOut = titCon('rende di più', 'Rende di più', 26);
     pieni.push('Quest\'anno fa '+num(p.fm)+' a partita, '+cognome(q)+' '+num(q.fm)+'.'); }
-  if(key==='contro'){ titoloOut = 'Partita più facile';
+  if(key==='contro'){ titoloOut = titCon('ha la partita più facile', 'Partita più facile');
     pieni.push(conArticolo(fp.avv).replace(/^./, c=>c.toUpperCase())+' '+(dietro ? 'segna ' : 'subisce ')+num(fp.val)+' gol a partita '+(fp.campo==='casa' ? 'in casa' : 'fuori')+', '+conArticolo(fq.avv)+' '+num(fq.val)+'.'); }
-  if(key==='titolare'){ titoloOut = 'Gioca più facilmente';
-    pieni.push((tp.stato==='s' ? 'Stimato titolare al ' : 'È dato titolare al ')+tp.perc+'%, '+cognome(q)+' al '+tq.perc+'%.'); }
-  if(key==='voto'){ titoloOut = 'Alza il voto in difesa';
-    pieni.push('Serve alla difesa a quattro: voto atteso '+num(vp.media)+' contro '+num(vq.media)+'.'); }
+  if(key==='titolare'){ titoloOut = titCon('gioca più facilmente', 'Gioca più facilmente');
+    pieni.push((tp.stato==='s' ? 'Stimato titolare ' : 'È dato titolare ')+alPerc(tp.perc)+', '+cognome(q)+' '+alPerc(tq.perc)+'.'); }
+  if(key==='voto'){ titoloOut = titCon('alza il voto in difesa', 'Alza il voto in difesa');
+    pieni.push('Con la difesa a quattro contano i voti alti: da lui ci si aspetta '+num(vp.media)+', da '+cognome(q)+' '+num(vq.media)+'.'); }
   if(!key) pieni.push('Nessun dato da solo li separa.');
   if(motivoCampo(p, g).stato) pieni.push('Se non gioca, entra '+cognome(q)+'.');
   return {righe, titolo:titoloOut, testo:pieni.join(' '), decisiva:key};
+}
+const ETICHETTE_CONFRONTO = {titolare:'titolare', anni:'negli anni', stagione:"quest'anno", ultime:'ultime 4', contro:'contro', voto:'voto atteso'};
+function barreUltime(v){
+  const arr = Array.isArray(v) ? v.slice(-4) : [];
+  const vals = Array(Math.max(0, 4 - arr.length)).fill(null).concat(arr);
+  return '<span class="tat-bars" role="img" aria-label="ultime 4: '+
+    vals.map(x=>x!=null && Number.isFinite(x) ? numCorto(x) : 'senza voto').join(', ')+'">'+
+    vals.map(x=>{
+      if(x == null || !Number.isFinite(x)) return '<span class="tat-bar sv"><b>–</b><i></i></span>';
+      const h = Math.max(3, Math.min(20, Math.round((x - 3) * 4)));
+      return '<span class="tat-bar'+(x >= 6.5 ? ' ok' : '')+'"><b>'+numCorto(x)+'</b><i style="height:'+h+'px"></i></span>';
+    }).join('')+'</span>';
+}
+function boxConfronto(p, q, g){
+  const c = confronto(p, q, g);
+  if(!c) return '';
+  const mo = {a: motivoCampo(p, g), b: motivoCampo(q, g)};
+  const lato = (r, s) => {
+    const v = r[s];
+    if(r.k === 'ultime') return '<div class="tat-val">'+barreUltime(v)+'</div>';
+    if(r.k === 'titolare' && mo[s].stato) return '<div class="tat-val tat-rischio">'+mo[s].t+'</div>';
+    const cls = r.meglio === s ? ' tat-meglio' : r.meglio ? ' tat-meno' : '';
+    const txt = r.k === 'contro' ? (v && v.club ? '<span class="tat-club">'+maglia(v.club)+'<span>'+v.club+'</span></span>' : '—') : (v == null ? '—' : v);
+    return '<div class="tat-val'+cls+'">'+txt+'</div>';
+  };
+  const righe = c.righe.map((r, i)=>{
+    const dec = !!(c.decisiva && i === 0 && r.k === c.decisiva);
+    return '<div class="tat-riga'+(dec ? ' tat-dec' : '')+'">'+lato(r, 'a')+'<span class="tat-k">'+(ETICHETTE_CONFRONTO[r.k] || r.k)+'</span>'+lato(r, 'b')+'</div>';
+  }).join('');
+  return '<div class="tat-verdetto"><div class="tat-titolo">'+c.titolo+'</div><p class="tat-testo">'+c.testo+'</p></div>'+
+    '<div class="tat-righe">'+righe+'</div>';
+}
+function focusTabTesta(box){
+  const tab = box && box.querySelector ? box.querySelector('.tat-tab[aria-selected="true"]') : null;
+  if(tab && tab.focus) try{ tab.focus({preventScroll:true}); }catch(e){ tab.focus(); }
+}
+function scegliTesta(id){
+  testaId = id;
+  renderTesta(prossima());
+  focusTabTesta(document.getElementById('testa'));
+}
+function renderTesta(g){
+  const box = document.getElementById('testa');
+  if(!box) return;
+  const cambi = titoloUndici(g) === 'Giornata finita' ? [] : cambiDi(g).filter(x=>motivoCampo(x.p, g).stato);
+  if(!cambi.length){
+    testaId = null;
+    if(testaDisegnato !== ''){ testaDisegnato = ''; box.innerHTML = ''; }
+    return;
+  }
+  let sel = cambi.find(x=>x.p.id === testaId);
+  if(!sel){ sel = cambi[0]; testaId = sel.p.id; }
+  const multi = cambi.length >= 2;
+  const tabs = !multi ? '' : '<div class="tat-tabs" role="tablist" aria-label="Testa a testa">'+
+    cambi.map(x=>'<button type="button" role="tab" id="tat-tab-'+x.p.id+'" aria-controls="tat-panel" class="tat-tab" data-tab-id="'+x.p.id+'" aria-selected="'+(x === sel)+'">'+
+      maglia(x.p.club)+'<span>'+cognome(x.p)+'</span></button>').join('')+'</div>';
+  const chi = (p, cls, st) => '<button type="button" class="tat-gioc '+cls+'" data-id="'+p.id+'">'+
+    '<span class="tat-maglia">'+magliaGrande(p.club)+'</span><b class="tat-nome">'+cognome(p)+'</b><span class="tat-stato">'+st+'</span></button>';
+  const corpo = '<div class="tat-duello">'+chi(sel.p, 'tat-sx', 'in campo')+chi(sel.q, 'tat-dx', 'in panchina')+'</div>'+
+    boxConfronto(sel.p, sel.q, g);
+  const html = '<h2>Testa a testa</h2><div class="carta tat-carta" style="--ca:'+luceClub(sel.p.club)+';--cb:'+luceClub(sel.q.club)+'">'+
+    tabs+(multi ? '<div role="tabpanel" id="tat-panel" aria-labelledby="tat-tab-'+sel.p.id+'">'+corpo+'</div>' : corpo)+'</div>';
+  if(html !== testaDisegnato){
+    const attivo = document.activeElement;
+    const fuocoTab = !!(attivo && (box.contains ? box.contains(attivo) : false) && attivo.dataset && attivo.dataset.tabId);
+    const prima = box.querySelector ? box.querySelector('.tat-tabs') : null, sx = prima ? prima.scrollLeft : 0;
+    testaDisegnato = html; box.innerHTML = html;
+    const dopo = sx && box.querySelector ? box.querySelector('.tat-tabs') : null;
+    if(dopo) dopo.scrollLeft = sx;
+    if(fuocoTab) focusTabTesta(box);
+  }
 }
 
 /* un posto del modulo senza nessuno disponibile in quel ruolo */
@@ -2892,15 +3280,15 @@ function postoVuoto(r, pos, i){
   return '<div class="gioc vuoto" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+';--sc:'+pos.sc.toFixed(2)+'">'+
     '<span class="sagoma"><span class="buco">'+r+'</span></span><span class="targa"><span class="nm">Nessuno</span></span></div>';
 }
-function cella(p, g, pos, i){
-  const m = avversarioClub(p.club, g[1]), {t, stato} = motivoCampo(p, g), chi = cognome(p);
+function cella(p, g, pos, i, entrati){
+  const m = avversarioClub(p.club, g[1]), {t, stato, entra} = etichettaCampo(p, g, entrati), chi = cognome(p);
   return '<button class="gioc'+(pos.w<19?' stretta':'')+(pos.giu?' giu':'')+'" data-id="'+p.id+'" aria-label="'+
     [chi, m ? 'contro '+conArticolo(m.avv) : '', t].filter(Boolean).join(', ')+
     '" style="left:'+pos.x+'%;top:'+pos.y+'%;width:'+pos.w+'%;--i:'+i+';--sc:'+pos.sc.toFixed(2)+'">'+
     '<span class="sagoma"><span class="ombra"></span>'+magliaGrande(p.club)+
       (m ? '<span class="av">'+maglia(m.avv)+'<b>'+m.avv.slice(0,3).toUpperCase()+'</b></span>' : '')+'</span>'+
     '<span class="targa"><span class="nm'+(chi.length>9?' lungo':'')+'">'+chi+'</span>'+
-      (t ? '<span class="'+(stato?'st':'mo')+'">'+t+'</span>' : '')+'</span>'+
+      (t ? '<span class="'+(entra ? 'st ok' : stato ? 'st' : 'mo')+'">'+t+'</span>' : '')+'</span>'+
   '</button>';
 }
 
@@ -2927,36 +3315,36 @@ function perche(p, isoData){
 /* «Non disponibili» (17/09/2026, scelta dell'utente): il motivo sempre in vista, il resto da
    aprire. Tutto quello che le fonti dicono, detto com'è; quello che non dicono si scrive che
    manca, così non viene voglia di andare a controllare altrove */
-function cartaKo(p, g){
+function motivoKo(p, g){
+  const v = fuoriGiornata(p, g[2]);
+  return p.via ? v.motivo : v ? (v.motivo || 'Fuori')+(v.fino ? ' · fino al '+v.fino : ' · salta la giornata '+g[0])
+    : (p.motivo || 'Fuori')+(p.out ? ' · fino al '+p.out : '');
+}
+function vociKo(p, g){
   const v = fuoriGiornata(p, g[2]), m = avversarioClub(p.club, g[1]), o = oraPartita(p.club, g[1]);
   const rientroIso = p.out ? p.out.split('/').reverse().join('-') : null;
   const salta = rientroIso ? D.g.filter(x=>x[2] >= g[2] && x[2] < rientroIso).length : 0;
-  const breve = p.via ? v.motivo : v ? v.motivo+(v.fino ? ' · fino al '+v.fino : ' · salta la giornata '+g[0])
-                  : (p.motivo || 'Fuori')+' · fino al '+p.out;
-  const vuoto = t => '<b class="vuoto">'+t+'</b>', pieno = (t, nota) => '<b>'+t+(nota ? ' <i>· '+nota+'</i>' : '')+'</b>';
-  const voci = [['Diagnosi', p.via ? pieno(v.motivo) : p.motivo ? pieno(p.motivo) : vuoto('non indicata dalle fonti')],
-    ['Rientro', p.via ? vuoto('non previsto') : p.out ? pieno(p.out, salta+(salta === 1 ? ' giornata di lega' : ' giornate di lega'))
-              : v && v.fino ? pieno('fino al '+v.fino) : vuoto('nessuna data ufficiale')]];
+  const vuoto = t => '<b><small>'+t+'</small></b>', pieno = (t, nota) => '<b>'+t+(nota ? ' <small>· '+nota+'</small>' : '')+'</b>';
+  const diag = p.via ? v.motivo : p.motivo, frase = fraseGiocatore(p, g);
+  const voci = [];
+  if(!(frase && diag && frase.t.toLowerCase() === ('fuori: '+diag).toLowerCase()))
+    voci.push(['Diagnosi', diag ? pieno(diag) : vuoto('non indicata dalle fonti')]);
+  voci.push(['Rientro', p.via ? vuoto('non previsto') : p.out ? pieno(p.out, salta ? salta+(salta === 1 ? ' giornata di lega' : ' giornate di lega') : '')
+    : v && v.fino ? pieno('fino al '+v.fino) : vuoto('nessuna data ufficiale')]);
   if(m && !p.via) voci.push(['Salta', pieno(m.casa ? p.club+' – '+m.avv : m.avv+' – '+p.club, o ? oraBreve(o) : '')]);
   /* se non fosse fuori: il suo fantavoto atteso contro il meno forte dei titolari del suo ruolo */
-  const u = undici(g), stima = x => { const a = attesoModello('fantavoto', x, g); return a ? a.media : fmStimata(x); };
-  const ultimo = (u[p.ruolo] || []).slice().sort((a, b)=>stima(a) - stima(b))[0];
-  if(ultimo && !p.via) voci.push(['Senza l\'assenza', pieno(stima(p) > stima(ultimo) ? 'sarebbe tra i titolari' : 'resterebbe in panchina',
-    'atteso '+num(stima(p))+' contro '+num(stima(ultimo))+' di '+ultimo.nome)]);
+  if(p.team === ME && !p.via){
+    const u = undici(g), stima = x => { const a = attesoModello('fantavoto', x, g); return a ? a.media : fmStimata(x); };
+    const ultimo = (u[p.ruolo] || []).slice().sort((a, b)=>stima(a) - stima(b))[0];
+    if(ultimo) voci.push(['Senza l\'assenza', pieno(stima(p) > stima(ultimo) ? 'sarebbe tra i titolari' : 'resterebbe in panchina',
+      'atteso '+num(stima(p))+' contro '+num(stima(ultimo))+' di '+ultimo.nome)]);
+  }
   const a = attesoModello('fantavoto', p, g);
-  if(a) voci.push(['Atteso se giocasse', pieno(num(a.media), '±'+num(a.sd))]);
+  if(a) voci.push(['Atteso se giocasse', pieno(num(a.media), '±'+num(a.sd)), true]);
   const fonti = [v && D.tit_v ? 'probabili del '+dataIt(D.tit_v) : null,
     D.inf_v ? (p.out ? 'elenco infortuni del '+dataIt(D.inf_v) : 'non è nell\'elenco infortuni del '+dataIt(D.inf_v)) : null].filter(Boolean);
-  if(fonti.length && !p.via) voci.push(['Fonti', pieno(fonti.join(' · '))]);
-  return '<div class="ko-carta"><div class="ko-testa" data-apri>'+maglia(p.club)+
-    '<div class="ko-chi"><b>'+p.nome+' <small>'+p.club+' · '+RUOLI[p.ruolo]+'</small></b><span>'+breve+'</span></div>'+
-    '<i class="ko-freccia" aria-hidden="true">›</i></div>'+
-    '<div class="ko-dett">'+voci.map(([k, x])=>'<div class="ko-voce"><span>'+k+'</span>'+x+'</div>').join('')+
-    '<button class="ko-scheda" data-id="'+p.id+'">Scheda del giocatore ›</button></div></div>';
-}
-function apriNonDisponibili(){
-  const g = prossima(), ko = mia.filter(p=>!disponibile(p, g[2]));
-  apriSovra('Non disponibili', ko.length+' giocatori · giornata '+g[0], ko.map(p=>cartaKo(p, g)).join(''));
+  if(fonti.length && !p.via) voci.push(['Fonti', pieno(fonti.join(' · ')), true]);
+  return voci;
 }
 function disponibile(p, isoData){
   if(fuoriGiornata(p, isoData)) return false;
@@ -2964,29 +3352,6 @@ function disponibile(p, isoData){
   if(!p.out) return true;
   const [g,m,a] = p.out.split('/');
   return (a+'-'+m+'-'+g) <= isoData;   // rientra entro la giornata
-}
-/* un panchinaro, nel suo riquadro di reparto (17/09/2026): n è l'ordine d'ingresso nel ruolo */
-function rigaPanchina(p, g, n){
-  const m = avversarioClub(p.club, g[1]), o = oraPartita(p.club, g[1]), t = titolarita(p, g), f = forza(p, g);
-  const a = attesoModello('fantavoto', p, g), n1 = x => x.toFixed(1).replace('.', ','), fm = p.pgv ? p.fm.toFixed(2).replace('.', ',') : '—';
-  /* a partita finita il risultato, e niente titolarità o avversario: erano previsioni (MANZO 28/10) */
-  const fin = finalePartita(p.club, g[1]);
-  const partita = m ? (m.casa ? 'vs ' : 'a ')+m.avv+(fin ? ' · finita '+fin : o ? ' · '+oraBreve(o) : '') : p.club;
-  const tit = !t || fin ? '' : t.stato==='s' ? '<span class="pb-chip">'+descrizionePres(t)+'</span>'
-    : '<span class="pb-chip '+(t.stato==='t' && t.perc >= 70 ? 'verde' : t.stato==='r' ? 'rosso' : 'giallo')+'">'+
-      (t.stato==='t' ? 'titolare '+t.perc+'%' : t.stato==='c' ? 'in panchina'+(t.perc ? ', impiego '+t.perc+'%' : '') : 'non nelle probabili')+
-      '<i class="pb-barra"><i style="width:'+t.perc+'%"></i></i></span>';
-  const avv = !f || fin ? '' : '<span class="pb-chip avv'+(f.delta <= -0.2 ? ' rosso' : f.delta >= 0.2 ? ' verde' : '')+'">'+
-    (Math.abs(f.delta) < 0.2 ? 'avversario nella media'
-      : f.avv+(f.dietro ? ' segna ' : ' subisce ')+n1(f.val))+(f.stima ? ' · stima' : '')+'</span>';
-  const ultime = andamento(p).slice(-4);
-  const barrette = !ultime.length ? '' : '<span class="pb-andamento" role="img" aria-label="fantavoto delle ultime '+ultime.length+' giornate: '+
-    ultime.map(s=>s.v ? n1(s.v[1]) : 'senza voto').join(', ')+'">'+ultime.map(s=>s.v
-    ? '<i style="height:'+Math.max(3, Math.min(14, Math.round(s.v[1]*1.15)))+'px"></i>' : '<i class="sv"></i>').join('')+'</span>';
-  return '<div class="pb-riga" data-id="'+p.id+'"><span class="pb-ord ruolo-'+p.ruolo+'"><small>'+n+'°</small></span>'+maglia(p.club)+
-    '<div class="pb-chi"><b>'+p.nome+'</b><div class="pb-chips"><span class="pb-chip">'+partita+'</span>'+tit+avv+'</div></div>'+
-    '<div class="pb-num"><b class="cond">'+(a ? n1(a.media)+'</b><em>±'+n1(a.sd)+'</em>' : fm+'</b>')+
-    '<small>FM '+fm+'</small><small>'+(p.pgv || 0)+(p.pgv === 1 ? ' gara' : ' gare')+'</small>'+(barrette ? '<small>FV ultime'+barrette+'</small>' : '')+'</div></div>';
 }
 function riga(p, g, ordine){
   const m = avversarioClub(p.club, g[1]);
@@ -3244,12 +3609,12 @@ function stimatiGrezzi(s, g){
 function probabilitaHtml(g){
   const ps = probabilitaSfida(g);
   if(!ps) return null;
-  const sug = suggerimentoSfida(g), pc = x => Math.round(100*x)+'%', tre = cento3(ps.vittoria, ps.pareggio, ps.sconfitta);
+  const sug = suggerimentoSfida(g), tre = cento3(ps.vittoria, ps.pareggio, ps.sconfitta);
   return '<div class="sf-barra tre"><i class="v" style="width:'+(100*ps.vittoria).toFixed(1)+'%"></i>'+
     '<i class="x" style="width:'+(100*ps.pareggio).toFixed(1)+'%"></i><i class="s" style="width:'+(100*ps.sconfitta).toFixed(1)+'%"></i></div>'+
     '<p class="sf-verdetto">Vinci il <b>'+tre[0]+'%</b> · pareggi il '+tre[1]+'% · perdi il '+tre[2]+'%</p>'+
     (!sug ? '' : '<p class="sf-consiglio">Per battere '+ps.s.avv+': <b data-id="'+sug.entra.id+'">'+sug.entra.nome+
-      '</b> al posto di <b data-id="'+sug.fuori.id+'">'+sug.fuori.nome+'</b>, vittoria dal '+tre[0]+'% al '+pc(sug.dopo)+
+      '</b> al posto di <b data-id="'+sug.fuori.id+'">'+sug.fuori.nome+'</b>, vittoria dal '+tre[0]+'% '+alPerc(Math.round(100*sug.dopo))+
       (sug.perche==='pavimento' ? ': da favorito conviene chi è più regolare.' : ': da sfavorito conviene chi può fare il colpo.')+'</p>');
 }
 let sfidaDisegnata = '';
@@ -3487,9 +3852,10 @@ function oraBreve(d){
    Rifatta il 17/09/2026 (scelta dell'utente): stesse informazioni, a colpo d'occhio. Niente
    riquadro della scadenza (tolto lo stesso giorno): è già la prima cosa in cima alla Giornata */
 const COLORI_GIORNI = {lun:'#8FB8FF', mar:'#FF9FB2', mer:'#9FE07A', gio:'#F7A072', ven:'#F2B35B', sab:'#5FD3C0', dom:'#B79CFF'};
+let quandoDisegnato = null;
 function renderQuando(g){
   const box = document.getElementById('quando'), o = orario(g);
-  if(!o || !o.partite){ box.innerHTML = ''; return; }
+  if(!o || !o.partite){ if(quandoDisegnato !== ''){ quandoDisegnato = ''; box.innerHTML = ''; } return; }
   const u = undici(g), scelti = new Set([].concat(u.P,u.D,u.C,u.A).map(p=>p.id));
   const disp = mia.filter(p=>disponibile(p, g[2])), ora = oggi().getTime();
   let giorno = '', partite = '';
@@ -3512,14 +3878,17 @@ function renderQuando(g){
       '<em>'+(inCampo ? inCampo+' in campo' : 'solo panchina')+'</em></div>'+esitiQuando(casa, fuori, miei, g[1], passata ? (fin ? [gc, gf] : []) : null)+'</div>';
   });
   const senzaQuote = !(D.quote && D.quote[String(g[1])]);
-  box.innerHTML = !partite ? '' : '<h2>Quando giocano i tuoi</h2>'+
+  const qHtml = !partite ? '' : '<h2>Quando giocano i tuoi</h2>'+
     (senzaQuote ? '<p class="qe-avviso"><i></i>Quote della giornata non ancora uscite: gli esiti 1X2 arrivano appena escono.</p>' : '')+partite;
+  if(qHtml !== quandoDisegnato){ quandoDisegnato = qHtml; box.innerHTML = qHtml; }
 }
 /* esiti della partita sotto i tuoi (26/10/2026, scelta dell'utente: «Duello», mockup esiti-1 B2):
    vittoria delle due squadre ai lati e pareggio al centro, barra nei colori delle squadre,
    porta inviolata sotto, in oro se di quella squadra hai portiere o difensori */
 const ICONA_SCUDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
   '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>';   // Lucide «shield» (ISC)
+/* luce dietro le carte: un club bianco schiarirebbe il vetro sotto le scritte, quindi ardesia */
+function luceClub(c){ const h = coloreClub(c); return h === '#F4F4F4' ? '#6F8190' : h; }
 /* colore della squadra leggibile sul fondo scuro: il primo della maglia, se troppo scuro il secondo, se no il primo schiarito */
 function coloreClub(c){
   const [, c1, c2] = MAGLIE[c] || MAGLIA_NEUTRA, hex = h => /^#[0-9a-f]{6}$/i.test(h);
@@ -4212,11 +4581,41 @@ function toccaStagione(ev){
 }
 
 /* ---------- scheda del giocatore ---------- */
+function fraseGiocatore(p, g){
+  if(p.team !== ME) return null;
+  const ko = !disponibile(p, g[2]), fin = !p.via ? finalePartita(p.club, g[1]) : null;
+  if(ko){
+    const v = fuoriGiornata(p, g[2]);
+    const mo = (v && v.motivo) || p.motivo || (p.out ? 'fino al '+p.out : 'non disponibile');
+    return {t:'Fuori: '+mo, cls:'ko', mo:''};
+  }
+  if(fin) return {t:'Finita '+fin, cls:'', mo:''};
+  const u = undici(g), mc = motivoCampo(p, g);
+  const maiusc = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  if([].concat(u.P, u.D, u.C, u.A).includes(p)){
+    if(!mc.stato) return {t:'Gioca', cls:'ok', mo:maiusc(mc.t)};
+    return {t:maiusc(mc.t)+', ma rischialo', cls:'rischio', mo:maiusc(percheRischio(p, g))};
+  }
+  const voci = chiEntra(g).filter(x=>x.q.id===p.id);
+  if(voci.length){
+    const nomi = voci[0].per.map(cognome);
+    const chi = nomi.length > 1 ? nomi.slice(0,-1).join(', ')+' e '+nomi[nomi.length-1] : (nomi[0] || '');
+    return {t:voci.some(x=>!x.insieme) ? 'Primo a entrare' : 'Secondo a entrare', cls:'entra', mo:chi ? 'Per '+chi : ''};
+  }
+  return {t:'In panchina', cls:'pan', mo:maiusc(mc.t)};
+}
 function apriGiocatore(id){
   const p = players.find(x=>x.id===id);
   if(!p) return;
   const g = prossima(), m = avversarioClub(p.club, g[1]), t = titolarita(p, g), f = forza(p, g);
   const ko = !disponibile(p, g[2]), dubbio = dubbioGiornata(p, g[2]);
+  const mio = p.team === ME, fin = !p.via ? finalePartita(p.club, g[1]) : null;
+  const frase = fraseGiocatore(p, g);
+  const cambi = mio && !fin && titoloUndici(g) !== 'Giornata finita' ? cambiDi(g) : [];
+  const cf = cambi.find(x=>x.p.id===p.id || x.q.id===p.id);
+  const vsBtn = x => '<button type="button" class="gio-vs-g" data-id="'+x.id+'"'+(x.id === p.id ? ' aria-current="true"' : '')+'>'+maglia(x.club)+'<b>'+cognome(x)+'</b></button>';
+  const confHtml = cf ? '<div class="gio-conf"><div class="gio-vs">'+vsBtn(cf.p)+'<span class="gio-vs-k">vs</span>'+vsBtn(cf.q)+'</div>'+
+    boxConfronto(cf.p, cf.q, g)+'</div>' : '';
   const tessera = (k, v) => '<div class="tessera"><b class="cond">'+v+'</b><span>'+k+'</span></div>';
   /* partite a voto su quelle giocate dalla sua squadra; i bonus solo se la fonte li ha dati.
      Statistiche e risultati si aggiornano in momenti diversi: la squadra ha giocato almeno
@@ -4227,11 +4626,20 @@ function apriGiocatore(id){
   const stato = ko ? '<div class="stato ko">'+perche(p, g[2])+'</div>'
     : '<div class="stato">'+descriviTit(t).trim()+
       (t ? '<div class="barra b-'+t.stato+'"><i style="width:'+t.perc+'%"></i></div>' : '')+'</div>';
+  const inFrase = !!frase && frase.t.startsWith('In dubbio'), senzaMotivo = dubbioGenerico(dubbio);
+  const avviso = dubbio && !(senzaMotivo && inFrase) ? '<p class="qe-avviso"><i></i>'+(senzaMotivo ? 'In dubbio' : inFrase ? dubbio.charAt(0).toUpperCase()+dubbio.slice(1) : 'In dubbio: '+dubbio)+'</p>'
+    : !ko && t && t.stato==='c' ? '<p class="qe-avviso"><i></i>In panchina nelle probabili</p>' : '';
+  const mo = frase && frase.mo && (frase.cls === 'rischio' ? !avviso : (frase.cls !== 'pan' || !avviso)) ? '<div class="gio-motivo">'+frase.mo+'</div>' : '';
+  const koVoci = ko ? vociKo(p, g) : [], rigaKo = ([k, x]) => '<div class="gio-riga"><span>'+k+'</span>'+x+'</div>';
+  const koFuori = koVoci.filter(x=>!x[2]).map(rigaKo).join(''), koCalcolo = koVoci.filter(x=>x[2]).map(rigaKo).join('');
   document.getElementById('foglio-corpo').innerHTML =
-    '<div class="gio-testa">'+maglia(p.club)+'<div><div class="gio-nome cond">'+p.nome+'</div>'+
-      '<div class="gio-sub">'+p.club+' · '+RUOLI[p.ruolo]+(p.team===ME ? '' : ' · rosa di '+p.team)+'</div></div></div>'+
-    (dubbio ? '<p class="qe-avviso"><i></i>In dubbio: '+dubbio+'</p>'
-     : !ko && t && t.stato==='c' ? '<p class="qe-avviso"><i></i>In panchina nelle probabili</p>' : '')+
+    '<div class="gio-testa" style="--ca:'+luceClub(p.club)+'">'+maglia(p.club)+'<div><div class="gio-nome cond">'+p.nome+'</div>'+
+      '<div class="gio-sub">'+p.club+' · '+RUOLI[p.ruolo]+(mio ? '' : ' · rosa di '+p.team)+'</div></div></div>'+
+    (frase ? '<div class="gio-frase'+(frase.cls ? ' '+frase.cls : '')+'">'+frase.t+'</div>'+mo : '')+
+    avviso+
+    confHtml+
+    koFuori+
+    '<h3 class="gio-sez">La sua stagione</h3>'+
     '<div class="tessere">'+tessera('fantamedia', p.pgv ? num(p.fm,2) : '—')+tessera('media voto', p.pgv ? num(p.mv,2) : '—')+
       tessera('quotazione', p.quot)+tessera('partite a voto', giocate ? p.pgv+'/'+giocate : p.pgv)+
       (p.ruolo==='P' ? tessera('gol subiti', b(p.gs))+tessera('rigori parati', b(p.rp))
@@ -4240,14 +4648,18 @@ function apriGiocatore(id){
     (p.amm || p.esp ? '<div class="gio-riga"><span>Cartellini</span><b>'+
       (p.amm ? '<span class="cartellino giallo"></span>'+p.amm+(p.amm===1 ? ' ammonizione' : ' ammonizioni') : '')+
       (p.esp ? '<span class="cartellino rosso"></span>'+p.esp+(p.esp===1 ? ' espulsione' : ' espulsioni') : '')+'</b></div>' : '')+
-    cartaAtteso(p, g)+
-    stato+
-    (m ? '<div class="gio-riga"><span>Giornata '+g[0]+'</span><b>'+(m.casa ? 'in casa con ' : 'a ')+m.avv+
-         (finalePartita(p.club, g[1]) ? ' · finita '+finalePartita(p.club, g[1]) : oraPartita(p.club, g[1]) ? ' · '+oraBreve(oraPartita(p.club, g[1])) : '')+'</b></div>' : '')+
-    (prossimi3(p, g).length ? '<div class="gio-riga"><span>Prossime 3</span><b class="cal3-testo">'+
-      prossimi3(p, g).map(x=>'<span class="'+x.livello+'">'+(x.casa ? 'vs ' : 'a ')+x.avv+'</span>').join('')+'</b></div>' : '')+
-    (f ? '<div class="gio-nota'+(f.delta>=0.2 ? ' buona' : f.delta<=-0.2 ? ' dura' : '')+'">'+motivoAvv(f)+'</div>' : '')+
-    '<p class="gio-fonte">Statistiche di fantacalcio.it'+(typeof D.st_v==='string' ? ' del '+dataIt(D.st_v.slice(0,10)) : '')+'</p>';
+    '<details class="calcolo"><summary>Come l\'ha calcolato</summary>'+
+      cartaAtteso(p, g)+
+      stato+
+      koCalcolo+
+      (m ? '<div class="gio-riga"><span>Giornata '+g[0]+'</span><b>'+(m.casa ? 'in casa con ' : 'a ')+m.avv+
+           (finalePartita(p.club, g[1]) ? ' · finita '+finalePartita(p.club, g[1]) : oraPartita(p.club, g[1]) ? ' · '+oraBreve(oraPartita(p.club, g[1])) : '')+'</b></div>' : '')+
+      (prossimi3(p, g).length ? '<div class="gio-riga"><span>Prossime 3</span><b class="cal3-testo">'+
+        prossimi3(p, g).map(x=>'<span class="'+x.livello+'">'+(x.casa ? 'vs ' : 'a ')+x.avv+'</span>').join('')+'</b></div>' : '')+
+      (f ? '<div class="gio-nota'+(f.delta>=0.2 ? ' buona' : f.delta<=-0.2 ? ' dura' : '')+'">'+motivoAvv(f)+'</div>' : '')+
+      '<p class="gio-fonte">Statistiche di fantacalcio.it'+(typeof D.st_v==='string' ? ' del '+dataIt(D.st_v.slice(0,10)) : '')+'</p>'+
+    '</details>';
+  const fEl = document.getElementById('foglio'); if(fEl) fEl.scrollTop = 0;
   apriFoglio('foglio');
 }
 
@@ -4420,7 +4832,7 @@ function avvisi(g){
     detti.add(p);
     if(scelti.includes(p)) return cambi.push(inForse(p, c));
     const per = scelti.find(q=>String(q.id)===String(e.per));
-    cambi.push({id:'salta-'+p.id+'-'+g[1]+'-'+volte(e), livello, titolo:p.nome+' salta'+(per ? ', dentro '+per.nome : ''), testo:c.motivo});
+    cambi.push({id:'salta-'+p.id+'-'+g[1]+'-'+volte(e), livello, titolo:p.nome+' salta'+(per ? ', dentro '+per.nome : ''), testo:c.motivo, esce:p.id, entra:per ? per.id : null});
   });
   out.push(...cambi);   // prima dei «non gioca»: a ogni giro ne partono pochi
   mia.filter(p=>!disponibile(p, g[2]) && !detti.has(p)).forEach(p=>
@@ -4529,7 +4941,7 @@ function toast(t){
 }
 
 /* ---------- notifiche di Jarvis ---------- */
-/* Sull'iPhone un link apre sempre Safari: per aprire Jarvis toccando la
+/* Sull'iPhone un link apre sempre il browser: per aprire Jarvis toccando la
    notifica, la notifica deve arrivare da Jarvis (Web Push, per le app sulla Home da
    iOS 16.4). Si attiva una volta: l'iPhone dà un'iscrizione (indirizzo e chiavi) che
    si incolla nei Secrets di GitHub come PUSH_ISCRIZIONE; il workflow la usa con la
@@ -4553,7 +4965,7 @@ async function statoPush(){
   };
   if(!pushPossibile()){
     st.textContent = typeof navigator!=='undefined' && navigator.standalone===false
-      ? 'Si attivano dall\'icona di Jarvis sulla Home, non da Safari.'
+      ? 'Si attivano dall\'icona di Jarvis sulla Home, non dal browser.'
       : 'Qui non sono disponibili: servono l\'icona sulla Home e iOS 16.4 o più recente.';
     b.hidden = true; mostra(false); return;
   }
@@ -4688,11 +5100,17 @@ setInterval(()=>{ if(document.visibilityState === 'visible' && nellaFinestraDell
 function scegliModulo(m){
   if(!MODULI[m] || m===modulo || !moduliSchierabili(prossima()).includes(m)) return;
   modulo = m;
+  moduliAperti = false;
   renderGiornata();
 }
 document.getElementById('modulo').onclick = ev=>{
   const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
   if(b) scegliModulo(b.dataset.m);
+};
+document.getElementById('mod-apri').onclick = toggleModuli;
+document.getElementById('viste').onclick = ev=>{
+  const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+  if(b && b.dataset.vista) scegliVista(b.dataset.vista);
 };
 
 /* ---------- avvio ---------- */
@@ -4740,14 +5158,18 @@ document.getElementById('push-mostra').onclick = ()=>{ cartaAperta = true; stato
 /* toccare un giocatore, in campo o in una lista, apre la sua scheda */
 function toccaGiocatore(ev){
   const t = ev.target && ev.target.closest ? ev.target : null;
-  if(t && t.closest('[data-ko-tutti]')){ apriNonDisponibili(); return; }
   const n = t ? t.closest('[data-id]') : null;
-  if(n){ apriGiocatore(+n.dataset.id); return; }
-  const testa = t ? t.closest('[data-apri]') : null;          // i dettagli di un indisponibile, aperti e chiusi
-  if(testa) testa.parentNode.classList.toggle('aperta');
+  if(n) apriGiocatore(+n.dataset.id);
 }
-['campo','sfida','quando','panchina','kobox','rosa'].forEach(id=>{ document.getElementById(id).onclick = toccaGiocatore; });
+['avviso-salta','campo','lista','sfida','quando','panchina','rosa'].forEach(id=>{ document.getElementById(id).onclick = toccaGiocatore; });
+document.getElementById('testa').onclick = ev=>{
+  const t = ev.target && ev.target.closest ? ev.target : null;
+  const tab = t ? t.closest('[data-tab-id]') : null;
+  if(tab){ scegliTesta(+tab.dataset.tabId); return; }
+  toccaGiocatore(ev);
+};
 document.getElementById('sovra-corpo').onclick = toccaGiocatore;
+document.getElementById('foglio-corpo').onclick = toccaGiocatore;
 /* com'è andata e mercato: nella pagina una riga, che apre la sovraimpressione */
 document.getElementById('comeandata').onclick = apriComeAndata;
 document.getElementById('chiudi-sovra').onclick = chiudiSovra;
@@ -4804,7 +5226,7 @@ if(typeof window.addEventListener==='function'){
   let x0 = null, y0 = 0;
   document.querySelector('main').addEventListener('touchstart', e=>{
     const t = e.touches[0];
-    x0 = t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.campo, input, textarea, .moduli, .lega-box') ? t.clientX : null;
+    x0 = t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.campo, input, textarea, .moduli, .lega-box, .viste-barra, .tat-tabs') ? t.clientX : null;
     y0 = t.clientY;
   }, {passive:true});
   document.querySelector('main').addEventListener('touchend', e=>{

@@ -1,0 +1,17 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"finestra": [1280, 800]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"cattura": "campo-1280"},
+  {"scorri": 600},
+  {"aspetta": 1},
+  {"cattura": "testa-a-testa-1280"},
+  {"scorri": -3000},
+  {"clicca": "Lista"},
+  {"aspetta": 1},
+  {"cattura": "lista-1280"},
+  {"clicca": "Panchina"},
+  {"aspetta": 1},
+  {"cattura": "panchina-1280"}
+]

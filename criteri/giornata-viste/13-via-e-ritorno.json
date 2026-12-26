@@ -1,0 +1,18 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html"},
+  {"aspetta": 4},
+  {"clicca": "Panchina"},
+  {"aspetta": 1},
+  {"clicca": "Rosa"},
+  {"aspetta": 1},
+  {"clicca": "Giornata"},
+  {"aspetta": 1},
+  {"cattura": "ritorno-da-rosa"},
+  {"clicca": "Stagione"},
+  {"clicca": "Lega"},
+  {"aspetta": 1},
+  {"clicca": "Giornata"},
+  {"aspetta": 1},
+  {"cattura": "ritorno-da-lega"}
+]

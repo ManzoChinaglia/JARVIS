@@ -1,0 +1,16 @@
+[
+  {"nascondi": ["dati/lucchetto.json"]},
+  {"apri": "index.html?lega=qi"},
+  {"aspetta": 4},
+  {"cattura": "qi-campo"},
+  {"scorri": 450},
+  {"aspetta": 1},
+  {"cattura": "qi-testa-a-testa"},
+  {"scorri": -2000},
+  {"clicca": "Panchina"},
+  {"aspetta": 1},
+  {"cattura": "qi-panchina"},
+  {"scorri": 2000},
+  {"aspetta": 1},
+  {"cattura": "qi-panchina-fondo"}
+]
