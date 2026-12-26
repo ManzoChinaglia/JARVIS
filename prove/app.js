@@ -96,6 +96,8 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
     'moduliSchierabili,mancaModulo,avvisoModuli,prossima,scadenza,orario,undici,quando,titolarita,forza,punteggio,avversarioClub,fmStimata,disponibile,panchina,' +
     'apriGiocatore,chiudiFogli,posizione,MAGLIE,undiciDi,avvisoPortiere,conModificatore,renderDifesa,bonusModificatore,modificatoreAtteso,votoAtteso,campioneVoti,campioneFantavoti,partitaCondivisa,esitoPartita,quotePartita,cento3,coloreClub,esitiQuando,renderQuando,bloccoDifensivo,combinazioni,stimaVoti,arrotondaVoto,sfidaDati,dossierDi,pulito,stemma,coloreSquadra,oraPartita,comeAndata,apriComeAndata,chiudiSovra,stagione,renderStagione,apriProduttori,apriUndiciGiornata,scegliGiornata,MODULI,totaleModulo,moduloConsigliato,scegliModulo,get modulo(){return modulo},accuratezzaConsiglio,prossimi3,forma,movimentoLega,risultatoLega,forfaitLega,contributi,puntiUndici,scelte,apriScelte,get ME(){return ME},votoDi,golSubiti,aggiorna,andamento,clubA,probInviolata,bonusImbattuto,motivoCampo,cambiDi,confronto,chiEntra,conArticolo,magliaGrande,maglia,finalePartita,dubbioGiornata,get LEGA(){return LEGA},' +
     'titoloUndici:typeof titoloUndici==="function"?titoloUndici:null,rigaVista:typeof rigaVista==="function"?rigaVista:null,scegliVista:typeof scegliVista==="function"?scegliVista:null,toggleModuli:typeof toggleModuli==="function"?toggleModuli:null,' +
+    'boxConfronto:typeof boxConfronto==="function"?boxConfronto:null,renderTesta:typeof renderTesta==="function"?renderTesta:null,scegliTesta:typeof scegliTesta==="function"?scegliTesta:null,' +
+    'get testaId(){return typeof testaId!=="undefined"?testaId:null},' +
     'get vistaGiornata(){return typeof vistaGiornata!=="undefined"?vistaGiornata:null},get moduliAperti(){return typeof moduliAperti!=="undefined"?moduliAperti:null}};', ctx);
   await new Promise(r => setTimeout(r, 50));
   if (attendi && el['cd'] === undefined) throw new Error('avvio fallito: ' + (el['_q'] || {}).innerHTML);
@@ -1949,13 +1951,12 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
   ({ t, el } = await avvia({ adesso: giovedi, dati: fermo45, memoria: mem45 }));
   senzaRisultati45(); t.renderGiornata(); g = t.prossima();
 
-  // Stato iniziale: Campo visibile, Lista e Panchina nascoste, tessere modulo chiuse, #testa vuoto
-  verifica('partenza: vista Campo, tessere modulo chiuse, #testa vuoto',
+  // Stato iniziale: Campo visibile, Lista e Panchina nascoste, tessere modulo chiuse, #testa dopo #campo
+  verifica('partenza: vista Campo, tessere modulo chiuse, #testa dopo #campo',
            t.vistaGiornata === 'campo' && t.moduliAperti === false
            && el.modulo && el.modulo.hidden === true && el['mod-apri'] && el['mod-apri'].getAttribute('aria-expanded') === 'false'
            && el['vista-campo'] && el['vista-campo'].hidden === false
            && el.lista && el.lista.hidden === true && el['vista-panchina'] && el['vista-panchina'].hidden === true
-           && (!el.testa || el.testa.innerHTML === '')
            && /id="vista-campo"[\s\S]*id="campo"[\s\S]*<div id="testa"><\/div>/.test(html),
            'vista=' + t.vistaGiornata + ' modAperti=' + t.moduliAperti);
 
@@ -2107,6 +2108,213 @@ async function avvia({ adesso, senzaOrari = false, dati = {}, search = '', sr, m
            gvCss.includes('--vetro-liquido') && gvCss.includes('Big Shoulders Display') && gvCss.includes('Space Grotesk')
            && gvCss.includes('--motivo') && /min-height:\s*44px/.test(gvCss)
            && !/(?:^|[;\s{])filter\s*:/.test(gvCss) && !/infinite/.test(gvCss));
+  }
+
+  console.log('\n46. Testa a testa (pezzo 4a-2)');
+  {
+  const gi46 = JSON.parse(fs.readFileSync(path.join(REPO, 'dati', 'modello.json'), 'utf8'));
+  const senzaRis46 = () => Object.values(t.D.orari || {}).forEach(o => (o.partite || []).forEach(m => { m[3] = null; m[4] = null; }));
+  const sporco46 = s => /undefined|NaN|null/.test(String(s));
+  const fermo46 = { 'modello.json': null, 'titolari.json': null, 'squadre.json': null, 'infortuni.json': null, 'titolari-storico.json': null, 'voti.json': null };
+
+  // Caso 3: niente probabili, modello, squadre, voti -> nessun undefined, NaN o null in #testa
+  ({ t, el } = await avvia({ adesso: giovedi, dati: fermo46 }));
+  senzaRis46(); g = t.prossima();
+  t.mia.forEach(p => { p.pgv = 0; });
+  t.renderGiornata();
+  verifica('senza probabili/modello/squadre/voti: #testa reso e senza undefined/NaN/null',
+           el.testa && el.testa.innerHTML.includes('Testa a testa') && !sporco46(el.testa.innerHTML));
+
+  // Caso 2: nessuna riserva nel ruolo; cambiDi vuoto -> niente sezione, nessun errore
+  const pan46 = t.panchina(g), outPan46 = pan46.map(p => [p, p.out]);
+  pan46.forEach(p => { p.out = '31/12/2030'; });
+  let err46_2 = null;
+  try { t.renderGiornata(); } catch (e) { err46_2 = String(e); }
+  verifica('nessuna riserva disponibile (cambiDi vuoto): #testa vuoto e nessun errore',
+           !err46_2 && t.cambiDi(g).length === 0 && el.testa.innerHTML === '', err46_2 || 'cambi=' + t.cambiDi(g).length);
+  outPan46.forEach(([p, v]) => { p.out = v; });
+
+  // Un solo cambio -> niente linguette (role="tab"), una carta con h2, 2 button[data-id], in campo/in panchina
+  const u46 = t.undici(g), tuttiPan46 = t.panchina(g);
+  const salvoP46 = tuttiPan46.find(q => q.ruolo === 'P');
+  const nascosti46 = tuttiPan46.filter(q => q !== salvoP46).map(q => [q, q.out]);
+  nascosti46.forEach(([q]) => { q.out = '31/12/2030'; });
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {}, dubbi: { [u46.P[0].id]: 'in dubbio' } };
+  t.renderGiornata();
+  verifica('un cambio solo: h2 e una carta, niente linguette role="tab", due button[data-id]',
+           t.cambiDi(g).length === 1 && el.testa.innerHTML.includes('<h2>Testa a testa</h2>')
+           && (el.testa.innerHTML.match(/class="carta\b/g) || []).length === 1
+           && !/role="tab"/.test(el.testa.innerHTML)
+           && (el.testa.innerHTML.match(/<button[^>]*data-id="/g) || []).length === 2
+           && el.testa.innerHTML.includes('in campo') && el.testa.innerHTML.includes('in panchina'));
+  nascosti46.forEach(([q, v]) => { q.out = v; });
+
+  // Due o più cambi + dati ricchi: linguette role="tab", tocco su tab e su button[data-id], ordine vero (Caso 13)
+  ({ t, el } = await avvia({ adesso: giovedi, dati: { 'modello.json': gi46, 'titolari.json': null } }));
+  senzaRis46(); g = t.prossima();
+  const uR = t.undici(g);
+  const dub46 = {};
+  const r1 = ['D', 'C', 'A'].find(r => uR[r].length >= 1 && t.panchina(g).some(q => q.ruolo === r));
+  const r2 = ['D', 'C', 'A'].find(r => r !== r1 && uR[r].length >= 1 && t.panchina(g).some(q => q.ruolo === r));
+  const pA = uR[r1][0], pB = uR[r2][0];
+  dub46[pA.id] = 'in dubbio'; dub46[pB.id] = 'in forte dubbio';
+  t.D.prob = { aggiornato: '2026-09-17T09:30:00+00:00', giornata: g[1], squadre: [], titolari: {}, panchina: {}, dubbi: dub46 };
+  t.renderGiornata();
+  const c46 = t.cambiDi(g);
+  const h46 = el.testa.innerHTML;
+  verifica('più cambi: linguette role="tab" coi cognomi di cambiDi e senza data-id sulle linguette',
+           c46.length >= 2 && (h46.match(/role="tab"/g) || []).length === c46.length
+           && c46.every(x => h46.includes(cognomeDi(x.p)))
+           && (h46.match(/aria-selected="true"/g) || []).length === 1
+           && !/role="tab"[^>]*data-id=/.test(h46));
+
+  // Tocco sui bottoni maglia apre la scheda del giocatore giusto
+  const primo46 = c46[0];
+  if (el.testa.onclick) {
+    el.testa.onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(primo46.q.id) } } : null } });
+  }
+  verifica('tocco sulla maglia della riserva apre la scheda',
+           el['foglio-corpo'].innerHTML.includes(primo46.q.nome));
+  if (el.testa.onclick) {
+    el.testa.onclick({ target: { closest: sel => sel === '[data-id]' ? { dataset: { id: String(primo46.p.id) } } : null } });
+  }
+  verifica('tocco sulla maglia del titolare apre la scheda',
+           el['foglio-corpo'].innerHTML.includes(primo46.p.nome));
+
+  // Caso 4: apro la seconda linguetta, poi aggiorno (e sposto la posizione) -> resta per id; se sparisce torna alla prima
+  const secondo46 = c46[1];
+  if (el.testa.onclick) {
+    el.testa.onclick({ target: { closest: sel => sel === '[data-tab-id]' ? { dataset: { tabId: String(secondo46.p.id) } } : null } });
+  }
+  verifica('tocco sulla seconda linguetta seleziona il secondo cambio per id',
+           t.testaId === secondo46.p.id && el.testa.innerHTML.includes(cognomeDi(secondo46.q)));
+  t.renderGiornata();
+  verifica('aggiornamento del minuto con seconda linguetta aperta: resta su di lei',
+           t.testaId === secondo46.p.id && el.testa.innerHTML.includes(cognomeDi(secondo46.q)));
+  // Sposto il primo fuori rischio: il secondo diventa prima linguetta, ma resta selezionato lo stesso giocatore
+  delete t.D.prob.dubbi[primo46.p.id];
+  t.renderGiornata();
+  verifica('cambio di posizione nelle linguette: la scelta resta per id del giocatore',
+           t.testaId === secondo46.p.id && el.testa.innerHTML.includes(cognomeDi(secondo46.p)));
+  // Rimuovo anche il secondo dai cambi a rischio (e metto un altro ruolo): se non c'è più torna al primo
+  const r3 = ['P', 'D', 'C', 'A'].find(r => r !== primo46.p.ruolo && r !== secondo46.p.ruolo && uR[r].length && t.panchina(g).some(q => q.ruolo === r));
+  const pC = uR[r3][0];
+  t.D.prob.dubbi = { [pC.id]: 'in dubbio' };
+  t.renderGiornata();
+  verifica('se il cambio scelto non esiste più torna al primo',
+           t.cambiDi(g).length === 1 && t.testaId === t.cambiDi(g)[0].p.id);
+
+  // Caso 13 + boxConfronto: ordine vero (titolo+testo prima delle righe; decisiva prima fra le righe e una sola volta)
+  // + righe: ultime (4 barrette, verdi >=6.5, – se null, altezza 3..14 anche con 18 e 2), contro (maglia + club), titolare a rischio in giallo
+  const pCon = primo46.p.ruolo === 'P' ? secondo46.p : primo46.p;
+  const qCon = primo46.p.ruolo === 'P' ? secondo46.q : primo46.q;
+  const saArr = [1, 2, 3, 4];
+  const fBackup = t.D.f, votiBackup = t.D.voti;
+  t.D.f = Object.assign({}, t.D.f);
+  t.D.voti = {};
+  saArr.forEach(s => {
+    t.D.f[String(s)] = [[pCon.club, 'Roma'], [qCon.club, 'Inter']];
+    t.D.voti[String(s)] = {};
+  });
+  t.D.voti['1'][String(pCon.id)] = [6, 18];
+  t.D.voti['2'][String(pCon.id)] = [5, 2];
+  t.D.voti['3'][String(pCon.id)] = [6.5, 6.5];
+  t.D.orari = t.D.orari || {};
+  saArr.forEach(s => { if (!t.D.orari[String(s)]) t.D.orari[String(s)] = { ufficiale: true, inizio: '2026-08-20T18:00:00Z', fine: '2026-08-22T20:00:00Z', partite: [[pCon.club, 'Roma', '2026-08-20T18:00:00Z'], [qCon.club, 'Inter', '2026-08-20T18:00:00Z']] }; });
+  t.D.prob.dubbi = { [pCon.id]: 'in dubbio' };
+  const confObj = t.confronto(pCon, qCon, g);
+  const boxHtml = t.boxConfronto ? t.boxConfronto(pCon, qCon, g) : '';
+  const idxTit = boxHtml.indexOf(confObj.titolo), idxTxt = boxHtml.indexOf(confObj.testo);
+  const idxRighe = boxHtml.indexOf('tat-righe');
+  const decMatches = boxHtml.match(/tat-dec\b/g) || [];
+  const labelMap = { titolare: 'titolare', anni: 'negli anni', stagione: "quest'anno", ultime: 'ultime 4', contro: 'contro', voto: 'voto atteso' };
+  const decLabel = confObj.decisiva ? labelMap[confObj.decisiva] : null;
+  const primaRigaHtml = (boxHtml.match(/class="tat-riga[^"]*"[\s\S]*?(?=class="tat-riga|$)/) || [''])[0];
+  verifica('ordine vero: titolo e testo prima delle righe; decisiva prima fra le righe e una sola volta',
+           idxTit >= 0 && idxTxt > idxTit && idxRighe > idxTxt
+           && (confObj.decisiva ? decMatches.length === 1 && primaRigaHtml.includes('tat-dec') && primaRigaHtml.includes(decLabel)
+                                : decMatches.length === 0),
+           'decisiva=' + confObj.decisiva);
+  verifica('boxConfronto rispetta le etichette di confronto e non inventa righe',
+           confObj.righe.every(r => boxHtml.includes(labelMap[r.k]))
+           && (confObj.righe.some(r => r.k === 'voto') === boxHtml.includes('voto atteso')));
+  verifica('titolare a rischio: nella riga titolare c\'è il motivo in giallo (.tat-rischio) al posto della percentuale',
+           /tat-rischio[^>]*>[^<]*in dubbio/.test(boxHtml) && !/tat-rischio[^>]*>\d+%/.test(boxHtml));
+  verifica('ultime 4: 4 barrette, verdi da 6,5 in su, – se null, altezza limitata tra 3 e 14px con 18 e 2',
+           boxHtml.includes('height:14px') && boxHtml.includes('height:3px')
+           && /tat-bar ok[^>]*><b>18<\/b>/.test(boxHtml)
+           && /tat-bar ok[^>]*><b>6,5<\/b>/.test(boxHtml)
+           && /tat-bar sv[^>]*><b>–<\/b>/.test(boxHtml)
+           && !/tat-bar ok[^>]*><b>2<\/b>/.test(boxHtml));
+  const fp46 = t.forza(pCon, g), fq46 = t.forza(qCon, g);
+  verifica('contro: magliettina e nome del club',
+           (!fp46 || (boxHtml.includes(fp46.avv) && /tat-club[^>]*><svg class="maglia"/.test(boxHtml)))
+           && (!fq46 || boxHtml.includes(fq46.avv)));
+
+  // Caso senza decisiva («Si equivalgono»): nessuna riga ha tat-dec
+  const sameA = t.players.find(x => x.ruolo === 'C' && x.club !== pCon.club), sameB = t.players.find(x => x.ruolo === 'C' && x !== sameA && x.club === sameA.club);
+  if (sameA && sameB) {
+    const qiC = t.D.mod.qi_ruolo.C;
+    t.D.mod.giocatori[String(sameA.id)] = [20, 6.5, 6, 1, 1, 20, qiC];
+    t.D.mod.giocatori[String(sameB.id)] = [20, 6.5, 6, 1, 1, 20, qiC];
+    sameA.pgv = sameB.pgv = 5; sameA.fm = sameB.fm = 6.5;
+    const eqHtml = t.boxConfronto ? t.boxConfronto(sameA, sameB, g) : '';
+    verifica('senza decisiva («Si equivalgono»): nessuna riga evidenziata (.tat-dec)',
+             eqHtml.includes('Si equivalgono') && !/tat-dec\b/.test(eqHtml));
+  }
+  t.D.f = fBackup; t.D.voti = votiBackup;
+
+  // Caso 7: giornata finita -> Testa a testa non c'è
+  const mFin46 = [];
+  new Set(t.mia.map(p => p.club)).forEach(c => {
+    const av = t.avversarioClub(c, g[1]);
+    if (av) mFin46.push(av.casa ? [c, av.avv, '2026-09-20T18:00:00Z', 2, 1] : [av.avv, c, '2026-09-20T18:00:00Z', 0, 3]);
+  });
+  t.D.orari[String(g[1])] = { ufficiale: true, inizio: '2026-09-18T18:45:00Z', fine: '2026-09-20T18:45:00Z', partite: mFin46 };
+  t.renderGiornata();
+  verifica('giornata finita: sezione Testa a testa assente', el.testa.innerHTML === '');
+
+  // Caso 8: seconda lega (?lega=qi) -> colori suoi, nessun colore fisso BF nel nuovo CSS
+  ({ t, el } = await avvia({ adesso: giovedi, search: '?lega=qi', dati: fermo46 }));
+  senzaRis46(); t.renderGiornata();
+  const tatCss = (html.match(/\/\* ---- testa a testa ---- \*\/[\s\S]*?(?=\/\* ----)/) || [''])[0];
+  verifica('altra lega (?lega=qi): Testa a testa funziona coi suoi colori, niente colori fissi BF nel CSS',
+           t.LEGA && t.LEGA.id === 'qi' && el.testa.innerHTML.includes('Testa a testa')
+           && el.testa.innerHTML.includes('--ca:') && el.testa.innerHTML.includes('--cb:')
+           && tatCss.length > 0 && !/#EF2B2D|#009E49|#FCD116|--bf-/.test(tatCss),
+           (t.LEGA && t.LEGA.id) + ' len=' + el.testa.innerHTML.length);
+
+  // Caso 9 & 12: nomi lunghi («Floriani Mussolini», «Ekkelenkamp»), club lungo («Fiorentina») e 3-4 linguette a 320px
+  t.mia[0].nome = 'Floriani Mussolini R.'; t.mia[0].club = 'Fiorentina';
+  const pEkk = t.mia.find(p => p.ruolo === t.mia[0].ruolo && p !== t.mia[0]) || t.mia[1];
+  pEkk.nome = 'Ekkelenkamp';
+  const lHtml = t.boxConfronto ? t.boxConfronto(t.mia[0], pEkk, t.prossima()) : '';
+  verifica('nomi lunghi («Floriani Mussolini», «Ekkelenkamp») e club «Fiorentina» interi senza troncamento',
+           !t.mia[0].nome.includes('…') && lHtml.includes('tat-righe')
+           && /min-width:\s*0/.test(tatCss) && /overflow-wrap:\s*break-word/.test(tatCss)
+           && !/text-overflow:\s*ellipsis/.test(tatCss) && !/line-clamp/.test(tatCss));
+  verifica('tre o quattro cambi a 320px: le linguette scorrono di lato senza tagliare i nomi',
+           /\.tat-tabs\{[^}]*overflow-x:\s*auto/.test(tatCss) && /\.tat-tab\{[^}]*flex:\s*0 0 auto/.test(tatCss)
+           && /\.tat-tab\{[^}]*white-space:\s*nowrap/.test(tatCss));
+
+  // Caso 10 & 11: swipe escluso su .tat-tabs; sopra #testa non si muove; linguette sopra contenuto variabile e altezza stabile
+  const mainH46 = (html.match(/<section id="s-giornata"[\s\S]*?<\/section>/) || [''])[0];
+  verifica('striscia scorrimento laterale esclude .tat-tabs',
+           /closest\([^)]*\.tat-tabs/.test(html));
+  verifica('contenuto variabile sotto le linguette e sotto #campo: linguette prima di boxConfronto, #testa dopo #campo',
+           mainH46.indexOf('id="campo"') < mainH46.indexOf('id="testa"')
+           && /\.tat-tabs[\s\S]*tat-duello[\s\S]*boxConfronto/.test(html)
+           && /scrollLeft/.test(html));
+
+  // Stile: liquid glass, una sola sfocatura per carta, font giusti, #FFC145 rischio, --verde, >=11px, >=44px, niente filter/infinite
+  verifica('stile: liquid glass senza vetro-dentro-vetro né placche nere, 78px/56px, font, colori, >=44px, no filter/infinite',
+           tatCss.includes('--ca') && tatCss.includes('--cb') && tatCss.includes('--vetro-liquido')
+           && !/backdrop-filter/.test(tatCss) && !/#0c0e0d/i.test(tatCss)
+           && tatCss.includes('78px') && tatCss.includes('56px')
+           && tatCss.includes('Big Shoulders Display') && tatCss.includes('Space Grotesk')
+           && tatCss.includes('#FFC145') && tatCss.includes('var(--verde)')
+           && /min-height:\s*44px/.test(tatCss)
+           && !/(?:^|[;\s{])filter\s*:/.test(tatCss) && !/infinite/.test(tatCss));
   }
 
   console.log('\n' + (esiti - falliti) + '/' + esiti + ' verifiche superate');

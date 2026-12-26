@@ -253,6 +253,58 @@
   .gv-av .maglia{width:20px; height:20px;}
   .gv-av b{font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:11px; line-height:1; letter-spacing:.02em; color:var(--dim);}
 
+  /* ---- testa a testa ---- */
+  #testa{margin:0;}
+  .tat-carta{padding:16px 14px; background:linear-gradient(125deg,color-mix(in srgb,var(--ca,transparent) 18%,transparent) 0%,transparent 48%,color-mix(in srgb,var(--cb,transparent) 16%,transparent) 100%),var(--vetro-liquido);}
+  .tat-tabs{display:flex; gap:6px; margin-bottom:14px; padding:3px; border-radius:14px;
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+            overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; touch-action:pan-x;}
+  .tat-tabs::-webkit-scrollbar{display:none;}
+  .tat-tab{flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px;
+           border-radius:11px; border:1px solid transparent; background:transparent; color:var(--dim);
+           font-family:"Space Grotesk",sans-serif; font-weight:600; font-size:13px; white-space:nowrap;}
+  .tat-tab[aria-selected="true"]{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.22); color:#fff;}
+  .tat-tab .maglia{width:18px; height:18px; flex-shrink:0;}
+  .tat-duello{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; margin-bottom:14px;}
+  .tat-gioc{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; min-height:44px; padding:4px;
+            border:0; background:none; color:inherit; text-align:center;}
+  .tat-gioc:active{opacity:.75;}
+  .tat-maglia{display:flex; align-items:center; justify-content:center; height:78px;}
+  .tat-sx .tat-maglia .maglia{width:78px; height:78px;}
+  .tat-dx .tat-maglia .maglia{width:56px; height:56px; opacity:.72;}
+  .tat-nome{display:block; max-width:100%; font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;
+            font-weight:800; font-size:24px; line-height:1.05; color:#fff; white-space:normal; overflow-wrap:break-word;}
+  .tat-dx .tat-nome{color:rgba(241,243,239,.88);}
+  .tat-stato{font-family:"Space Grotesk",sans-serif; font-size:12px; font-weight:600; line-height:1.2; color:var(--dim);}
+  .tat-sx .tat-stato{color:var(--verde);}
+  .tat-verdetto{margin:0 2px 12px; text-align:center;}
+  .tat-titolo{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:800; font-size:24px; line-height:1.08; color:#fff; overflow-wrap:break-word;}
+  .tat-testo{margin:4px 0 0; font-family:"Space Grotesk",sans-serif; font-size:13.5px; line-height:1.42; color:var(--ink); overflow-wrap:break-word;}
+  .tat-righe{display:flex; flex-direction:column;}
+  .tat-riga{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center;
+            padding:9px 8px; border-top:1px solid var(--line);}
+  .tat-riga:first-child{border-top-color:transparent;}
+  .tat-riga.tat-dec{background:rgba(255,255,255,.07); border-radius:10px;}
+  .tat-dec + .tat-riga{border-top-color:transparent;}
+  .tat-k{font-family:"Space Grotesk",sans-serif; font-size:11.5px; font-weight:500; color:var(--dim); text-align:center; white-space:nowrap;}
+  .tat-val{min-width:0; display:flex; align-items:center; justify-content:center; text-align:center;
+           font-family:"Big Shoulders Display","Barlow Condensed",sans-serif; font-weight:600; font-size:18px; line-height:1.15;
+           color:var(--ink); white-space:normal; overflow-wrap:break-word;}
+  .tat-val.tat-meglio{color:#fff; font-weight:800;}
+  .tat-val.tat-meno{color:var(--dim);}
+  .tat-val.tat-rischio{font-family:"Space Grotesk",sans-serif; font-size:12.5px; font-weight:700; color:#FFC145;}
+  .tat-club{display:inline-flex; align-items:center; justify-content:center; gap:5px; max-width:100%; min-width:0;
+            font-family:"Space Grotesk",sans-serif; font-size:12.5px; line-height:1.2;}
+  .tat-club .maglia{width:16px; height:16px; flex-shrink:0;}
+  .tat-club span{min-width:0; white-space:normal; overflow-wrap:break-word;}
+  .tat-bars{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; align-items:end; width:100%; max-width:88px;}
+  .tat-bar{display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0;}
+  .tat-bar b{font-family:"Space Grotesk",sans-serif; font-size:11px; font-weight:600; line-height:1; color:var(--ink);}
+  .tat-bar.sv b{color:var(--dim); font-weight:500;}
+  .tat-bar i{display:block; width:100%; max-width:14px; border-radius:2px; background:rgba(241,243,239,.45);}
+  .tat-bar.ok i{background:var(--verde);}
+  .tat-bar.sv i{height:3px; background:rgba(255,255,255,.22);}
+
   /* ---- modulo ---- */
   /* cinque tessere di vetro: la formazione disegnata coi colori dei ruoli, il totale atteso
      (fantavoto più modificatore) e «consigliato» sul modulo che rende di più */
@@ -2060,6 +2112,7 @@ function renderGiornata(){
   renderBarra(g);
   renderModuli(g);
   disegnaCampo(g);
+  renderTesta(g);
   renderLista(g);
   renderDifesa(g);
   renderSfida(g);
@@ -2080,7 +2133,7 @@ const conModificatore = mod => MODULI[mod] && MODULI[mod].D >= 4;
    la difesa a quattro: senza il modificatore la difesa a tre sembrerebbe sempre meglio */
 const MODULI_4 = Object.keys(MODULI).filter(conModificatore);   // con la difesa a 4 o più (come dice Leghe: «almeno 4 difensori»)
 let modulo = '4-3-3', vistaGiornata = 'campo', moduliAperti = false;
-let campoDisegnato = '', titoloDisegnato = null, etichettaDisegnata = null, avvisoModuliDisegnato = null, listaDisegnata = null, panchinaDisegnata = null;
+let campoDisegnato = '', titoloDisegnato = null, etichettaDisegnata = null, avvisoModuliDisegnato = null, listaDisegnata = null, panchinaDisegnata = null, testaDisegnato = null, testaId = null;
 
 /* probabili della giornata: percentuale media delle quattro redazioni.
    null se per quella squadra e quella giornata non sono ancora uscite. */
@@ -3003,6 +3056,67 @@ function confronto(p, q, g){
   if(!key) pieni.push('Nessun dato da solo li separa.');
   if(motivoCampo(p, g).stato) pieni.push('Se non gioca, entra '+cognome(q)+'.');
   return {righe, titolo:titoloOut, testo:pieni.join(' '), decisiva:key};
+}
+const ETICHETTE_CONFRONTO = {titolare:'titolare', anni:'negli anni', stagione:"quest'anno", ultime:'ultime 4', contro:'contro', voto:'voto atteso'};
+function barreUltime(v){
+  const arr = Array.isArray(v) ? v.slice(-4) : [];
+  const vals = Array(Math.max(0, 4 - arr.length)).fill(null).concat(arr);
+  return '<span class="tat-bars" role="img" aria-label="ultime 4: '+
+    vals.map(x=>x!=null && Number.isFinite(x) ? numCorto(x) : 'senza voto').join(', ')+'">'+
+    vals.map(x=>{
+      if(x == null || !Number.isFinite(x)) return '<span class="tat-bar sv"><b>–</b><i></i></span>';
+      const h = Math.max(3, Math.min(14, Math.round(x * 1.15)));
+      return '<span class="tat-bar'+(x >= 6.5 ? ' ok' : '')+'"><b>'+numCorto(x)+'</b><i style="height:'+h+'px"></i></span>';
+    }).join('')+'</span>';
+}
+function boxConfronto(p, q, g){
+  const c = confronto(p, q, g);
+  if(!c) return '';
+  const mP = motivoCampo(p, g);
+  const lato = (r, s) => {
+    const v = r[s];
+    if(r.k === 'ultime') return '<div class="tat-val">'+barreUltime(v)+'</div>';
+    if(r.k === 'titolare' && s === 'a' && mP.stato) return '<div class="tat-val tat-rischio">'+mP.t+'</div>';
+    const cls = r.meglio === s ? ' tat-meglio' : r.meglio ? ' tat-meno' : '';
+    const txt = r.k === 'contro' ? (v && v.club ? '<span class="tat-club">'+maglia(v.club)+'<span>'+v.club+'</span></span>' : '—') : (v == null ? '—' : v);
+    return '<div class="tat-val'+cls+'">'+txt+'</div>';
+  };
+  const righe = c.righe.map((r, i)=>{
+    const dec = !!(c.decisiva && i === 0 && r.k === c.decisiva);
+    return '<div class="tat-riga'+(dec ? ' tat-dec' : '')+'">'+lato(r, 'a')+'<span class="tat-k">'+(ETICHETTE_CONFRONTO[r.k] || r.k)+'</span>'+lato(r, 'b')+'</div>';
+  }).join('');
+  return '<div class="tat-verdetto"><div class="tat-titolo">'+c.titolo+'</div><p class="tat-testo">'+c.testo+'</p></div>'+
+    '<div class="tat-righe">'+righe+'</div>';
+}
+function scegliTesta(id){
+  testaId = id;
+  renderTesta(prossima());
+}
+function renderTesta(g){
+  const box = document.getElementById('testa');
+  if(!box) return;
+  const cambi = titoloUndici(g) === 'Giornata finita' ? [] : cambiDi(g);
+  if(!cambi.length){
+    testaId = null;
+    if(testaDisegnato !== ''){ testaDisegnato = ''; box.innerHTML = ''; }
+    return;
+  }
+  let sel = cambi.find(x=>x.p.id === testaId);
+  if(!sel){ sel = cambi[0]; testaId = sel.p.id; }
+  const tabs = cambi.length < 2 ? '' : '<div class="tat-tabs" role="tablist" aria-label="Testa a testa">'+
+    cambi.map(x=>'<button type="button" role="tab" class="tat-tab" data-tab-id="'+x.p.id+'" aria-selected="'+(x === sel)+'">'+
+      maglia(x.p.club)+'<span>'+cognome(x.p)+'</span></button>').join('')+'</div>';
+  const chi = (p, cls, st) => '<button type="button" class="tat-gioc '+cls+'" data-id="'+p.id+'">'+
+    '<span class="tat-maglia">'+magliaGrande(p.club)+'</span><b class="tat-nome">'+cognome(p)+'</b><span class="tat-stato">'+st+'</span></button>';
+  const html = '<h2>Testa a testa</h2><div class="carta tat-carta" style="--ca:'+coloreClub(sel.p.club)+';--cb:'+coloreClub(sel.q.club)+'">'+
+    tabs+'<div class="tat-duello">'+chi(sel.p, 'tat-sx', 'in campo')+chi(sel.q, 'tat-dx', 'in panchina')+'</div>'+
+    boxConfronto(sel.p, sel.q, g)+'</div>';
+  if(html !== testaDisegnato){
+    const prima = box.querySelector ? box.querySelector('.tat-tabs') : null, sx = prima ? prima.scrollLeft : 0;
+    testaDisegnato = html; box.innerHTML = html;
+    const dopo = sx && box.querySelector ? box.querySelector('.tat-tabs') : null;
+    if(dopo) dopo.scrollLeft = sx;
+  }
 }
 
 /* un posto del modulo senza nessuno disponibile in quel ruolo */
@@ -4872,6 +4986,12 @@ function toccaGiocatore(ev){
   if(testa) testa.parentNode.classList.toggle('aperta');
 }
 ['campo','lista','sfida','quando','panchina','kobox','rosa'].forEach(id=>{ document.getElementById(id).onclick = toccaGiocatore; });
+document.getElementById('testa').onclick = ev=>{
+  const t = ev.target && ev.target.closest ? ev.target : null;
+  const tab = t ? t.closest('[data-tab-id]') : null;
+  if(tab){ scegliTesta(+tab.dataset.tabId); return; }
+  toccaGiocatore(ev);
+};
 document.getElementById('sovra-corpo').onclick = toccaGiocatore;
 /* com'è andata e mercato: nella pagina una riga, che apre la sovraimpressione */
 document.getElementById('comeandata').onclick = apriComeAndata;
@@ -4929,7 +5049,7 @@ if(typeof window.addEventListener==='function'){
   let x0 = null, y0 = 0;
   document.querySelector('main').addEventListener('touchstart', e=>{
     const t = e.touches[0];
-    x0 = t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.campo, input, textarea, .moduli, .lega-box, .viste-barra') ? t.clientX : null;
+    x0 = t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.campo, input, textarea, .moduli, .lega-box, .viste-barra, .tat-tabs') ? t.clientX : null;
     y0 = t.clientY;
   }, {passive:true});
   document.querySelector('main').addEventListener('touchend', e=>{
